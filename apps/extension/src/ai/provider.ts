@@ -22,21 +22,21 @@ export const askProviderAccess = (provider: ProviderId): Promise<boolean> =>
   chrome.permissions.request(origins(provider));
 
 const WHAT_NOW: Record<ProviderErrorKind, (name: string) => string> = {
-  auth: (name) => `${name} did not accept your key. Check it in Settings.`,
+  auth: (name) => `${name} didn't accept your key. Check it in Settings.`,
   no_access: (name) =>
-    `${name} knows your key but will not let it in. Its account may need billing or verification, or ${name} may not serve your region.`,
+    `${name} knows your key but won't let it in. Its account may need billing or verification, or ${name} may not serve your region.`,
   billing: (name) =>
-    `Your ${name} account has no credit left or has reached its spending limit. Fix that with ${name}, then try again.`,
+    `Your ${name} account is out of credit or at its spending limit. Sort that with ${name}, then try again.`,
   plan: (name) =>
-    `Your ${name} plan does not include this model, so waiting will not help. Pick another model in Settings, or turn on billing with ${name}.`,
+    `Your ${name} plan doesn't include this model, so waiting won't help. Pick another model in Settings, or turn on billing with ${name}.`,
   daily_limit: (name) =>
-    `Your ${name} plan has no requests left for this model today. Pick another model in Settings, or try again tomorrow.`,
+    `Your ${name} plan is out of requests for this model today. Pick another model in Settings, or try again tomorrow.`,
   rate_limit: (name) =>
-    `${name} is still limiting how fast you can ask. Wait a minute, then try again. If it keeps happening, pick another model in Settings.`,
-  overloaded: (name) => `${name} is overloaded right now. Try again in a minute.`,
-  no_model: (name) => `${name} does not offer this model to your key. Pick another in Settings.`,
-  invalid_request: (name) => `${name} refused the request. Pick another model in Settings.`,
-  refused: (name) => `${name} declined to answer this one. Write it yourself, or try again.`,
+    `${name} is still limiting how fast you can ask. Give it a minute, then try again. If it keeps happening, pick another model in Settings.`,
+  overloaded: (name) => `${name} is swamped right now. Try again in a minute.`,
+  no_model: (name) => `${name} doesn't offer this model to your key. Pick another in Settings.`,
+  invalid_request: (name) => `${name} wouldn't take the request. Pick another model in Settings.`,
+  refused: (name) => `${name} passed on this one. Write it yourself, or try again.`,
   truncated: (name) =>
     `${name} ran out of room before finishing, twice. Pick another model or a lower effort in Settings.`,
   bad_reply: (name) =>
@@ -44,7 +44,7 @@ const WHAT_NOW: Record<ProviderErrorKind, (name: string) => string> = {
   timeout: (name) =>
     `${name} took too long to answer. Try again, or pick a faster model or a lower effort in Settings.`,
   upstream: (name) => `${name} had a problem on its side. Try again in a minute.`,
-  network: (name) => `Could not reach ${name}. Check your connection, then try again.`,
+  network: (name) => `Can't reach ${name}. Check your connection, then try again.`,
 };
 
 function howLong(ms: number): string {
@@ -56,7 +56,7 @@ function howLong(ms: number): string {
 
 /** Shown while Slayply waits until it may ask again. */
 export const explainWait = (ms: number, provider: ProviderId): string =>
-  `${PROVIDERS[provider].name} limits how fast Slayply can ask. It carries on by itself after a pause of ${howLong(ms)}.`;
+  `${PROVIDERS[provider].name} limits how fast Slayply can ask. It picks up again by itself after a pause of ${howLong(ms)}.`;
 
 /** One sentence or two: what went wrong and what to do. Never contains provider text or a key. */
 export function explainFailure(error: unknown, provider: ProviderId): string {
@@ -72,5 +72,5 @@ export function explainFailure(error: unknown, provider: ProviderId): string {
   if (error instanceof Error && /^(Error|\w*(Corrupt|Stale)\w*)$/.test(error.name)) {
     return error.message;
   }
-  return "Something went wrong inside Slayply. Try again.";
+  return "That one's on Slayply, something broke. Try again.";
 }

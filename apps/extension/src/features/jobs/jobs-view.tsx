@@ -1,15 +1,15 @@
 import { JOB_STATUSES, type JobRecord, type JobStatus } from "@slayply/core";
 import { SelectField, TextArea } from "@slayply/ui";
 import { useState } from "react";
-import { ConfirmButton, CopyButton, More, Problem } from "../../panel/parts.js";
+import { Album, ConfirmButton, CopyButton, More, Problem } from "../../panel/parts.js";
 import { useAction, usePanel, useStored } from "../../panel/services.js";
 
 const WORDS: Record<JobStatus, string> = {
-  saved: "Not sent",
+  saved: "Not sent yet",
   applied: "Applied",
   interviewing: "Interviewing",
-  rejected: "Rejected",
-  offer: "Offer",
+  rejected: "Rejected, their loss",
+  offer: "Offer, let's go",
 };
 
 function Job({ job }: { job: JobRecord }) {
@@ -96,8 +96,9 @@ export function JobsView() {
   if (jobs.length === 0) {
     return (
       <div className="nothing">
+        <Album />
         <h1>No jobs yet</h1>
-        <p>Every application you fill is kept here, with its answers and your match.</p>
+        <p>Every application you fill lands here, with its answers and your match.</p>
       </div>
     );
   }
@@ -121,7 +122,7 @@ export function JobsView() {
           <Job key={job.id} job={job} />
         ))}
       </ul>
-      {shown.length === 0 && <p>No jobs with this status.</p>}
+      {shown.length === 0 && <p>Nothing here with this status.</p>}
     </section>
   );
 }

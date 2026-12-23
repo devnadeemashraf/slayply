@@ -1,7 +1,8 @@
 // Shows the newest GitHub release next to the download button. The page already works without it:
 // the link below the button goes to the releases page.
 const API = "https://api.github.com/repos/devnadeemashraf/slayply/releases/latest";
-const TAG = /^v\d+\.\d+\.\d+$/;
+// Version 1 worked differently from what this page describes, so it is never named here.
+const TAG = /^v(?:[2-9]|\d{2,})\.\d+\.\d+$/;
 
 const link = document.getElementById("release-link");
 if (link) {

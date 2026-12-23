@@ -110,8 +110,8 @@ const EMPTY: ApplyState = {
 
 const OUTCOME_NOTE: Record<FillOutcome, string> = {
   filled: "",
-  kept: "You filled this in on the page, so Slayply left it alone. Its version is here.",
-  refused: "The page would not take this. Copy it across yourself.",
+  kept: "You already filled this in, so Slayply left it alone. Its version is here.",
+  refused: "The page wouldn't take this one. Copy it across yourself.",
 };
 type PutOptions = { file?: FillFile | null; signal?: AbortSignal; own?: boolean };
 
@@ -229,7 +229,7 @@ export function createSession(deps: SessionDeps) {
     if (result.status === "missing") {
       setRow(result.ref, { status: "missing", note: result.ask, value: null });
     } else if (result.status === "blank") {
-      setRow(result.ref, { status: "blank", note: "Optional, with nothing worth adding." });
+      setRow(result.ref, { status: "blank", note: "Optional, and nothing true worth adding." });
     } else {
       const texts = result.options.length > 0 ? result.options : [result.answer];
       const value = valueFor(row.field, texts) ?? { type: "text", text: texts.join(", ") };
@@ -454,7 +454,7 @@ export function createSession(deps: SessionDeps) {
     /** The person's own answer to a field. Returns what is wrong with it, or `null`. */
     async answer(ref: string, values: string[], remember: boolean): Promise<string | null> {
       const row = rowOf(ref);
-      if (!row) return "That field is no longer on the page.";
+      if (!row) return "That field isn't on the page any more.";
       const value = valueFor(row.field, values);
       if (!value) {
         const { maxChars } = row.field;

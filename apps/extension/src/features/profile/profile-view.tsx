@@ -62,11 +62,11 @@ function SavedAnswers() {
   const action = useAction();
   return (
     <section className="block">
-      <h2>Saved answers</h2>
-      <p>Your own answers to form questions, used again word for word. They never go to the AI.</p>
+      <h2>Your go-to answers</h2>
+      <p>What you told a form once, reused word for word. These never go to the AI.</p>
       {(error || action.error) && <Problem>{error ?? action.error}</Problem>}
       {data?.length === 0 && (
-        <p className="aside">None yet. Slayply saves one when you answer a question on a form.</p>
+        <p className="aside">None yet. Answer a question on a form and it lands here.</p>
       )}
       {data && data.length > 0 && (
         <ul className="rows">
@@ -113,10 +113,10 @@ function Facts() {
   };
   return (
     <section className="block">
-      <h2>Facts</h2>
+      <h2>Your lore</h2>
       <p>
-        Everything written for you must come from this list. It is built from your answers above,
-        and you can add to it.
+        Every answer written for you has to come from these facts. They're built from your answers
+        above, and you can add more.
       </p>
       {(error || action.error) && <Problem>{error ?? action.error}</Problem>}
       <form
@@ -127,7 +127,7 @@ function Facts() {
         }}
       >
         <TextArea
-          label="Add a fact"
+          label="Add a fact, the more specific the better"
           placeholder="Cut invoice errors from 4% to 0.5% by adding checks at import"
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -198,7 +198,7 @@ export function ProfileView() {
     <>
       <Resumes />
       <section className="block">
-        <h2>Your answers</h2>
+        <h2>About you</h2>
         {error && <Problem>{error}</Problem>}
         <ul className="rows">
           {QUESTIONNAIRE.map(({ id, title }) => {
@@ -206,8 +206,13 @@ export function ProfileView() {
             return (
               <li className="row" key={id}>
                 <button type="button" className="section-line" onClick={() => setSection(id)}>
-                  <span>{title}</span>
-                  <span className="aside">{entries ? entries : filled ? "Answered" : "Empty"}</span>
+                  <span className="slot" aria-hidden="true">
+                    {(entries || filled) && <span className="sticker from-profile" />}
+                  </span>
+                  <span className="section-name">{title}</span>
+                  <span className="aside">
+                    {entries ? `${entries} added` : filled ? "Answered" : "Empty"}
+                  </span>
                 </button>
               </li>
             );

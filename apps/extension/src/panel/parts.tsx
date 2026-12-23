@@ -88,3 +88,17 @@ export function ConfirmButton({
     </span>
   );
 }
+
+/** The mark, drawn with the product's own slots: three in, one to go. */
+export function Album() {
+  return (
+    <div className="album" aria-hidden="true">
+      {["profile", "you", "written"].map((from, index) => (
+        <span key={from} className="slot">
+          <span className={`sticker from-${from}`}>{index + 1}</span>
+        </span>
+      ))}
+      <span className="slot slot-need">4</span>
+    </div>
+  );
+}

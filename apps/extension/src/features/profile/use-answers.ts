@@ -61,7 +61,7 @@ export function saveMessage(outcome: SaveOutcome | null): { text: string; bad: b
   if (!outcome || outcome.status === "unchanged") return null;
   if (outcome.status === "saved") return { text: "Saved", bad: false };
   if (outcome.status === "partial" || outcome.status === "invalid") {
-    return { text: "Saved, except the fields marked below.", bad: true };
+    return { text: "Saved, except the ones marked below.", bad: true };
   }
   return { text: outcome.message, bad: true };
 }

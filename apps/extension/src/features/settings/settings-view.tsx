@@ -21,7 +21,7 @@ function YourData() {
       const text = serializeBackup(await exportBackup(services.db));
       const day = new Date().toISOString().slice(0, 10);
       downloadText(`slayply-backup-${day}.json`, text, "application/json");
-      setDone("Backup saved. Your API keys are not in it.");
+      setDone("Backup saved. Your API keys aren't in it.");
     });
   const restore = (chosen: File) =>
     run(async () => {
@@ -34,7 +34,8 @@ function YourData() {
     <section className="block">
       <h2>Your data</h2>
       <p>
-        A backup holds your profile, resumes, saved answers and jobs. Keep it somewhere private.
+        All yours, all on this device. A backup holds your profile, resumes, saved answers and jobs,
+        so keep it somewhere private.
       </p>
       <div className="actions">
         <Button disabled={busy} onClick={() => void save()}>
@@ -57,7 +58,7 @@ function YourData() {
       </div>
       {incoming && (
         <div className="notice">
-          <p>Restoring {incoming.name} replaces everything saved here now.</p>
+          <p>Heads up: restoring {incoming.name} replaces everything saved here now.</p>
           <div className="actions">
             <Button look="danger" onClick={() => void restore(incoming)}>
               Replace my data
@@ -108,7 +109,7 @@ export function SettingsView() {
         </p>
       </section>
       <section className="block">
-        <h2>Appearance</h2>
+        <h2>Looks</h2>
         <SelectField
           label="Theme"
           value={settings.theme}

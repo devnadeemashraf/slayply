@@ -15,7 +15,7 @@ describe("a free Gemini key", () => {
     await panel.getByLabel("AI provider").selectOption("gemini");
     await panel.getByLabel("Gemini API key").fill("AIza-made-up-key");
     await panel.getByRole("button", { name: "Save and test" }).click();
-    await panel.getByText("The key works. Gemini Helium answered.").waitFor();
+    await panel.getByText("Key works. Gemini Helium answered.").waitFor();
     expect(gemini.models).toEqual(["gemini-helium"]);
   });
 
@@ -24,10 +24,10 @@ describe("a free Gemini key", () => {
     await panel.getByLabel("Model", { exact: true }).selectOption("gemini-4-neon");
     const alert = panel.getByRole("alert");
     await alert.waitFor();
-    expect(await alert.innerText()).toMatch(/plan does not include this model/);
+    expect(await alert.innerText()).toMatch(/plan doesn't include this model/);
     expect(gemini.models).toEqual(["gemini-helium", "gemini-4-neon"]);
     await panel.getByLabel("Model", { exact: true }).selectOption("");
-    await panel.getByText("The key works. Gemini Helium answered.").waitFor();
+    await panel.getByText("Key works. Gemini Helium answered.").waitFor();
     expect(await alert.count()).toBe(0);
   });
 

@@ -1,5 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Slayply"><title>Slayply</title>
-  <rect width="128" height="128" rx="22" fill="#ffcc00"/>
-  <path fill="#191713" d="M18 20h16v88H18zM44 20h16v60H44zM94 20h16v88H94z"/>
-  <path fill="#b80f2a" d="M69 48h16v60H69z"/>
+  <rect width="128" height="128" rx="28" fill="#077d47"/>
+  <g stroke="#fff" stroke-width="7" stroke-linejoin="round">
+    <rect x="19" y="17" width="40" height="44" rx="6" fill="#1268ea" transform="rotate(-5 39 39)"/>
+    <rect x="69" y="17" width="40" height="44" rx="6" fill="#ffd21f" transform="rotate(4 89 39)"/>
+    <rect x="19" y="68" width="40" height="44" rx="6" fill="#dd1f66" transform="rotate(3 39 90)"/>
+    <rect x="70" y="69" width="38" height="42" rx="6" fill="none" stroke="#ff8a4d" stroke-dasharray="13 9"/>
+  </g>
 </svg>

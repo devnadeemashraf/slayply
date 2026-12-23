@@ -1,4 +1,4 @@
-/* The side panel: registered post. Yellow shell, white counter, hairline rules, one red. */
+/* The side panel: one page of the album. Green cover, sky page for the slots, white to read on. */
 
 html,
 body,
@@ -11,7 +11,7 @@ body,
   flex-direction: column;
 }
 
-/* The part under the yellow header scrolls, and each tab keeps to its own place. */
+/* The part under the green header scrolls, and each tab keeps to its own place. */
 main,
 [role="tabpanel"]:not([hidden]) {
   display: flex;
@@ -25,24 +25,25 @@ main,
 }
 
 .shell {
+  display: flex;
   flex: none;
-  padding: var(--space-3) var(--space-4) 0;
-  border-bottom: 1px solid var(--shell-line);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
   background: var(--shell);
   color: var(--shell-ink);
   --focus: var(--shell-ink);
 }
 
 .name {
-  padding-bottom: var(--space-1);
-  font-size: var(--fs-xl);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  font: 400 1.75rem / 1 var(--font-loud);
 }
 
-.shell > .name:last-child {
-  padding-bottom: var(--space-3);
+/* Tab words line up with the name when the header has to wrap. */
+.shell .sl-tabs {
+  margin-inline: -11px;
 }
 
 /* Blocks and rows */
@@ -64,12 +65,6 @@ main,
   margin-top: var(--space-3);
 }
 
-.setup-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
 h1 {
   font-size: var(--fs-xl);
 }
@@ -80,8 +75,6 @@ h2 {
 
 h3 {
   font-size: var(--fs-md);
-  font-weight: 600;
-  letter-spacing: 0;
 }
 
 .stack,
@@ -149,8 +142,8 @@ legend {
   padding-block: var(--space-3);
   border-top: 1px solid var(--line);
   overflow-wrap: anywhere;
-  /* Clears the barcode, which stays in view above the rows. */
-  scroll-margin-block: 92px 64px;
+  /* Clears the slots, which stay in view above the rows. */
+  scroll-margin-block: 150px 76px;
 }
 
 .saved {
@@ -166,9 +159,8 @@ legend {
 
 .section-line {
   display: flex;
-  justify-content: space-between;
   gap: var(--space-3);
-  align-items: baseline;
+  align-items: center;
   padding: 0;
   border: 0;
   background: none;
@@ -178,7 +170,16 @@ legend {
   cursor: pointer;
 }
 
-.section-line:hover span:first-child {
+.section-line .slot {
+  --page-line: var(--control);
+  flex: none;
+}
+
+.section-name {
+  flex: 1;
+}
+
+.section-line:hover .section-name {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -254,15 +255,27 @@ legend {
 
 .job {
   gap: var(--space-1);
-  padding-block: var(--space-4);
+  padding-block: var(--space-4) 0;
 }
 
 .job h1 {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-xl);
 }
 
 .job .more-body {
   padding-bottom: 0;
+}
+
+.job,
+.strip,
+.nothing,
+.setup-top {
+  background: var(--page);
+  color: var(--page-ink);
+}
+
+:is(.job, .nothing, .setup-top) .aside {
+  color: var(--page-muted);
 }
 
 .job-line {
@@ -273,92 +286,82 @@ legend {
 }
 
 .job-line h2 {
-  font-size: var(--fs-md);
+  font-size: var(--fs-lg);
 }
 
 .job-line span {
   flex: none;
 }
 
-/* Apply: the barcode. Every bar is full height and clipped, so a change of state is one motion. */
+/* Apply: the slots, one for each field, in the order of the form. */
 
 .strip {
   position: sticky;
   z-index: 1;
   top: 0;
   display: grid;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  border-block: 1px solid var(--line);
-  background: var(--bg);
-  font-weight: 600;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-4) var(--space-3);
+  border-radius: 0 0 18px 18px;
 }
 
-.bars {
-  display: flex;
-  justify-content: flex-start;
-  height: 40px;
+.strip [role="status"] {
+  font: 400 var(--fs-lg) / 1.2 var(--font-loud);
 }
 
-.bars-slot {
+/* A very long form scrolls its slots, so they never crowd out the fields. */
+.slots {
   display: flex;
-  flex: 1 1 0;
-  justify-content: center;
-  min-width: 0;
-  max-width: 40px;
+  flex-wrap: wrap;
+  gap: 6px 5px;
+  max-height: 122px;
+  margin: 0 -6px;
+  padding: 6px;
+  overflow-y: auto;
+  scrollbar-color: var(--page-line) transparent;
+  scrollbar-width: thin;
+}
+
+.slots-pick {
   padding: 0;
   border: 0;
+  border-radius: 7px;
   background: none;
   cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
-.bars-slot:hover {
-  background: var(--mark);
+.slots-pick:hover {
+  transform: translateY(-2px);
 }
 
-.bars-slot:focus-visible {
-  outline-offset: 0;
+.slots-pick:nth-child(3n + 2) {
+  --tilt: 3deg;
 }
 
-.bar {
-  display: block;
-  width: min(5px, 60%);
-  height: 100%;
-  background: var(--ink);
-  transition:
-    clip-path var(--dur-base) var(--ease-out),
-    background-color var(--dur-base) var(--ease-out);
+.slots-pick:nth-child(4n + 3) {
+  --tilt: -4deg;
 }
 
-.bar-full {
-  clip-path: inset(0);
-}
-
-.bar-rising {
-  background: var(--ink-muted);
-  clip-path: inset(0 0 36%);
-}
-
-.bar-hanging {
-  background: var(--held);
-  clip-path: inset(36% 0 0);
-}
-
-.bar-short {
-  background: var(--ink-muted);
-  clip-path: inset(36% 0);
-}
-
-.mark {
-  width: 5px;
-  height: 24px;
-}
-
-.mark .bar {
-  width: 5px;
+.slots-pick:nth-child(5n) {
+  --tilt: 1deg;
 }
 
 /* Apply: the fields */
+
+.need-you {
+  margin-top: var(--space-3);
+  background: var(--held-soft);
+}
+
+.need-you > h2 {
+  color: var(--held);
+}
+
+.need-you .rows,
+.need-you .row {
+  border-color: color-mix(in srgb, var(--held) 24%, transparent);
+}
 
 section > h2:first-child:not(.block > h2) {
   padding: var(--space-5) var(--space-4) var(--space-2);
@@ -366,7 +369,8 @@ section > h2:first-child:not(.block > h2) {
 
 .row-line {
   display: grid;
-  grid-template-columns: 5px 1fr;
+  grid-template-columns: 26px 1fr;
+  align-items: start;
   gap: 0 var(--space-3);
   width: 100%;
   padding: 0;
@@ -386,8 +390,13 @@ section > h2:first-child:not(.block > h2) {
   grid-row: span 2;
 }
 
+.row-line .slot {
+  --page-line: var(--control);
+  --page-ink: var(--ink-muted);
+}
+
 .row-label {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .row-line:hover .row-label {
@@ -406,9 +415,10 @@ section > h2:first-child:not(.block > h2) {
   white-space: pre-line;
 }
 
-/* Short answers sit on one line, like entries on a receipt. */
+/* Short answers sit on one line, beside their label. */
 .row-short {
-  grid-template-columns: 5px minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: 26px minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
 }
 
 .row-short .row-value {
@@ -426,7 +436,7 @@ section > h2:first-child:not(.block > h2) {
 .editor {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-1) 0 var(--space-2) 17px;
+  padding: var(--space-1) 0 var(--space-2) 38px;
 }
 
 .editor .actions .sl-btn-quiet {
@@ -435,7 +445,7 @@ section > h2:first-child:not(.block > h2) {
 
 .held-note {
   color: var(--held);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .basis {
@@ -478,6 +488,58 @@ section > h2:first-child:not(.block > h2) {
   flex: 1;
 }
 
+.nothing h1 {
+  font-size: 2.125rem;
+}
+
+/* Three in, one to go. */
+.album {
+  display: grid;
+  grid-template-columns: repeat(4, 58px);
+  gap: 10px;
+  padding-block: var(--space-2);
+}
+
+.album .slot {
+  width: 58px;
+  height: 74px;
+  border-width: 3px;
+  border-radius: 12px;
+  font-size: 1.625rem;
+}
+
+.album .sticker {
+  width: 58px;
+  height: 74px;
+  margin: -3px;
+  border-width: 4px;
+  border-radius: 12px;
+}
+
+.album .slot:nth-child(2n) {
+  --tilt: 3deg;
+}
+
+/* Setup: each finished step is a sticker. */
+
+.setup-top {
+  display: grid;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-4)) var(--space-1);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border-radius: 0 0 18px 18px;
+}
+
+.setup-steps {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.setup-steps .aside {
+  margin-left: var(--space-1);
+}
+
 .unseen {
   position: absolute;
   overflow: hidden;
@@ -490,13 +552,13 @@ section > h2:first-child:not(.block > h2) {
 /* Something is being worked on. Only for people who have not asked for less motion. */
 
 @media (prefers-reduced-motion: no-preference) {
-  .bar-rising {
-    animation: writing 1.4s ease-in-out infinite alternate;
+  .slot-writing .from-written {
+    animation: hover var(--dur-lift) ease-in-out infinite alternate;
   }
 }
 
-@keyframes writing {
+@keyframes hover {
   to {
-    background-color: var(--control);
+    transform: translate(-1px, -6px) rotate(3deg) scale(1.08);
   }
 }

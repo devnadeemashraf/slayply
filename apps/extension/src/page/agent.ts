@@ -448,7 +448,7 @@ export const agent = {
     return cleared;
   },
 
-  /** Scrolls to a field and rings it in ink and yellow, so it shows on any page, for a moment. */
+  /** Scrolls to a field and rings it in orange and green, so it shows on any page, for a moment. */
   reveal(ref: string): boolean {
     const widget = resolve(ref);
     if (!widget) return false;
@@ -460,7 +460,7 @@ export const agent = {
     target.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
     target.animate(
       [
-        { outline: "3px solid #ffcc00", outlineOffset: "3px", boxShadow: "0 0 0 3px #191713" },
+        { outline: "3px solid #ff5a1f", outlineOffset: "3px", boxShadow: "0 0 0 3px #06402a" },
         {
           outline: "3px solid transparent",
           outlineOffset: "3px",

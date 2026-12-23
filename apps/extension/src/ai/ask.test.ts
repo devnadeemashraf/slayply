@@ -118,7 +118,7 @@ describe("explainFailure", () => {
     explainFailure(new ProviderError(kind, { retryAfterMs }), "gemini");
 
   it("names the provider and the next step", () => {
-    expect(explain("auth")).toBe("Gemini did not accept your key. Check it in Settings.");
+    expect(explain("auth")).toBe("Gemini didn't accept your key. Check it in Settings.");
   });
 
   it("does not tell anyone to wait for a model their plan leaves out", () => {

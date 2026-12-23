@@ -18,7 +18,8 @@ const TARGETS = [
   ["profile", "workMode"],
 ] as const;
 
-const TOTAL = 4;
+/** Each finished step is a sticker in its slot. */
+const STEPS = [1, 2, 3, 4];
 
 function Step({
   number,
@@ -33,14 +34,25 @@ function Step({
 }) {
   return (
     <section className="block setup">
-      <h1>{title}</h1>
-      {children}
-      <div className="setup-foot">
-        {action}
-        <p className="aside">
-          Step {number} of {TOTAL}
-        </p>
+      <div className="setup-top">
+        <div className="setup-steps">
+          {STEPS.map((step) => (
+            <span
+              key={step}
+              className={step === number ? "slot slot-need" : "slot"}
+              aria-hidden="true"
+            >
+              {step < number ? <span className="sticker from-you">{step}</span> : step}
+            </span>
+          ))}
+          <p className="aside">
+            Step {number} of {STEPS.length}
+          </p>
+        </div>
+        <h1>{title}</h1>
       </div>
+      {children}
+      <div className="actions">{action}</div>
     </section>
   );
 }
@@ -51,14 +63,14 @@ function Targets({ onDone }: { onDone: () => void }) {
   return (
     <Step
       number={4}
-      title="What are you looking for?"
+      title="What's the dream?"
       action={
         <Button look="primary" onClick={() => void flush().then(onDone)}>
           Finish
         </Button>
       }
     >
-      <p>Your match with each job is worked out from this and your profile.</p>
+      <p>Slayply uses this and your profile to tell you how well you match each job.</p>
       {answers && (
         <div className="stack">
           {TARGETS.map(([section, path]) => {
@@ -113,7 +125,7 @@ export function SetupView() {
     return (
       <Step
         number={1}
-        title="One click fills the application. You press submit."
+        title="Job apps are a lot. Slayply's got you."
         action={
           <Button
             look="primary"
@@ -125,8 +137,8 @@ export function SetupView() {
         }
       >
         <p>
-          Slayply reads the job and its form, writes each answer from your own facts, and fills it
-          all in. You check it and send it.
+          One click reads the job and its form, writes each answer from your own facts, and fills it
+          all in. You check it and hit submit.
         </p>
         <h2>Where your data goes</h2>
         <PrivacyText />
@@ -138,16 +150,15 @@ export function SetupView() {
     return (
       <Step
         number={2}
-        title="Connect your AI"
+        title="Bring your own AI"
         action={
           <Button look={data.connected ? "primary" : "quiet"} onClick={() => setPassed(2)}>
-            {data.connected ? "Continue" : "Do this later"}
+            {data.connected ? "Continue" : "Later"}
           </Button>
         }
       >
         <p>
-          Slayply uses your own key, so you pay the provider directly for what you use. Nothing is
-          added on top.
+          Slayply runs on your own key, so you pay the provider for what you use and nothing on top.
         </p>
         <AiKey onConnected={() => setPassed(1)} />
       </Step>
@@ -157,21 +168,21 @@ export function SetupView() {
     return (
       <Step
         number={3}
-        title="Add your resume"
+        title="Drop your resume"
         action={
           <Button look={data.resume ? "primary" : "quiet"} onClick={() => setPassed(3)}>
-            {data.resume ? "Continue" : "Do this later"}
+            {data.resume ? "Continue" : "Later"}
           </Button>
         }
       >
         <p>
-          Slayply fills in your profile from it, so you answer less by hand, and attaches it to
-          forms. It must be a PDF with text you can select.
+          It fills in your profile, so you type less, and gets attached to forms. It has to be a PDF
+          with text you can select.
         </p>
         <ResumePicker onDone={setFound}>
           {data.resume ? "Add another resume" : "Add resume"}
         </ResumePicker>
-        {found && <p role="status">{found} You can check it all in Profile.</p>}
+        {found && <p role="status">{found} Check it all in Profile whenever.</p>}
       </Step>
     );
   }

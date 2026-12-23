@@ -74,7 +74,7 @@ function Main({ services }: { services: Services }) {
   return (
     <>
       <header className="shell">
-        <p className="name">Slayply</p>
+        <p className="name">slayply</p>
         <Tabs label="Slayply" tabs={TABS} active={tab} onSelect={setTab} />
       </header>
       <main>
@@ -111,7 +111,7 @@ export function App({ services }: { services: Services }) {
       ) : (
         <>
           <header className="shell">
-            <p className="name">Slayply</p>
+            <p className="name">slayply</p>
           </header>
           <main>
             <SetupView />

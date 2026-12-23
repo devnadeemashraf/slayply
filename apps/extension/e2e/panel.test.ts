@@ -23,7 +23,7 @@ describe("from install to a submitted application", () => {
   it("fills the form in one click and asks only for what it cannot know", async () => {
     const { panel, job } = run;
     await run.clickIcon();
-    await panel.getByRole("button", { name: "I submitted it" }).waitFor();
+    await panel.getByRole("button", { name: "I hit submit" }).waitFor();
     expect(await value("first")).toBe("Asha");
     expect(await value("last")).toBe("Rao");
     expect(await value("email")).toBe("asha@example.com");
@@ -81,8 +81,8 @@ describe("from install to a submitted application", () => {
   it("keeps the job, and marks it as applied when the person says so", async () => {
     const { panel, job } = run;
     expect(await job.evaluate(() => "submitted" in window)).toBe(false);
-    await panel.getByRole("button", { name: "I submitted it" }).click();
-    await panel.getByText("Marked as applied in Jobs.").waitFor();
+    await panel.getByRole("button", { name: "I hit submit" }).click();
+    await panel.getByText("Marked as applied. Proud of you.").waitFor();
     await panel.getByRole("tab", { name: "Jobs" }).click();
     await panel.getByRole("link", { name: "Senior Backend Engineer" }).waitFor();
     expect(await panel.getByLabel("Status of Senior Backend Engineer").inputValue()).toBe(

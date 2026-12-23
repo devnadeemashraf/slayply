@@ -122,9 +122,7 @@ export function Resumes() {
     <section className="block">
       <h2>Resume</h2>
       {data?.length === 0 && (
-        <p>
-          Add your resume as a PDF. Slayply fills in your profile from it and attaches it to forms.
-        </p>
+        <p>Drop your resume as a PDF. It fills in your profile and gets attached to forms.</p>
       )}
       {error && <Problem>{error}</Problem>}
       {data && data.length > 0 && (

@@ -48,12 +48,16 @@ ol {
 }
 
 h1,
-h2,
-h3 {
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+h2 {
+  font-family: var(--font-loud);
+  font-weight: 400;
+  line-height: 1.1;
   text-wrap: balance;
+}
+
+h3 {
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 p {
@@ -75,18 +79,19 @@ a:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  padding: 6px var(--space-4);
-  border: 1px solid var(--control);
+  min-height: 38px;
+  padding: 7px var(--space-4);
+  border: 2px solid var(--control);
   border-radius: var(--radius);
   background: var(--bg);
   color: var(--ink);
-  font: 600 var(--fs-md) / 1.2 var(--font);
+  font: 700 var(--fs-md) / 1.2 var(--font);
   text-decoration: none;
   cursor: pointer;
   transition:
     background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .sl-btn:hover:not(:disabled) {
@@ -96,6 +101,7 @@ a:hover {
 
 .sl-btn:active:not(:disabled) {
   background: var(--surface-2);
+  transform: scale(0.97);
 }
 
 .sl-btn-primary {
@@ -148,7 +154,7 @@ a:hover {
 }
 
 .sl-field-label {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .sl-field-hint {
@@ -164,9 +170,9 @@ a:hover {
 
 .sl-control {
   width: 100%;
-  min-height: 38px;
-  padding: 7px 10px;
-  border: 1px solid var(--control);
+  min-height: 40px;
+  padding: 7px 11px;
+  border: 2px solid var(--control);
   border-radius: var(--radius);
   background: var(--bg);
   color: var(--ink);
@@ -179,7 +185,7 @@ a:hover {
 
 .sl-control:focus-visible {
   border-color: var(--focus);
-  outline-offset: -1px;
+  outline-offset: 0;
 }
 
 .sl-control::placeholder {
@@ -226,7 +232,7 @@ textarea.sl-control {
   border: 0;
   background: none;
   color: inherit;
-  font: 600 var(--fs-md) / 1.4 var(--font);
+  font: 700 var(--fs-md) / 1.4 var(--font);
   text-align: start;
   cursor: pointer;
 }
@@ -263,34 +269,113 @@ textarea.sl-control {
 
 .sl-tabs {
   display: flex;
-  gap: var(--space-4);
+  gap: 2px;
 }
 
+/* The current tab is a sticker, stuck on slightly off. */
 .sl-tab {
-  position: relative;
-  min-height: 38px;
-  padding: 0 0 2px;
+  min-height: 34px;
+  padding: 0 11px;
   border: 0;
-  background: none;
+  border-radius: 9px;
+  background: transparent;
   color: inherit;
-  font: 600 var(--fs-md) / 1 var(--font);
+  font: 700 var(--fs-md) / 1 var(--font);
   cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
 }
 
-.sl-tab::after {
-  position: absolute;
-  inset: auto 0 0;
-  height: 4px;
+.sl-tab:hover {
+  background: color-mix(in srgb, currentcolor 16%, transparent);
+}
+
+.sl-tab[aria-selected="true"] {
+  background: var(--shell-tab);
+  color: var(--shell-tab-ink);
+  box-shadow: var(--sticker-shade);
+  transform: rotate(-2deg);
+}
+
+/* A numbered place for one answer, and the sticker that goes in it. */
+.slot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 32px;
+  border: 2px dashed var(--page-line);
+  border-radius: 7px;
+  color: var(--page-ink);
+  font: 400 0.8125rem / 1 var(--font-loud);
+}
+
+.sticker {
+  display: grid;
+  place-items: center;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  margin: -2px;
+  border: 2px solid var(--sticker-edge);
+  border-radius: 7px;
+  background: var(--fill);
+  box-shadow: var(--sticker-shade);
+  color: var(--sticker-ink);
+  transform: rotate(var(--tilt, -2deg));
+  transition:
+    transform var(--dur-slap) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
+}
+
+/* Where the answer came from. */
+.from-profile {
+  --fill: var(--sticker-profile);
+}
+
+.from-written {
+  --fill: var(--sticker-written);
+}
+
+.from-saved {
+  --fill: var(--sticker-saved);
+}
+
+.from-page {
+  --fill: var(--sticker-page);
+}
+
+.from-you {
+  --fill: var(--sticker-you);
+  color: var(--sticker-you-ink);
+}
+
+/* Nothing decided yet, so it claims no source: the plain back of a sticker. */
+.from-none {
+  --fill: var(--sticker-edge);
+  color: var(--sticker-you-ink);
+  outline: 1px solid var(--page-line);
+}
+
+/* Off its backing and held over the slot. Landing is the one big movement in the product. */
+:is(.slot-waiting, .slot-writing) .sticker {
+  transform: translate(2px, -4px) rotate(11deg) scale(1.08);
+}
+
+.slot-need {
+  border-color: var(--held);
+  background: var(--held-soft);
+  color: var(--held);
+}
+
+.slot-blank {
+  border-style: solid;
+  border-width: 1px;
+  opacity: 0.75;
+}
+
+.slot-blank::after {
+  width: 8px;
+  height: 2px;
   background: currentcolor;
-  clip-path: inset(100% 0 0);
   content: "";
-  transition: clip-path var(--dur-base) var(--ease-out);
-}
-
-.sl-tab:hover::after {
-  clip-path: inset(50% 0 0);
-}
-
-.sl-tab[aria-selected="true"]::after {
-  clip-path: inset(0);
 }

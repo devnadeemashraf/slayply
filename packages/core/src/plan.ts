@@ -176,9 +176,9 @@ export function valueFor(field: FormField, texts: readonly string[]): FillValue 
 }
 
 const WHY: Partial<Record<Topic, string>> = {
-  consent: "Your agreement, so read it first.",
-  workAuthorized: "Depends on the country, so only you can answer.",
-  sponsorship: "Depends on the country, so only you can answer.",
+  consent: "You're the one agreeing, so read it first.",
+  workAuthorized: "Depends on the country, so this one's yours.",
+  sponsorship: "Depends on the country, so this one's yours.",
   otherFile: "Add this file on the page.",
   coverLetter: "Add this file on the page.",
   resume: "Add your resume as a PDF in Profile, or attach it on the page.",
@@ -248,6 +248,6 @@ export function planField(
     key,
     why:
       WHY[topic] ??
-      (isSensitive(topic) ? "Personal, so only you can answer." : "Not in your profile yet."),
+      (isSensitive(topic) ? "Personal, so this one's yours." : "Not in your profile yet."),
   };
 }

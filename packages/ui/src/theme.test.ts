@@ -20,6 +20,12 @@ function tokensOf(selector: string): Record<string, string> {
 // [foreground, background, minimum ratio]: 4.5 for text, 3 for focus rings and control borders.
 const PAIRS: [string, string, number][] = [
   ["--shell-ink", "--shell", 4.5],
+  ["--shell-tab-ink", "--shell-tab", 4.5],
+  ["--page-ink", "--page", 4.5],
+  ["--page-muted", "--page", 4.5],
+  ["--page-line", "--page", 3],
+  ["--held", "--page", 3],
+  ["--focus", "--page", 3],
   ["--ink", "--bg", 4.5],
   ["--ink", "--surface", 4.5],
   ["--ink", "--surface-2", 4.5],
@@ -53,19 +59,42 @@ describe("themes", () => {
     expect(tokensOf('html:not([data-theme="light"])')).toEqual(tokensOf('html[data-theme="dark"]'));
   });
 
-  it("keeps the website's yellow the same as the panel's, with readable ink on it", () => {
+  it("gives the website the panel's own album colours, with readable ink on them", () => {
     const site = tokensOf("html {");
     const panel = tokensOf('html[data-theme="light"]');
-    for (const [poster, name] of [
-      ["--poster", "--shell"],
-      ["--poster-ink", "--shell-ink"],
-      ["--poster-line", "--shell-line"],
-      ["--poster-held", "--held"],
+    for (const [album, name] of [
+      ["--album", "--shell"],
+      ["--album-ink", "--shell-ink"],
+      ["--album-page", "--page"],
+      ["--album-page-ink", "--page-ink"],
+      ["--album-need", "--held"],
+      ["--album-need-soft", "--held-soft"],
     ] as const) {
-      expect(site[poster], poster).toBe(panel[name]);
+      expect(site[album], album).toBe(panel[name]);
     }
-    expect(contrastRatio(site["--poster-ink"] ?? "", site["--poster"] ?? "")).toBeGreaterThan(4.5);
-    expect(contrastRatio(site["--poster-held"] ?? "", site["--poster"] ?? "")).toBeGreaterThan(3);
+    for (const [ink, ground] of [
+      ["--album-ink", "--album"],
+      ["--album-page-ink", "--album-page"],
+      ["--album-page-ink", "--album-sun"],
+      // Selected text on the album's own colours.
+      ["--album-ink", "--album-page-ink"],
+      ["--album-need", "--album-need-soft"],
+    ] as const) {
+      expect(contrastRatio(site[ink] ?? "", site[ground] ?? ""), ground).toBeGreaterThan(4.5);
+    }
+  });
+
+  it("keeps small print readable on every sticker, and the big shout on the orange one", () => {
+    const {
+      "--sticker-ink": white = "",
+      "--sticker-you-ink": deep = "",
+      ...all
+    } = tokensOf("html {");
+    for (const name of ["profile", "written", "saved", "page"]) {
+      expect(contrastRatio(white, all[`--sticker-${name}`] ?? ""), name).toBeGreaterThan(4.5);
+    }
+    expect(contrastRatio(deep, all["--sticker-you"] ?? "")).toBeGreaterThan(4.5);
+    expect(contrastRatio(white, all["--sticker-need"] ?? "")).toBeGreaterThan(3);
   });
 
   it("gives dark every token light has", () => {

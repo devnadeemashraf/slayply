@@ -63,13 +63,14 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
     // Asked first: Chrome shows the question only directly inside the click.
     const access = askProviderAccess(provider);
     void run(async () => {
-      if (!(await access)) throw new Error(`Slayply needs Chrome's permission to reach ${name}.`);
+      if (!(await access))
+        throw new Error(`Chrome has to allow ${name} first. Hit the button again and say yes.`);
       setAllowed(true);
       const key = input.trim() || saved;
       if (key === "") throw new Error(`Paste your ${name} key first.`);
       if (input.trim()) {
         const result = await services.settings.saveKey(input, provider);
-        if (!result.ok) throw new Error("That does not look like a key. Copy it again.");
+        if (!result.ok) throw new Error("That doesn't look like a key. Copy it again.");
       }
       setFound(
         await listModels(provider, key).catch((error: unknown) => {
@@ -122,7 +123,7 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
         placeholder={saved ? `Saved, ends in ${saved.slice(-4)}` : `${keyLooks}…`}
         hint={
           <>
-            Kept in this browser and sent only to {name}.{" "}
+            Stays in this browser and goes only to {name}.{" "}
             <a href={keyUrl} target="_blank" rel="noreferrer">
               Get a key
             </a>
@@ -152,7 +153,7 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
           </Button>
         )}
         {working && answered && !busy && !choice.busy && (
-          <p role="status">The key works. {answered} answered.</p>
+          <p role="status">Key works. {answered} answered.</p>
         )}
       </div>
       {pause && <p role="status">{pause}</p>}
@@ -160,7 +161,7 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
         <>
           <SelectField
             label="Model"
-            hint={choice.busy ? "Trying it out." : undefined}
+            hint={choice.busy ? "Giving it a go." : undefined}
             disabled={busy || choice.busy}
             value={settings.model}
             onChange={(event) => choose({ model: event.target.value })}

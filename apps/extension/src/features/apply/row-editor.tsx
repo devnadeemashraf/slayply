@@ -6,10 +6,10 @@ import { type Row, type Session, valueText } from "./session.js";
 
 const FROM: Record<Exclude<Row["from"], null>, string> = {
   profile: "From your profile.",
-  saved: "An answer you saved.",
-  written: "Written from your facts and checked against them.",
-  you: "Your answer.",
-  page: "Already on the page. Slayply left it alone.",
+  saved: "You saved this one earlier.",
+  written: "Written from your facts, then checked against them.",
+  you: "All you.",
+  page: "Already on the page, so Slayply left it alone.",
 };
 
 const startingValues = ({ value }: Row): string[] =>
@@ -74,7 +74,7 @@ function Answer({
         value={text}
         onChange={(event) => onChange([event.target.value])}
       >
-        <option value="">Choose one</option>
+        <option value="">Pick one</option>
         {options.map((option) => (
           <option key={option}>{option}</option>
         ))}
@@ -110,7 +110,7 @@ function MissingFact({ row, session }: { row: Row; session: Session }) {
     <form className="editor" onSubmit={submit}>
       <TextArea
         label={row.note}
-        hint="Slayply adds this to your facts, then writes the answer."
+        hint="Tell it once. It joins your facts, then the answer gets written."
         value={reply}
         onChange={(event) => setReply(event.target.value)}
       />
@@ -170,7 +170,7 @@ export function RowEditor({ row, session }: { row: Row; session: Session }) {
       )}
       {key !== null && status === "ask" && (
         <Check checked={remember} onChange={(event) => setRemember(event.target.checked)}>
-          Remember this for other applications
+          Remember this for next time
         </Check>
       )}
       <div className="actions">
@@ -191,12 +191,12 @@ export function RowEditor({ row, session }: { row: Row; session: Session }) {
       {written && (
         <div className="rewrite">
           <TextField
-            label="Have it written again"
+            label="Want it different?"
             placeholder="Make it shorter"
             value={wish}
             onChange={(event) => setWish(event.target.value)}
           />
-          <Button onClick={() => void session.rewrite(field.ref, wish)}>Write again</Button>
+          <Button onClick={() => void session.rewrite(field.ref, wish)}>Rewrite</Button>
         </div>
       )}
     </form>

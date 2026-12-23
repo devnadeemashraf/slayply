@@ -25,7 +25,7 @@ export async function finishSetup(panel: Page): Promise<void> {
   await panel.getByRole("button", { name: "Agree and continue" }).click();
   await panel.getByLabel("Claude API key").fill("sk-ant-made-up-key");
   await panel.getByRole("button", { name: "Save and test" }).click();
-  await panel.getByText("The key works.").waitFor();
+  await panel.getByText("Key works.").waitFor();
   await panel.getByRole("button", { name: "Continue" }).click();
   await panel.getByLabel("Resume PDF").setInputFiles(RESUME_FILE);
   await panel.getByText("Added 1 job, 1 education entry and 2 skills.").waitFor();
@@ -34,5 +34,5 @@ export async function finishSetup(panel: Page): Promise<void> {
   await panel.getByLabel("Target seniority").selectOption("senior");
   await panel.getByLabel("hybrid").check();
   await panel.getByRole("button", { name: "Finish" }).click();
-  await panel.getByRole("heading", { name: "Open a job application" }).waitFor();
+  await panel.getByRole("heading", { name: "Ready when you are" }).waitFor();
 }

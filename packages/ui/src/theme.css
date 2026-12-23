@@ -3,24 +3,46 @@
  * for it, unless data-theme says otherwise. theme.test.ts lists the colour pairs in use and checks
  * them for WCAG AA contrast.
  *
- * Yellow is the shell. Ink does the work. Red means one thing: this is held for you.
+ * A sticker album. Green is the cover, sky is the page that holds the slots. A sticker's colour says
+ * where its answer came from. Orange means one thing: this one needs you.
  */
 
 @font-face {
-  font-family: "Libre Franklin";
-  font-weight: 100 900;
+  font-family: "Lilita One";
+  font-weight: 400;
   font-display: swap;
-  src: url("./fonts/libre-franklin-latin.woff2") format("woff2");
+  src: url("./fonts/lilita-one-latin.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Libre Franklin";
-  font-weight: 100 900;
+  font-family: "Lilita One";
+  font-weight: 400;
   font-display: swap;
-  src: url("./fonts/libre-franklin-latin-ext.woff2") format("woff2");
+  src: url("./fonts/lilita-one-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Figtree";
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("./fonts/figtree-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Figtree";
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("./fonts/figtree-latin-ext.woff2") format("woff2");
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
@@ -28,94 +50,126 @@
 }
 
 html {
-  --font: "Libre Franklin", "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+  --font: "Figtree", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-loud: "Lilita One", "Figtree", "Arial Rounded MT Bold", sans-serif;
   --fs-sm: 0.8125rem;
   --fs-md: 0.9375rem;
-  --fs-lg: 1.125rem;
-  --fs-xl: 1.375rem;
+  --fs-lg: 1.1875rem;
+  --fs-xl: 1.625rem;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 40px;
-  --radius: 3px;
-  /* The website's shell, yellow in both themes. */
-  --poster: #ffcc00;
-  --poster-ink: #191713;
-  --poster-line: #c79f00;
-  --poster-held: #b80f2a;
+  --radius: 10px;
+  /* The website's album, the same in both themes. */
+  --album: #077d47;
+  --album-ink: #ffffff;
+  --album-page: #bfe9ff;
+  --album-page-ink: #06402a;
+  --album-sun: #ffd21f;
+  --album-need: #b83406;
+  --album-need-soft: #fff0e6;
+  /* Stickers, the same in both themes. Named for where an answer came from. */
+  --sticker-edge: #ffffff;
+  --sticker-ink: #ffffff;
+  --sticker-profile: #1268ea;
+  --sticker-written: #dd1f66;
+  --sticker-saved: #7a3cff;
+  --sticker-you: #ffd21f;
+  --sticker-you-ink: #06402a;
+  --sticker-page: #077d47;
+  --sticker-need: #ff5a1f;
+  --sticker-shade: 0 2px 5px rgb(4 40 27 / 28%);
   --dur-fast: 120ms;
-  --dur-base: 220ms;
+  --dur-base: 260ms;
+  --dur-slap: 420ms;
+  --dur-lift: 900ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html[data-theme="light"],
 html:not([data-theme="dark"]) {
-  --shell: #ffcc00;
-  --shell-ink: #191713;
-  --shell-line: #c79f00;
+  --shell: #077d47;
+  --shell-ink: #ffffff;
+  --shell-tab: #ffffff;
+  --shell-tab-ink: #06402a;
+  --page: #bfe9ff;
+  --page-ink: #06402a;
+  --page-muted: #2b5a4b;
+  --page-line: #4b7f80;
   --bg: #ffffff;
-  --surface: #f4f4f2;
-  --surface-2: #e8e8e4;
-  --ink: #191713;
-  --ink-muted: #5d5a53;
-  --accent: #191713;
+  --surface: #eef8f3;
+  --surface-2: #dcefe5;
+  --ink: #06281b;
+  --ink-muted: #4a6257;
+  --accent: #06402a;
   --accent-ink: #ffffff;
-  --accent-hover: #403c33;
-  --line: #dbdad5;
-  --control: #7d796f;
-  --held: #b80f2a;
+  --accent-hover: #0b5f3f;
+  --line: #d2e4da;
+  --control: #668073;
+  --held: #b83406;
   --held-ink: #ffffff;
-  --held-soft: #fdeef0;
+  --held-soft: #fff0e6;
   --mark: #ffe680;
-  --focus: #191713;
+  --focus: #06402a;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {
-    --shell: #2b240a;
-    --shell-ink: #ffd633;
-    --shell-line: #5c4d12;
-    --bg: #141310;
-    --surface: #1e1d19;
-    --surface-2: #2b2923;
-    --ink: #f1efe9;
-    --ink-muted: #aca89d;
-    --accent: #ffcc00;
-    --accent-ink: #191713;
-    --accent-hover: #ffdc52;
-    --line: #38362e;
-    --control: #8b8679;
-    --held: #ff8d8d;
-    --held-ink: #191713;
-    --held-soft: #3b1a1d;
+    --shell: #0b4a2e;
+    --shell-ink: #f2fff7;
+    --shell-tab: #f2fff7;
+    --shell-tab-ink: #06402a;
+    --page: #12303f;
+    --page-ink: #d9f1ff;
+    --page-muted: #a5c6d8;
+    --page-line: #6d95aa;
+    --bg: #0d1512;
+    --surface: #16221c;
+    --surface-2: #21312a;
+    --ink: #e9f5ee;
+    --ink-muted: #a3b8ad;
+    --accent: #ffd21f;
+    --accent-ink: #06281b;
+    --accent-hover: #ffe066;
+    --line: #2b3c34;
+    --control: #7c9487;
+    --held: #ffa07a;
+    --held-ink: #2e0f00;
+    --held-soft: #371c10;
     --mark: #5c4d12;
-    --focus: #ffcc00;
+    --focus: #ffd21f;
     color-scheme: dark;
   }
 }
 
 html[data-theme="dark"] {
-  --shell: #2b240a;
-  --shell-ink: #ffd633;
-  --shell-line: #5c4d12;
-  --bg: #141310;
-  --surface: #1e1d19;
-  --surface-2: #2b2923;
-  --ink: #f1efe9;
-  --ink-muted: #aca89d;
-  --accent: #ffcc00;
-  --accent-ink: #191713;
-  --accent-hover: #ffdc52;
-  --line: #38362e;
-  --control: #8b8679;
-  --held: #ff8d8d;
-  --held-ink: #191713;
-  --held-soft: #3b1a1d;
+  --shell: #0b4a2e;
+  --shell-ink: #f2fff7;
+  --shell-tab: #f2fff7;
+  --shell-tab-ink: #06402a;
+  --page: #12303f;
+  --page-ink: #d9f1ff;
+  --page-muted: #a5c6d8;
+  --page-line: #6d95aa;
+  --bg: #0d1512;
+  --surface: #16221c;
+  --surface-2: #21312a;
+  --ink: #e9f5ee;
+  --ink-muted: #a3b8ad;
+  --accent: #ffd21f;
+  --accent-ink: #06281b;
+  --accent-hover: #ffe066;
+  --line: #2b3c34;
+  --control: #7c9487;
+  --held: #ffa07a;
+  --held-ink: #2e0f00;
+  --held-soft: #371c10;
   --mark: #5c4d12;
-  --focus: #ffcc00;
+  --focus: #ffd21f;
   color-scheme: dark;
 }
 
@@ -123,5 +177,7 @@ html[data-theme="dark"] {
   html {
     --dur-fast: 0.01ms;
     --dur-base: 0.01ms;
+    --dur-slap: 0.01ms;
+    --dur-lift: 0.01ms;
   }
 }

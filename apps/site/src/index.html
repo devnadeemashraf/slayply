@@ -3,103 +3,127 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Slayply: fill in a job application with one click</title>
-    <meta name="description" content="A free Chrome extension that reads a job application, writes answers from your own facts and fills the form in. You check it and press submit." />
-    <meta name="theme-color" content="#ffcc00" />
+    <title>Slayply: job applications, filled in one click</title>
+    <meta name="description" content="A free Chrome extension that reads a job application, writes answers from your own facts and fills the form in. You check it and hit submit." />
+    <meta name="theme-color" content="#077d47" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="components.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header class="shell">
+    <header class="cover">
       <nav class="wide" aria-label="Site">
-        <a class="name" href="index.html">Slayply</a>
+        <a class="name" href="index.html" aria-label="Slayply">slayply</a>
         <a href="privacy.html">Privacy</a>
         <a href="https://github.com/devnadeemashraf/slayply/">Source code</a>
       </nav>
-      <div class="wide opening">
-        <h1>One click fills in the application. You press submit.</h1>
-        <div class="offer">
-          <p>
-            Slayply learns about you once, from your resume and a few questions. On a job
-            application it reads the job, writes an answer to each question from your own facts, and
-            fills the form in.
+      <div class="wide spread">
+        <div class="pitch">
+          <h1>Got. Got. Got. <em>Need you.</em></h1>
+          <p class="count">8 of 12 in. 4 need you.</p>
+          <p class="lead">
+            Slayply is a Chrome extension that fills in job applications. One click sticks in what
+            you've already got, writes the rest from your real facts, and shows you what's missing.
+            You hit submit.
           </p>
           <p class="actions">
-            <a class="sl-btn sl-btn-primary" href="https://github.com/devnadeemashraf/slayply/releases/latest/download/slayply-extension.zip">Download for Chrome</a>
+            <a class="sl-btn sl-btn-primary" href="https://github.com/devnadeemashraf/slayply/releases/latest/download/slayply-extension.zip">Get it for Chrome</a>
             <a id="release-link" href="https://github.com/devnadeemashraf/slayply/releases/latest">See the latest release</a>
           </p>
-          <p>Free and open source. It runs on your own Claude, OpenAI or Gemini key.</p>
+          <p class="fine">Free and open source. Runs on your own Claude, OpenAI or Gemini key.</p>
+        </div>
+        <div class="places">
+          <ol aria-hidden="true">
+            <li class="place"><span class="stuck from-profile"><b>Asha Rao</b><small>Full name</small></span></li>
+            <li class="place"><span class="stuck from-profile"><b>CV</b><small>Resume</small></span></li>
+            <li class="place"><span class="stuck from-saved"><b>30 days</b><small>Notice period</small></span></li>
+            <li class="place open"><b>4</b><small>Right to work</small></li>
+            <li class="place"><span class="stuck from-written"><b>Why us?</b><small>Written for you</small></span></li>
+            <li class="place"><span class="stuck from-written"><b>Go live</b><small>Written for you</small></span></li>
+            <li class="place open"><b>7</b><small>Kafka?</small></li>
+            <li class="place"><span class="stuck from-you"><b>A friend</b><small>How you heard</small></span></li>
+            <li class="place"><span class="stuck from-profile"><b>Pune</b><small>City</small></span></li>
+            <li class="place open"><b>10</b><small>Pay you want</small></li>
+            <li class="place"><span class="stuck from-page"><b>2019</b><small>Graduated</small></span></li>
+            <li class="place open"><b>12</b><small>I agree</small></li>
+          </ol>
         </div>
       </div>
-      <div class="barcode" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i></div>
-    </header>
-
-    <main>
       <figure class="wide film">
+        <h2>Watch it cook</h2>
         <video class="film-window" src="media/demo.webm" poster="media/demo.png" width="1280" height="800" controls muted loop playsinline preload="metadata" aria-label="Slayply filling in a job application: contact details, resume and two written answers go in, and five questions are left for the person."></video>
-        <video class="film-panel" src="media/demo-panel.webm" poster="media/demo-panel.png" width="762" height="1512" controls muted loop playsinline preload="metadata" aria-label="Slayply's panel while it fills in a job application: its barcode fills up field by field, and five questions are left for the person."></video>
+        <video class="film-panel" src="media/demo-panel.webm" poster="media/demo-panel.png" width="762" height="1512" controls muted loop playsinline preload="metadata" aria-label="Slayply's panel while it fills in a job application: its slots fill up field by field, and five questions are left for the person."></video>
         <figcaption>
           The real extension on a made-up application. The AI's replies are scripted for the film.
         </figcaption>
       </figure>
+    </header>
 
+    <main>
       <section class="wide">
-        <h2>Every field shows one of four states</h2>
+        <h2>Every field gets a slot</h2>
         <p class="lead">
-          The panel draws the form as a barcode, one bar for each field. You can see what is left at
-          a glance, and a click on a bar takes you to its field.
+          The panel turns the form into an album page. You see what's left at a glance, and clicking
+          a slot takes you straight to its field.
         </p>
         <dl class="states">
           <div>
-            <dt><i class="mark"></i>Filled</dt>
+            <dt><span class="slot" aria-hidden="true"><span class="sticker from-profile">1</span></span>In</dt>
             <dd>From your profile, from an answer you saved, or written for this job and checked.</dd>
           </div>
           <div>
-            <dt><i class="mark rising"></i>Being written</dt>
-            <dd>Drafted from your facts, checked against them, and rewritten until it passes.</dd>
+            <dt><span class="slot slot-writing" aria-hidden="true"><span class="sticker from-written">2</span></span>Being written</dt>
+            <dd>Drafted from your facts, checked against them, and redone until it passes.</dd>
           </div>
           <div>
-            <dt><i class="mark held"></i>Needs you</dt>
+            <dt><span class="slot slot-need" aria-hidden="true">3</span>Needs you</dt>
             <dd>
-              Only you can answer: your right to work, personal questions, agreements, or a fact it
-              does not have. It remembers what you tell it.
+              Only you can answer: your right to work, personal stuff, agreements, or a fact it
+              doesn't have. Tell it once and it remembers.
             </dd>
           </div>
           <div>
-            <dt><i class="mark short"></i>Left blank</dt>
-            <dd>Optional, with nothing true worth adding.</dd>
+            <dt><span class="slot slot-blank" aria-hidden="true"></span>Left blank</dt>
+            <dd>Optional, and there was nothing true worth adding.</dd>
           </div>
         </dl>
+        <p class="legend-title">The colour says where the answer came from.</p>
+        <ul class="legend">
+          <li><i class="sticker from-profile"></i>Your profile</li>
+          <li><i class="sticker from-saved"></i>An answer you saved</li>
+          <li><i class="sticker from-written"></i>Written for this job</li>
+          <li><i class="sticker from-you"></i>You, just now</li>
+          <li><i class="sticker from-page"></i>Already on the page</li>
+        </ul>
       </section>
 
-      <section class="wide evidence">
-        <div>
-          <h2>It would rather ask you than make something up</h2>
-          <p>
-            Each written answer lists the facts it came from. Code checks every number, name and
-            length limit. A second AI pass looks for claims your facts do not support and for
-            sentences that could be sent to any company. What fails is rewritten. What still fails is
-            handed to you instead of going into the form.
-          </p>
-          <div class="exchange">
-            <p><strong>The form asks:</strong> How have you used Kafka in production?</p>
-            <p class="asked">
-              <i class="mark held" aria-hidden="true"></i>
-              <span><strong>Slayply asks you:</strong> Have you used Kafka? If so, where and what for?</span>
+      <section class="band sun">
+        <div class="wide evidence">
+          <div>
+            <h2>It'd rather ask you than make stuff up</h2>
+            <p>
+              Every written answer lists the facts it came from. Code checks each number, name and
+              length limit. Then a second AI pass hunts for claims your facts don't back up, and for
+              lines you could send to any company. What fails gets rewritten. What still fails comes
+              to you instead of going into the form.
+            </p>
+            <div class="exchange">
+              <p><strong>The form asks:</strong> How have you used Kafka in production?</p>
+              <p><strong>Slayply asks you:</strong> Have you used Kafka? If so, where and what for?</p>
+            </div>
+            <p>
+              Tell it once. The fact joins your profile, the answer gets written, and you're set for
+              the next form that asks.
             </p>
           </div>
-          <p>
-            Tell it once. The fact joins your profile, the answer gets written, and the next form
-            that asks is ready for it.
-          </p>
+          <img src="media/answer.png" width="371" height="836" loading="lazy" alt="An answer in the panel, with the facts from the resume that it was written from listed underneath." />
         </div>
-        <img src="media/answer.png" width="371" height="787" loading="lazy" alt="An answer in the panel, with the five facts from the resume that it was written from listed underneath." />
       </section>
 
       <section class="wide">
         <h2>What leaves your browser</h2>
+        <p class="lead">Short version: no Slayply server, no account, no tracking.</p>
         <div class="table">
           <table>
             <thead>
@@ -136,8 +160,10 @@
         <p><a href="privacy.html">Privacy details</a></p>
       </section>
 
-      <section class="wide">
+      <section class="band sky">
+        <div class="wide">
         <h2>Where it works</h2>
+        <p class="lead">Tested for real, and honest about the gaps.</p>
         <div class="table">
           <table>
             <thead>
@@ -158,7 +184,7 @@
               </tr>
               <tr>
                 <th scope="row">LinkedIn Easy Apply</th>
-                <td>A copy of its form. Off until you switch it on, because LinkedIn's terms forbid it</td>
+                <td>A copy of its form. Off until you switch it on, because LinkedIn's terms don't allow it</td>
               </tr>
               <tr>
                 <th scope="row">Other career sites</th>
@@ -167,19 +193,20 @@
             </tbody>
           </table>
         </div>
+        </div>
       </section>
 
       <section class="wide">
-        <h2>Install it</h2>
+        <h2>Get it running</h2>
         <ol class="steps">
           <li><a href="https://github.com/devnadeemashraf/slayply/releases/latest/download/slayply-extension.zip">Download the zip</a> and unzip it. The folder holds a <code>manifest.json</code>.</li>
           <li>Open <code>chrome://extensions</code> and switch on <strong>Developer mode</strong>.</li>
           <li>Choose <strong>Load unpacked</strong> and pick the folder.</li>
-          <li>Click the Slayply icon. It asks for your AI key, your resume and the roles you want.</li>
+          <li>Click the Slayply icon. It asks for your AI key, your resume and the roles you're after.</li>
         </ol>
         <p>
-          It is not on the Chrome Web Store yet, so Chrome will not update it for you. To update,
-          replace the folder with a newer one. Your data stays.
+          It's not on the Chrome Web Store yet, so Chrome won't update it for you. To update, swap the
+          folder for a newer one. Your data stays put.
         </p>
         <details class="build">
           <summary>Build it from source instead</summary>
@@ -228,10 +255,10 @@
       </section>
     </main>
 
-    <footer class="shell">
+    <footer class="cover">
       <div class="wide close">
-        <p class="last">Read it through. Then press submit.</p>
-        <p><a class="sl-btn sl-btn-primary" href="https://github.com/devnadeemashraf/slayply/releases/latest/download/slayply-extension.zip">Download for Chrome</a></p>
+        <p class="last"><span>Read it.</span> <span>Fix it.</span> <span>Send it.</span></p>
+        <p><a class="sl-btn sl-btn-primary" href="https://github.com/devnadeemashraf/slayply/releases/latest/download/slayply-extension.zip">Get it for Chrome</a></p>
         <p class="links">
           <a href="privacy.html">Privacy</a>
           <a href="https://github.com/devnadeemashraf/slayply/">Source code</a>

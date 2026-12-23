@@ -50,13 +50,13 @@ export type QuestionnaireSection = {
 const SENT = "Turned into facts, which are sent to your AI provider when Slayply writes an answer.";
 const SENT_PREFS =
   "Used as writing preferences. Sent to your AI provider when Slayply writes an answer.";
-const LOCAL = "Stays on this device. It is never sent to your AI provider.";
+const LOCAL = "Stays on this device. It's never sent to your AI provider.";
 
 export const QUESTIONNAIRE: QuestionnaireSection[] = [
   {
     id: "profile",
-    title: "About you",
-    intro: "The basics recruiters ask first. Short, factual answers work best.",
+    title: "The basics",
+    intro: "What recruiters ask first. Short and factual wins.",
     privacy: SENT,
     questions: [
       {
@@ -124,14 +124,14 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
       {
         path: "workMode",
         label: "Work modes you accept",
-        help: "Pick every one you would take.",
+        help: "Pick every one you'd take.",
         control: "multiselect",
         options: "workMode",
         use: "fact",
       },
       {
         path: "travelWillingness",
-        label: "Travel you are willing to do",
+        label: "Travel you're willing to do",
         help: "A share of time or a number of trips.",
         example: "up to 20%, a few trips a year",
         control: "text",
@@ -144,7 +144,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
     id: "experience",
     title: "Work experience",
     intro:
-      "Start with your current or most recent role, then go back in time. Answer each role the same way, and use only facts you can back up. Anything you leave blank is simply not used.",
+      "Start with your current or most recent role, then go back in time. Only use facts you can back up in an interview. Leave anything blank and it just won't be used.",
     privacy: SENT,
     repeatable: {
       entryLabel: "Role",
@@ -263,7 +263,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
       {
         path: "achievements",
         label: "Achievements",
-        help: "Up to three results you are proud of in this role. For each: what you did, the number that shows it, and what changed.",
+        help: "Up to three results you're proud of in this role. For each: what you did, the number that shows it, and what changed.",
         control: "list",
         use: "fact",
         group: {
@@ -312,7 +312,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
       {
         path: "reasonForLeaving",
         label: "Why you left (or are leaving)",
-        help: "Honest and neutral. It is only used if a question asks.",
+        help: "Honest and neutral. It's only used if a question asks.",
         example: "looking for customer-facing work",
         control: "longtext",
         maxChars: 400,
@@ -323,7 +323,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
   {
     id: "education",
     title: "Education",
-    intro: "Degrees and certificates that you would put on an application.",
+    intro: "Degrees and certificates you'd put on an application.",
     privacy: SENT,
     repeatable: { entryLabel: "Education", maxEntries: 4, hint: "Up to 4 entries." },
     questions: [
@@ -385,7 +385,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
     id: "skills",
     title: "Skills",
     intro:
-      "List the skills you want credit for. Years and level are yours to state, so be conservative.",
+      "List the skills you want credit for. Years and level are your call, so don't oversell it.",
     privacy: SENT,
     repeatable: { entryLabel: "Skill", maxEntries: 40, hint: "Up to 40 skills." },
     questions: [
@@ -418,7 +418,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
       {
         path: "proficiency",
         label: "Level",
-        help: "How you would honestly rate yourself.",
+        help: "How you'd honestly rate yourself.",
         control: "select",
         options: "proficiency",
         use: "fact",
@@ -428,7 +428,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
   {
     id: "projects",
     title: "Projects",
-    intro: "Side projects, open source or notable work outside a job.",
+    intro: "Side projects, open source, anything good you made outside a job.",
     privacy: `${SENT} A link to the project goes under Private, not here.`,
     repeatable: { entryLabel: "Project", maxEntries: 8, hint: "Up to 8 projects." },
     questions: [
@@ -492,9 +492,9 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
   },
   {
     id: "stories",
-    title: "Stories (STAR)",
+    title: "Story time (STAR)",
     intro:
-      "Behavioural questions ask for a time you handled something. Prepare a few true stories once and reuse them. Cover a failure, a conflict and a leadership moment at least.",
+      "Behavioural questions ask for a time you handled something. Write a few true ones here and reuse them forever. Aim for a failure, a conflict and a time you led.",
     privacy: SENT,
     repeatable: { entryLabel: "Story", maxEntries: 12, hint: "Up to 12 stories." },
     questions: [
@@ -563,14 +563,14 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
   },
   {
     id: "targets",
-    title: "What you are looking for",
-    intro: "Helps answers lean toward the roles you actually want.",
+    title: "The dream job",
+    intro: "So your answers lean toward the roles you actually want.",
     privacy: SENT,
     questions: [
       {
         path: "roles",
         label: "Target roles",
-        help: "Titles you are applying for.",
+        help: "Titles you're applying for.",
         example: "Forward Deployed Engineer",
         control: "list",
         maxItems: 15,
@@ -580,7 +580,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
       {
         path: "locations",
         label: "Target locations",
-        help: "Cities or countries you would work in. Remote is set under work mode.",
+        help: "Cities or countries you'd work in. Remote is set under work mode.",
         example: "Berlin",
         control: "list",
         maxItems: 15,
@@ -590,7 +590,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
       {
         path: "seniority",
         label: "Target seniority",
-        help: "The level you are aiming for.",
+        help: "The level you're aiming for.",
         control: "select",
         options: "seniority",
         use: "fact",
@@ -608,7 +608,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
       {
         path: "companySizes",
         label: "Company sizes",
-        help: "Sizes you would join.",
+        help: "Sizes you'd join.",
         example: "50 to 200 people",
         control: "list",
         maxItems: 10,
@@ -672,9 +672,9 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
   },
   {
     id: "canned",
-    title: "Standard answers",
+    title: "The usual questions",
     intro:
-      "Forms keep asking the same things. Write each answer once, the way you want it said. These are used as written.",
+      "Forms keep asking the same things. Say it once, the way you'd say it. These are used as written.",
     privacy: SENT,
     questions: [
       {
@@ -747,8 +747,8 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
   },
   {
     id: "voice",
-    title: "Writing voice",
-    intro: "How your answers should sound.",
+    title: "How you sound",
+    intro: "So it reads like you, not like a robot.",
     privacy: SENT_PREFS,
     questions: [
       {
@@ -816,9 +816,9 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
   },
   {
     id: "neverClaim",
-    title: "Never claim",
+    title: "Never say this",
     intro:
-      "Things Slayply must never say about you. Every answer is checked against this list before it is filled in.",
+      "Things Slayply must never claim about you. Every answer is checked against this list before it goes in.",
     privacy: SENT_PREFS,
     questions: [
       {
