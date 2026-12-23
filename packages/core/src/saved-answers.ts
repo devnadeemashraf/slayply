@@ -15,8 +15,8 @@ export const savedAnswerSchema = z.strictObject({
 export type SavedAnswer = z.infer<typeof savedAnswerSchema>;
 
 /**
- * Where an answer is remembered. Work permission is kept per country, because "yes" in one country
- * is often "no" in another; with no known country there is no key and the person is asked again.
+ * Where an answer is remembered. Work permission and pay are kept per country, because "yes" or an
+ * amount in one country is wrong in another; with no known country the person is asked again.
  * An agreement is kept by its exact wording, so a new wording is always read first.
  */
 export function savedKey(
@@ -24,7 +24,7 @@ export function savedKey(
   field: Pick<FormField, "label">,
   place: { country: string | null; company: string },
 ): string | null {
-  if (topic === "workAuthorized" || topic === "sponsorship") {
+  if (topic === "workAuthorized" || topic === "sponsorship" || topic === "salary") {
     return place.country === null ? null : `${topic}:${place.country}`;
   }
   if (topic === "workedHereBefore") {

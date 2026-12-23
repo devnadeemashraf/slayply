@@ -250,6 +250,18 @@ describe("personal and legal questions", () => {
     });
   });
 
+  it("reuses a salary the person typed only for the same country", async () => {
+    const salary = field("What are your salary expectations?");
+    const who = person({ saved: [saved("salary:United States", "USD 150,000")] });
+    expect((await run([salary], who, scripted({}), "Berlin")).step(salary.label)).toMatchObject({
+      action: "ask",
+      key: "salary:Germany",
+    });
+    expect(
+      (await run([salary], who, scripted({}), "Austin, United States")).step(salary.label),
+    ).toMatchObject({ action: "fill", value: { type: "text", text: "USD 150,000" } });
+  });
+
   it("keeps an agreement by its exact wording, whoever the employer is", () => {
     const key = (label: string, company: string) =>
       savedKey("consent", { label }, { country: null, company });
