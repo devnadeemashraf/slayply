@@ -99,10 +99,10 @@ const text = (max: number) => z.string().trim().max(max).optional();
 const textList = (maxItems: number, maxChars: number) =>
   z.array(z.string().trim().max(maxChars)).max(maxItems).optional();
 
-const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
-/** `YYYY-MM`, or empty for "not answered". */
+const MONTH = /^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/;
+/** `YYYY-MM`, or `YYYY` when the month is not known; empty for "not answered". */
 const month = z.union([z.string().regex(MONTH), z.literal("")]).optional();
-/** `YYYY-MM`, `present`, or empty. */
+/** As above, or `present`. */
 const monthOrPresent = z
   .union([z.string().regex(MONTH), z.literal("present"), z.literal("")])
   .optional();
@@ -139,6 +139,7 @@ const profileSection = z.strictObject({
 
 const targetsSection = z.strictObject({
   roles: textList(15, 80),
+  locations: textList(15, 80),
   seniority: choice(OPTION_LABELS.seniority),
   industries: textList(15, 80),
   companySizes: textList(10, 80),

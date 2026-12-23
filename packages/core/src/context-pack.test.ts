@@ -8,10 +8,9 @@ import {
   reconcileProfile,
   removeProfileItem,
   type StoredProfile,
-  toProfile,
-} from "./context-pack.js";
+  toFactSheet,
+} from "./index.js";
 import { LIMITS } from "./limits.js";
-import { profileSchema } from "./schema.js";
 
 const NOW = "2026-10-29T00:00:00.000Z";
 
@@ -233,7 +232,6 @@ describe("reconcileProfile", () => {
     expect(profile.nextFact).toBe(6);
     expect(profile.nextStory).toBe(3);
     expect(profile.rules).toHaveLength(2);
-    expect(profileSchema.safeParse(toProfile(profile)).success).toBe(true);
   });
 
   it("keeps every ID when the pack is reordered or reformatted", () => {
@@ -306,7 +304,6 @@ describe("reconcileProfile", () => {
     const result = reconcileProfile(null, pack, NOW);
     if (!result.ok) throw new Error(result.message);
     expect(result.profile.facts[99]?.id).toBe("F100");
-    expect(profileSchema.safeParse(toProfile(result.profile)).success).toBe(true);
   });
 });
 
@@ -390,17 +387,16 @@ describe("in-app edits", () => {
   });
 });
 
-describe("toProfile and parseStoredProfile", () => {
+describe("toFactSheet and parseStoredProfile", () => {
   const stored = (): StoredProfile => {
     const result = reconcileProfile(null, parseContextPack(PACK), NOW);
     if (!result.ok) throw new Error(result.message);
     return result.profile;
   };
 
-  it("sends facts, stories and preferences only: rules stay local", () => {
-    const profile = toProfile(stored());
-    expect(Object.keys(profile).sort()).toEqual(["facts", "prefs", "stories"]);
-    expect(JSON.stringify(profile)).not.toContain("Never claim a degree");
+  it("gives the writer facts, stories, preferences and rules, and nothing else", () => {
+    const profile = toFactSheet(stored());
+    expect(Object.keys(profile).sort()).toEqual(["facts", "prefs", "rules", "stories"]);
   });
 
   it("round-trips through JSON", () => {

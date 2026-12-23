@@ -48,10 +48,10 @@ export type QuestionnaireSection = {
 };
 
 const SENT =
-  "Used to build facts the model can cite. Sent to your LLM provider when you generate an answer.";
+  "Used to build facts the model can cite. Sent to your AI provider when Slayply writes an answer.";
 const SENT_PREFS =
-  "Used as writing preferences. Sent to your LLM provider when you generate an answer.";
-const LOCAL = "Stays on this device. It is never sent to the relay or your LLM provider.";
+  "Used as writing preferences. Sent to your AI provider when Slayply writes an answer.";
+const LOCAL = "Stays on this device. It is never sent to your AI provider.";
 
 export const QUESTIONNAIRE: QuestionnaireSection[] = [
   {
@@ -103,23 +103,6 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
         example: "Asia/Kolkata",
         control: "text",
         maxChars: 100,
-        use: "fact",
-      },
-      {
-        path: "workAuthorization",
-        label: "Work authorization",
-        help: "Your status for the countries you are applying to.",
-        control: "select",
-        options: "workAuthorization",
-        use: "fact",
-      },
-      {
-        path: "workAuthorizationNote",
-        label: "Work authorization details",
-        help: "Which country, visa type, or expiry, if it matters.",
-        example: "UK Skilled Worker visa, valid to 2028",
-        control: "text",
-        maxChars: 200,
         use: "fact",
       },
       {
@@ -596,6 +579,16 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
         use: "fact",
       },
       {
+        path: "locations",
+        label: "Target locations",
+        help: "Cities or countries you would work in. Remote is set under work mode.",
+        example: "Berlin",
+        control: "list",
+        maxItems: 15,
+        maxChars: 80,
+        use: "fact",
+      },
+      {
         path: "seniority",
         label: "Target seniority",
         help: "The level you are aiming for.",
@@ -714,10 +707,10 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
       {
         path: "visa",
         label: "Visa and sponsorship",
-        help: "Your standard reply.",
+        help: "Used only to fill text boxes that ask about it. It stays on this device.",
         control: "longtext",
         maxChars: 500,
-        use: "fact",
+        use: "local_only",
       },
       {
         path: "startDate",
@@ -826,8 +819,8 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
     id: "neverClaim",
     title: "Never claim",
     intro:
-      "Things the model must not say about you. Slayply saves them now; they are not yet applied to generation, because the request has no field for them. Treat them as a note to yourself until that is added.",
-    privacy: `${LOCAL} Not yet applied to answers.`,
+      "Things Slayply must never say about you. Every answer is checked against this list before it is filled in.",
+    privacy: SENT_PREFS,
     questions: [
       {
         path: "statements",
@@ -837,7 +830,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
         control: "list",
         maxItems: 30,
         maxChars: 300,
-        use: "local_only",
+        use: "pref",
       },
     ],
   },
@@ -845,13 +838,13 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
     id: "private",
     title: "Private details",
     intro:
-      "Contact details and money. Use these to fill forms yourself; Slayply never sends them anywhere.",
+      "Contact details. Slayply types these into forms for you and never sends them to the AI.",
     privacy: LOCAL,
     questions: [
       {
         path: "email",
         label: "Email",
-        help: "For your own reference.",
+        help: "Filled into application forms.",
         control: "text",
         maxChars: 200,
         use: "local_only",
@@ -859,7 +852,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
       {
         path: "phone",
         label: "Phone",
-        help: "For your own reference.",
+        help: "With the country code, for example +91 98765 43210.",
         control: "text",
         maxChars: 200,
         use: "local_only",
@@ -867,7 +860,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
       {
         path: "links",
         label: "Links",
-        help: "Portfolio, LinkedIn, GitHub.",
+        help: "Portfolio, LinkedIn, GitHub. Full addresses.",
         control: "list",
         maxItems: 10,
         maxChars: 300,
@@ -876,7 +869,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
       {
         path: "address",
         label: "Address",
-        help: "For your own reference.",
+        help: "Filled in only when a form asks for it.",
         control: "text",
         maxChars: 200,
         use: "local_only",
@@ -884,7 +877,7 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
       {
         path: "currentCompensation",
         label: "Current compensation",
-        help: "Recruiters ask. Keep it here.",
+        help: "Never filled in for you. Kept here so you can find it.",
         control: "text",
         maxChars: 200,
         use: "local_only",

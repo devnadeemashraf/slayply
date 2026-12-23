@@ -1,6 +1,6 @@
 import { ANSWER_LIMITS, OPTION_LABELS, type PublicAnswers } from "./context-answers.js";
-import type { CompiledContext, KeyedText } from "./context-pack.js";
 import { LIMITS } from "./limits.js";
+import type { CompiledContext, KeyedText } from "./profile.js";
 
 /**
  * Turns questionnaire answers into profile facts, stories and preferences (ADR-0008).
@@ -8,6 +8,9 @@ import { LIMITS } from "./limits.js";
  * Honesty rules: every sentence is built only from what the user typed. Nothing is computed
  * (no tenure, no totals) and nothing is inferred (no added verbs or adjectives). A sentence whose
  * required parts are missing is skipped with a warning instead of being guessed.
+ *
+ * Work permission is left out on purpose: it is personal, it differs per country, and the form
+ * fields that ask for it are filled only from saved answers.
  *
  * This takes `PublicAnswers`, which has no `private` section, so contact details, address and
  * current pay cannot reach the output.
@@ -26,7 +29,6 @@ const CANNED_LABELS: Record<string, string> = {
   noticePeriod: "notice period",
   relocation: "relocation",
   salary: "salary",
-  visa: "visa",
   startDate: "start date",
   whyLeaving: "why I am leaving",
   whyThisRole: "why this role",
@@ -65,16 +67,6 @@ export function compileAnswers(answers: PublicAnswers): CompileResult {
   const place = [squash(p.city), squash(p.country)].filter(Boolean).join(", ");
   if (place) add("profile:location", sentence(`Based in ${place}`));
   if (squash(p.timezone)) add("profile:timezone", sentence(`Timezone: ${squash(p.timezone)}`));
-  const auth = label(OPTION_LABELS.workAuthorization, p.workAuthorization);
-  const authNote = squash(p.workAuthorizationNote);
-  if (auth || authNote) {
-    add(
-      "profile:auth",
-      sentence(
-        `Work authorization: ${auth && authNote ? `${auth} (${authNote})` : auth || authNote}`,
-      ),
-    );
-  }
   if (squash(p.noticePeriod))
     add("profile:notice", sentence(`Notice period: ${squash(p.noticePeriod)}`));
   if (p.relocation) {
@@ -95,6 +87,7 @@ export function compileAnswers(answers: PublicAnswers): CompileResult {
   const t = answers.targets;
   const targetLists: Array<[string, string, string[]]> = [
     ["roles", "Target roles", squashAll(t.roles)],
+    ["locations", "Target locations", squashAll(t.locations)],
     ["industries", "Target industries", squashAll(t.industries)],
     ["companySizes", "Preferred company sizes", squashAll(t.companySizes)],
     ["mustHaves", "Must-haves in a role", squashAll(t.mustHaves)],

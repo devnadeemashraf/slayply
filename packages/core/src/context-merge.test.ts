@@ -10,9 +10,8 @@ import {
   reconcileProfile,
   removeProfileItem,
   type StoredProfile,
-  toProfile,
-} from "./context-pack.js";
-import { profileSchema } from "./schema.js";
+  toFactSheet,
+} from "./index.js";
 
 const NOW = "2026-10-29T00:00:00.000Z";
 
@@ -82,10 +81,9 @@ describe("stored profile version 2", () => {
   });
 });
 
-describe("toProfile", () => {
-  it("sends only id and text, so origin and key never reach the strict request", () => {
-    const profile = toProfile(merged(null).profile);
-    expect(profileSchema.safeParse(profile).success).toBe(true);
+describe("toFactSheet", () => {
+  it("keeps only id and text, so origin and key are never sent", () => {
+    const profile = toFactSheet(merged(null).profile);
     for (const item of [...profile.facts, ...profile.stories]) {
       expect(Object.keys(item).sort()).toEqual(["id", "text"]);
     }
@@ -99,17 +97,20 @@ describe("toProfile", () => {
     );
     if (!base.ok) throw new Error(base.message);
     const both = merged(base.profile);
-    expect(toProfile(both.profile).prefs).toEqual({ "Writing tone": "crisp", location: "remote" });
+    expect(toFactSheet(both.profile).prefs).toEqual({
+      "Writing tone": "crisp",
+      location: "remote",
+    });
     expect(both.warnings.some((w) => /Writing tone/.test(w))).toBe(true);
   });
 
-  it("does not send rules from either source", () => {
+  it("includes the never-claim rules from both sources", () => {
     const base = reconcileProfile(null, parseContextPack("## Rules\n- Imported rule"), NOW);
     if (!base.ok) throw new Error(base.message);
     const both = merged(base.profile);
-    const sent = JSON.stringify(toProfile(both.profile));
-    expect(sent).not.toContain("Imported rule");
-    expect(sent).not.toContain("Never claim a degree");
+    const sent = JSON.stringify(toFactSheet(both.profile));
+    expect(sent).toContain("Imported rule");
+    expect(sent).toContain("Never claim a degree");
   });
 });
 

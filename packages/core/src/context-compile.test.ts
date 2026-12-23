@@ -6,7 +6,7 @@ import {
   publicAnswers,
 } from "./context-answers.js";
 import { compileAnswers, renderContextPack } from "./context-compile.js";
-import { mergeCompiledContext, parseContextPack, toProfile } from "./context-pack.js";
+import { mergeCompiledContext, parseContextPack, toFactSheet } from "./index.js";
 import { LIMITS } from "./limits.js";
 
 const NOW = "2026-10-29T00:00:00.000Z";
@@ -125,9 +125,8 @@ describe("compileAnswers", () => {
     const c = compile(sample());
     expect(textOf(c, "profile:identity")).toBe("Name: Asha Rao; Headline: Backend engineer.");
     expect(textOf(c, "profile:location")).toBe("Based in Pune, India.");
-    expect(textOf(c, "profile:auth")).toBe(
-      "Work authorization: needs visa sponsorship (UK Skilled Worker).",
-    );
+    // Work permission is personal and differs per country, so it never becomes a fact the AI sees.
+    expect(JSON.stringify(c.facts)).not.toMatch(/visa|authoriz/i);
     expect(textOf(c, "profile:workmode")).toBe("Preferred work mode: remote, hybrid.");
     expect(textOf(c, "targets:salary")).toBe("Expected salary: 4000000 to 5500000 INR per year.");
     expect(textOf(c, "exp:3:role")).toBe(
@@ -432,7 +431,7 @@ describe("private data never reaches the output", () => {
     expect(renderContextPack(c)).not.toContain("SENTINEL");
     const merged = mergeCompiledContext(null, c, NOW);
     if (!merged.ok) throw new Error(merged.message);
-    expect(JSON.stringify(toProfile(merged.profile))).not.toContain("SENTINEL");
+    expect(JSON.stringify(toFactSheet(merged.profile))).not.toContain("SENTINEL");
     expect(JSON.stringify(merged.profile)).not.toContain("SENTINEL");
   });
 

@@ -8,9 +8,6 @@ export const RESUME_MAX_PAGES = 20;
 /** Fewer visible characters than this across the whole file means there is no text layer. */
 export const RESUME_MIN_TEXT_CHARS = 50;
 
-export const RESUME_TRACK_PRESETS = ["fde", "sde"] as const;
-export const RESUME_REGION_PRESETS = ["master", "gulf", "india", "remote"] as const;
-
 // biome-ignore lint/suspicious/noControlCharactersInRegex: rejecting control characters is the point
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
 // Compiled once; used on text of up to a few hundred KB.

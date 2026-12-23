@@ -24,5 +24,12 @@ export const jobRecordSchema = z.strictObject({
     .max(LIMITS.maxOutputs),
   savedAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
+  // Added in version 2. Optional, so jobs saved by version 1 still load.
+  url: z.string().max(LIMITS.urlChars).optional(),
+  salary: z.string().max(LIMITS.shortTextChars).optional(),
+  score: z.number().int().min(0).max(100).optional(),
+  /** What the profile did not show, for preparing an interview. */
+  gaps: z.array(z.string().max(LIMITS.shortTextChars)).max(20).optional(),
+  notes: z.string().max(5000).optional(),
 });
 export type JobRecord = z.infer<typeof jobRecordSchema>;
