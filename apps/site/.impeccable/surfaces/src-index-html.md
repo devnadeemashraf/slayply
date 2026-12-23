@@ -7,26 +7,31 @@ related_targets: ["src/privacy.html"]
 
 # Landing page
 
-Mode: persuade. Audience: someone tired of retyping applications, and an engineer or recruiter who
-came from the author's resume. Job: understand it in one screen, see it work, install it.
+Mode: persuade. Audience: a Gen-Z job hunter tired of retyping applications, and an engineer or
+recruiter who came from the author's resume. Job: get it in one screen, see it work, install it.
 
 ## Direction contract
 
-THESIS: The page is itself a form being filled. It refuses the category default: a dark hero with a
-gradient headline, three icon cards and invented numbers.
+THESIS: An application is a sticker album page: most of it you already have, a few slots only you can
+fill. "Got. Got. Got. Need you." It refuses the category default: a dark hero, a gradient headline,
+three icon cards and invented numbers.
 
-OWN-WORLD: The side panel's registered post at page scale. A drenched postal-yellow field, ink
-Libre Franklin at poster weight, a white counter with hairline rules, and red only for what is held
-for the person. No envelopes, stamps or other emblems.
+OWN-WORLD: A football sticker album. Green cover, sky-blue spread with a centre fold, die-cut stickers
+with white borders and a slight tilt, dashed numbered slots, sun-yellow and flat colour owning whole
+sections. Lilita One for the shout, Figtree for everything read. Orange means one thing: needs you.
+A sticker's colour says where its answer came from. No clubs, crests, flags or emojis.
 
-STORY: One click fills it. Here is that happening. Here is what each field's state means, why the
-answers can be trusted, what leaves the browser, where it works and how to install it.
+STORY: Most of the form is already in your album. Here it is being stuck in. Here is what each slot
+means, why the answers can be trusted, what leaves the browser, where it works, how to get it. The
+voice is a friend who is good at this: short, warm, a bit cheeky, exact about facts and limits. No
+joke lands on the applicant. Privacy and legal text stay plain.
 
-FIRST VIEWPORT: Yellow, edge to edge. The headline over three lines at poster size. One
-sentence and the download button beneath it. Then the four-state barcode running the full width of
-the window, filling itself in once, and the top of the filmed form crossing from yellow to white.
+FIRST VIEWPORT: The open album on green. Left page: the headline, "Need you." as an orange sticker,
+one sentence, the download button, and the count. Right page: twelve slots, eight stickers land one
+after another, four stay dashed and numbered.
 
-FORM: extension of the panel's world. seed:02ac39e30f27bbca. Signature move: the barcode at window
-width, one bar for each field of the filmed form, repeated.
+FORM: impeccable's pick, chosen by the user from the direction round. SEED REFERENCE
+seed:4c8dae857ca8ab15. Built from the approved sketch .impeccable/mocks/decision/album.html, code-led.
+Signature move: the slap, a sticker landing in its slot, used for a filled field and nowhere else.
 
-FINISH: unreviewed and undocumented is unfinished; the review covers this page and the panel.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

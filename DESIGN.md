@@ -1,90 +1,128 @@
 ---
 name: Slayply
-description: A yellow post counter that hands you a receipt for every field on a job application.
+description: A sticker album for job applications. Every field is a slot, and what needs you stands out.
 colors:
-  shell: "#ffcc00"
-  shell-ink: "#191713"
-  shell-line: "#c79f00"
-  accent: "#191713"
-  accent-ink: "#ffffff"
-  accent-hover: "#403c33"
-  held: "#b80f2a"
-  held-ink: "#ffffff"
-  held-soft: "#fdeef0"
-  mark: "#ffe680"
+  album: "#077d47"
+  album-ink: "#ffffff"
+  album-page: "#bfe9ff"
+  album-page-ink: "#06402a"
+  album-sun: "#ffd21f"
+  album-need: "#b83406"
+  album-need-soft: "#fff0e6"
+  sticker-edge: "#ffffff"
+  sticker-ink: "#ffffff"
+  sticker-profile: "#1268ea"
+  sticker-written: "#dd1f66"
+  sticker-saved: "#7a3cff"
+  sticker-you: "#ffd21f"
+  sticker-you-ink: "#06402a"
+  sticker-page: "#077d47"
+  sticker-need: "#ff5a1f"
+  shell: "#077d47"
+  shell-ink: "#ffffff"
+  shell-tab: "#ffffff"
+  shell-tab-ink: "#06402a"
+  page: "#bfe9ff"
+  page-ink: "#06402a"
+  page-muted: "#2b5a4b"
+  page-line: "#4b7f80"
   bg: "#ffffff"
-  surface: "#f4f4f2"
-  surface-2: "#e8e8e4"
-  ink: "#191713"
-  ink-muted: "#5d5a53"
-  line: "#dbdad5"
-  control: "#7d796f"
-  focus: "#191713"
-  shell-dark: "#2b240a"
-  shell-ink-dark: "#ffd633"
-  shell-line-dark: "#5c4d12"
-  accent-dark: "#ffcc00"
-  accent-ink-dark: "#191713"
-  accent-hover-dark: "#ffdc52"
-  held-dark: "#ff8d8d"
-  held-ink-dark: "#191713"
-  held-soft-dark: "#3b1a1d"
+  surface: "#eef8f3"
+  surface-2: "#dcefe5"
+  ink: "#06281b"
+  ink-muted: "#4a6257"
+  accent: "#06402a"
+  accent-ink: "#ffffff"
+  accent-hover: "#0b5f3f"
+  line: "#d2e4da"
+  control: "#668073"
+  held: "#b83406"
+  held-ink: "#ffffff"
+  held-soft: "#fff0e6"
+  mark: "#ffe680"
+  focus: "#06402a"
+  shell-dark: "#0b4a2e"
+  shell-ink-dark: "#f2fff7"
+  shell-tab-dark: "#f2fff7"
+  shell-tab-ink-dark: "#06402a"
+  page-dark: "#12303f"
+  page-ink-dark: "#d9f1ff"
+  page-muted-dark: "#a5c6d8"
+  page-line-dark: "#6d95aa"
+  bg-dark: "#0d1512"
+  surface-dark: "#16221c"
+  surface-2-dark: "#21312a"
+  ink-dark: "#e9f5ee"
+  ink-muted-dark: "#a3b8ad"
+  accent-dark: "#ffd21f"
+  accent-ink-dark: "#06281b"
+  accent-hover-dark: "#ffe066"
+  line-dark: "#2b3c34"
+  control-dark: "#7c9487"
+  held-dark: "#ffa07a"
+  held-ink-dark: "#2e0f00"
+  held-soft-dark: "#371c10"
   mark-dark: "#5c4d12"
-  bg-dark: "#141310"
-  surface-dark: "#1e1d19"
-  surface-2-dark: "#2b2923"
-  ink-dark: "#f1efe9"
-  ink-muted-dark: "#aca89d"
-  line-dark: "#38362e"
-  control-dark: "#8b8679"
-  focus-dark: "#ffcc00"
+  focus-dark: "#ffd21f"
 typography:
   display:
-    fontFamily: "Libre Franklin, Franklin Gothic Medium, Arial Narrow, Arial, sans-serif"
-    fontSize: "clamp(2.6rem, 7.4vw, 5.75rem)"
-    fontWeight: 800
-    lineHeight: 0.98
-    letterSpacing: "-0.04em"
+    fontFamily: "Lilita One, Figtree, Arial Rounded MT Bold, sans-serif"
+    fontSize: "clamp(3.25rem, 7.1vw, 6rem)"
+    fontWeight: 400
+    lineHeight: 0.95
   headline:
-    fontFamily: "Libre Franklin, Franklin Gothic Medium, Arial Narrow, Arial, sans-serif"
-    fontSize: "clamp(1.75rem, 3.6vw, 2.625rem)"
-    fontWeight: 800
-    lineHeight: 1.08
-    letterSpacing: "-0.03em"
+    fontFamily: "Lilita One, Figtree, Arial Rounded MT Bold, sans-serif"
+    fontSize: "clamp(2.125rem, 4.6vw, 3.5rem)"
+    fontWeight: 400
+    lineHeight: 1
+  title-xl:
+    fontFamily: "Lilita One, Figtree, Arial Rounded MT Bold, sans-serif"
+    fontSize: "1.625rem"
+    fontWeight: 400
+    lineHeight: 1.1
+  title:
+    fontFamily: "Lilita One, Figtree, Arial Rounded MT Bold, sans-serif"
+    fontSize: "1.1875rem"
+    fontWeight: 400
+    lineHeight: 1.1
+  slot-number:
+    fontFamily: "Lilita One, Figtree, Arial Rounded MT Bold, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 400
+    lineHeight: 1
+  lead:
+    fontFamily: "Figtree, Segoe UI, Helvetica Neue, Arial, sans-serif"
+    fontSize: "clamp(1.125rem, 1.5vw, 1.3125rem)"
+    fontWeight: 500
+    lineHeight: 1.45
   body-site:
-    fontFamily: "Libre Franklin, Franklin Gothic Medium, Arial Narrow, Arial, sans-serif"
+    fontFamily: "Figtree, Segoe UI, Helvetica Neue, Arial, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.55
-  title-xl:
-    fontFamily: "Libre Franklin, Franklin Gothic Medium, Arial Narrow, Arial, sans-serif"
-    fontSize: "1.375rem"
-    fontWeight: 800
-    lineHeight: 1.2
-    letterSpacing: "-0.01em"
-  title:
-    fontFamily: "Libre Franklin, Franklin Gothic Medium, Arial Narrow, Arial, sans-serif"
-    fontSize: "1.125rem"
-    fontWeight: 800
-    lineHeight: 1.2
-    letterSpacing: "-0.01em"
   body:
-    fontFamily: "Libre Franklin, Franklin Gothic Medium, Arial Narrow, Arial, sans-serif"
+    fontFamily: "Figtree, Segoe UI, Helvetica Neue, Arial, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.45
   label:
-    fontFamily: "Libre Franklin, Franklin Gothic Medium, Arial Narrow, Arial, sans-serif"
+    fontFamily: "Figtree, Segoe UI, Helvetica Neue, Arial, sans-serif"
     fontSize: "0.9375rem"
-    fontWeight: 600
+    fontWeight: 700
     lineHeight: 1.45
   small:
-    fontFamily: "Libre Franklin, Franklin Gothic Medium, Arial Narrow, Arial, sans-serif"
+    fontFamily: "Figtree, Segoe UI, Helvetica Neue, Arial, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.45
 rounded:
-  base: "3px"
+  slot: "7px"
+  tab: "9px"
+  base: "10px"
+  slot-large: "12px"
+  site-control: "14px"
+  page: "18px"
+  spread: "20px"
 spacing:
   "1": "4px"
   "2": "8px"
@@ -93,251 +131,300 @@ spacing:
   "5": "24px"
   "6": "40px"
 components:
-  button-plain:
-    backgroundColor: "{colors.bg}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.base}"
-    padding: "6px 16px"
-    height: "36px"
-  button-plain-hover:
-    backgroundColor: "{colors.surface}"
   button-primary:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.accent-ink}"
+    typography: "{typography.label}"
     rounded: "{rounded.base}"
-    padding: "6px 16px"
-    height: "36px"
+    padding: "7px 16px"
+    height: "38px"
   button-primary-hover:
     backgroundColor: "{colors.accent-hover}"
-  button-primary-dark:
-    backgroundColor: "{colors.accent-dark}"
-    textColor: "{colors.accent-ink-dark}"
+    textColor: "{colors.accent-ink}"
+  button-plain:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.base}"
+    padding: "7px 16px"
+    height: "38px"
+  button-plain-hover:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
   button-quiet:
     textColor: "{colors.ink}"
-    padding: "6px 8px"
-    height: "36px"
+    typography: "{typography.label}"
+    padding: "7px 8px"
+    height: "38px"
   button-danger:
     backgroundColor: "{colors.bg}"
     textColor: "{colors.held}"
     rounded: "{rounded.base}"
-    padding: "6px 16px"
-    height: "36px"
+    padding: "7px 16px"
+    height: "38px"
   button-danger-hover:
     backgroundColor: "{colors.held}"
     textColor: "{colors.held-ink}"
-  button-shell:
-    backgroundColor: "{colors.shell-ink}"
-    textColor: "{colors.shell}"
-    rounded: "{rounded.base}"
-    padding: "6px 24px"
-    height: "48px"
-  field:
+  button-site:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.accent-ink}"
+    rounded: "{rounded.site-control}"
+    padding: "7px 28px"
+    height: "56px"
+  input:
     backgroundColor: "{colors.bg}"
     textColor: "{colors.ink}"
+    typography: "{typography.body}"
     rounded: "{rounded.base}"
-    padding: "7px 10px"
-    height: "38px"
-  notice:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    padding: "12px 16px"
-  problem:
+    padding: "7px 11px"
+    height: "40px"
+  tab:
+    textColor: "{colors.shell-ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.tab}"
+    padding: "0 11px"
+    height: "34px"
+  tab-selected:
+    backgroundColor: "{colors.shell-tab}"
+    textColor: "{colors.shell-tab-ink}"
+  slot:
+    textColor: "{colors.page-ink}"
+    typography: "{typography.slot-number}"
+    rounded: "{rounded.slot}"
+    width: "26px"
+    height: "32px"
+  slot-need:
     backgroundColor: "{colors.held-soft}"
-    textColor: "{colors.ink}"
-    padding: "12px 16px"
+    textColor: "{colors.held}"
+  sticker-profile:
+    backgroundColor: "{colors.sticker-profile}"
+    textColor: "{colors.sticker-ink}"
+    rounded: "{rounded.slot}"
+  sticker-written:
+    backgroundColor: "{colors.sticker-written}"
+    textColor: "{colors.sticker-ink}"
+    rounded: "{rounded.slot}"
+  sticker-saved:
+    backgroundColor: "{colors.sticker-saved}"
+    textColor: "{colors.sticker-ink}"
+    rounded: "{rounded.slot}"
+  sticker-you:
+    backgroundColor: "{colors.sticker-you}"
+    textColor: "{colors.sticker-you-ink}"
+    rounded: "{rounded.slot}"
+  sticker-page:
+    backgroundColor: "{colors.sticker-page}"
+    textColor: "{colors.sticker-ink}"
+    rounded: "{rounded.slot}"
 ---
 
 # Design System: Slayply
 
 ## Overview
 
-**Creative North Star: "The Registered Post Counter"**
+**Creative North Star: "The Sticker Album"**
 
-A job application is a batch of items to deliver. Slayply is the counter that takes them and gives you a receipt for each one. The look comes from registered post: a yellow shell, ink-black type, a plain working area, thin ruled lines, and a barcode. The barcode is the one thing people should remember.
+A job application is a page in a sticker album. Every field is a numbered slot. Most slots can be filled with what you already have, and a few only you can fill. The cover is green, the page that holds the slots is sky blue, and answers are flat, bright stickers with a white border and a slight tilt.
 
-One system covers two surfaces. The side panel is a work tool, 360 to 500px wide, open beside the form. It is compact and quiet. The website uses the same colours, type, lines and barcode at the size of a page.
+It is playful on the surface and strict underneath. Each shape and each colour has one meaning. The side panel is the album at working size: 360 to 500px wide, compact, and white (or near black) wherever you read and type. The website is the same album at page size, where one flat colour can own a whole section.
 
-The shared parts are in `packages/ui`. Colours, sizes and durations are in [`theme.css`](packages/ui/src/theme.css), and controls are in [`components.css`](packages/ui/src/components.css). The website copies both files when it is built, so a change there changes both surfaces. If this document and the code disagree, the code is right. Fix the document in the same change.
+The shared parts are in `packages/ui`: tokens in [`theme.css`](packages/ui/src/theme.css) and controls in [`components.css`](packages/ui/src/components.css). The panel and the website both use them. If this document and the code disagree, the code is right. Fix the document in the same change.
 
 **Key Characteristics:**
 
-- A yellow shell around a plain working area.
-- Ink does the work: text, filled bars and, in light, the main button.
-- Red marks what is held for the person.
-- Four bar heights show the state of every field.
-- One typeface, thin lines, and no shadows.
+- Green cover, sky page, plain ground for reading.
+- Numbered slots and tilted stickers with white borders.
+- Shape says the state. Colour says the source.
+- Orange marks what needs the person.
+- One loud typeface and one quiet one.
+- One large movement: the slap.
 
 ## Colors
 
-Yellow, ink and one red, with warm greys for the rest. The names in the list at the top of this file match the names in `theme.css`. A name ending in `-dark` is the dark value of the same token.
+The palette is flat and bright, held together by deep green ink. There are three groups: album colours, sticker colours, and theme colours that change between light and dark. Names ending in `-dark` in the frontmatter are the dark values of the same token.
 
 ### Primary
 
-- **Postal Yellow** (`shell`): the panel's header, and the website's header and footer. In the dark panel the header is a deep olive with yellow type.
-- **Ink** (`shell-ink`, `accent`): type on yellow, and the main button in light. In dark, the main button is yellow with ink words, because an ink button would not show.
+- **Cover Green** (`album`, `shell`): the panel header, and the site's header and footer. In the panel it darkens in dark mode.
+- **Sky Page** (`album-page`, `page`): holds the slots. In the panel: the job, the strip of slots, setup titles and empty states. On the site: the open spread and one full section.
+- **Deep Green** (`accent`, `album-page-ink`): the main button, ticked controls and focus in light mode, and the ink on sky and yellow.
 
 ### Secondary
 
-- **Held Red** (`held`): a bar, note or message that waits for the person. In dark it is a light coral, so that it stays readable. `held-soft` is the pale background behind a problem message.
+- **Sun Yellow** (`album-sun`, `accent-dark`): owns one whole section on the site. In dark mode it becomes the main button, ticked controls and focus. The same yellow is the sticker for an answer you gave.
+- **Need-you Orange** (`held`, `held-soft`, `sticker-need`): `held` is the readable ink and border, `held-soft` is the ground behind it, and `sticker-need` is for the big "Need you." sticker on the site.
+
+### Tertiary
+
+Sticker colours say where an answer came from. They are the same in both themes.
+
+- **Profile Blue** (`sticker-profile`): from your profile.
+- **Written Pink** (`sticker-written`): written for this job.
+- **Saved Violet** (`sticker-saved`): an answer you saved.
+- **Your Yellow** (`sticker-you`): you, just now. It takes deep green ink, not white. Finished setup steps use it too.
+- **Page Green** (`sticker-page`): already on the page.
+- **Sticker White** (`sticker-edge`): the border of every sticker. A whole white sticker means no source is known yet.
 
 ### Neutral
 
-- **Counter** (`bg`): the working area. White in light, warm near-black in dark.
-- **Tints** (`surface`, `surface-2`): notices, hovered and pressed buttons, the switch track, and code.
-- **Text** (`ink`, `ink-muted`): main text, then hints and other secondary text. The muted ink also colours the bars for "being written" and "left blank".
-- **Rule** (`line`): the thin lines between rows and sections. `shell-line` does this job on yellow.
-- **Control Edge** (`control`): the border of fields, buttons and switches. It is darker than a rule so that a control is easy to find.
-- **Highlight** (`mark`): selected text, and the space behind a bar under the pointer.
-- **Focus** (`focus`): the keyboard focus ring. Inside the shell it takes the colour of the shell's type.
-
-### Light and dark
-
-The panel follows the system theme. The person can also choose light or dark in Settings. The website follows the system and has no setting.
-
-The website's shell stays yellow in both themes. Only the working area below it changes. It uses four fixed tokens for this: `--poster`, `--poster-ink`, `--poster-line` and `--poster-held`. They have the same values as the light `shell`, `shell-ink`, `shell-line` and `held`.
-
-### Adding or changing a colour
-
-Put every new colour in `packages/ui/src/theme.css`, and use it by name everywhere else. Give it a light value and a dark value. The dark values are written twice, once for the system setting and once for a forced choice, and both must match.
-
-Then add the new pair to the list in [`theme.test.ts`](packages/ui/src/theme.test.ts). The test checks only the pairs in that list. Text needs a contrast of at least 4.5 to 1. Focus rings and control borders need at least 3 to 1.
+- **Ground** (`bg`): where you read and type.
+- **Pale Mint** (`surface`, `surface-2`): notices, hovers, pressed buttons and code.
+- **Ink** (`ink`) and **Soft Ink** (`ink-muted`): text, and secondary text.
+- **Page Ink** (`page-ink`, `page-muted`): the same two roles on sky.
+- **Hairline** (`line`): dividers only.
+- **Control Line** (`control`) and **Slot Line** (`page-line`): borders of controls and empty slots.
+- **Marker** (`mark`): selected text.
 
 ### Named Rules
 
-**The Shell Rule.** Yellow is the shell and ink does the work. Yellow does not fill the working area. In dark, it also marks the main button, ticked controls and the focus ring.
+**The Source Rule.** A sticker's colour says where the answer came from, and nothing else. A new source needs a new token, a line in the legend on the site, and a contrast check.
 
-**The Held Rule.** Red means one thing: this is held for you. It covers a field that needs an answer, an error to fix, a problem to deal with, and the last step before saved data is deleted or replaced. Red is never decoration or emphasis.
+**The Orange Rule.** Orange means one thing: this needs you. That covers open slots, the "Need you" group, problems to fix and the second click on a deletion. Never use it as decoration or as a general accent.
+
+**The Two Grounds Rule.** On the site, the album colours are fixed in both themes and plain sections follow the system. In the panel, the cover and the sky page have dark versions, but the stickers do not change.
+
+**The Checked Pairs Rule.** `theme.test.ts` lists the colour pairs in use. Text needs 4.5:1. Focus rings and control borders need 3:1. White on `sticker-need` is checked only to 3:1, so use it only for very large type. Add a new pair to the test before you use it.
 
 ## Typography
 
-**Typeface:** Libre Franklin (then Franklin Gothic Medium, Arial Narrow, Arial, sans-serif)
+**Display Font:** Lilita One (with Figtree, Arial Rounded MT Bold)
+**Body Font:** Figtree (with Segoe UI, Helvetica Neue, Arial)
 
-**Character:** A plain, sturdy grotesque, like the type on a printed form. One variable font file per alphabet range covers every weight. The fonts ship with the project, so nothing is loaded from another site.
+**Character:** Lilita One is fat and round, like the name on a sticker. Figtree is plain and friendly, and does all the explaining. Both are served from our own files.
 
 ### Hierarchy
 
-- **Display** (800, fluid, up to 5.75rem): the website's opening headline. The Privacy page uses a smaller version, up to 4.25rem.
-- **Headline** (800, fluid, up to 2.625rem): section headings on the website.
-- **Title, large** (800, 1.375rem): the panel's page headings and the name in its header. The name is set tighter, at -0.03em.
-- **Title** (800, 1.125rem): section headings in the panel, and the job's title.
-- **Body** (400, 0.9375rem in the panel, 1.0625rem on the website): all running text. Lines stop at 68 characters.
-- **Label** (600, 0.9375rem): field names, row names, buttons and tabs in the panel. Website buttons use 1.0625rem.
-- **Small** (400, 0.8125rem): hints and secondary text in the panel. Errors use this size at weight 600.
-
-The four panel sizes are tokens: `--fs-sm`, `--fs-md`, `--fs-lg` and `--fs-xl`. The website sets its larger sizes in its own stylesheet.
+- **Display** (400, clamp(3.25rem, 7.1vw, 6rem), 0.95): the page title on the site. The closing lines are close to this size.
+- **Headline** (400, clamp(2.125rem, 4.6vw, 3.5rem), 1): section titles on the site, up to 20 characters wide.
+- **Title XL** (400, 1.625rem, 1.1): screen titles in the panel, and headings in legal and privacy text. Empty states go up to 2.125rem.
+- **Title** (400, 1.1875rem, 1.1): group titles and the status line in the panel.
+- **Slot number** (400, 0.8125rem, 1): the number in a slot. It grows with the slot.
+- **Lead** (500, clamp(1.125rem, 1.5vw, 1.3125rem), 1.45): the sentence under a title on the site.
+- **Body** (400, 0.9375rem in the panel with 1.45, 1.0625rem on the site with 1.55): text, up to 68 characters wide.
+- **Label** (700, 0.9375rem): field names, buttons and tabs.
+- **Small** (400, 0.8125rem): hints, notes and dates.
 
 ### Named Rules
 
-**The One Typeface Rule.** Libre Franklin sets everything. Weight and size make the order clear. The only exception is code in the install steps, which uses the browser's own code font.
+**The Two Voices Rule.** Lilita One is for titles, slot numbers, counts and statuses. Figtree is for everything a person reads: sentences, labels, buttons, tabs and form text.
 
-**The Steady Numbers Rule.** Digits all have the same width, so a count such as "9 of 15 filled" does not jump as it changes.
+**The One Weight Rule.** Lilita One has one weight, 400. Never ask for bold. Make it louder with size.
+
+**The Plain Words Rule.** The jokes live in titles, statuses and empty states, at most one on a screen. Buttons name their action. Consent, error, privacy and legal text stay plain.
 
 ## Layout
 
-Both surfaces use six spacing steps, from 4px to 40px. The website also uses fluid gaps between its large sections.
+The spacing scale has six steps, from 4px to 40px. In the panel, blocks have 24px above and below and 16px at the sides. Rows have 12px above and below.
 
-**The panel** is one column. The header stays at the top, and the area under it scrolls. Each tab keeps its own scroll position. Sections have 24px above and below and 16px at the sides. Rows have 12px above and below. In Apply, the barcode stays in view at the top and the main actions stay in view at the bottom. What needs the person comes first, and its first field is already open.
+The panel is one column. The green header holds the name and four tabs, and the tabs wrap under the name when it is narrow. Each tab scrolls by itself. On the Apply tab the slots stick to the top and the foot sticks to the bottom. A long form scrolls inside its strip of slots (122px at most), so the slots never push out the fields. Fields that need the person come first, with the first one open.
 
-**The website** has a centred column of up to 1120px with fluid side margins. The yellow and the barcode run the full width of the window. Below 760px, two-column parts become one column, and the film shows the panel alone because the whole window would be too small to read. A wide table scrolls inside itself, so the page never scrolls sideways.
+The site has two widths: 1180px for content and 1360px for the open spread. The spread is two equal pages with a soft fold between them. Sections are 56 to 104px apart, and coloured bands run edge to edge.
 
-### Named Rules
-
-**The Receipt Rule.** Group things with space and a 1px line. Lists are ruled rows, like entries on a receipt. Do not put each item in its own box.
+At 860px and below, the spread, evidence, states and closing sections become one column and the fold goes away. At 640px and below, the film shows the panel alone. Tables scroll inside their own box, never the page.
 
 ## Elevation & Depth
 
-There are no shadows. Everything is flat. The yellow shell, a 1px line or a light tint separates one area from the next. Parts that stay in view while the page scrolls have a solid background and a line at their edge.
+Surfaces are flat. Depth comes from blocks of colour, thin lines and stickers. Only things that are stuck on have a shadow: stickers, the current tab, and framed pictures and film on the site.
+
+### Shadow Vocabulary
+
+- **Sticker shade** (`box-shadow: 0 2px 5px rgb(4 40 27 / 28%)`): the only shadow, the same in both themes.
+
+### Named Rules
+
+**The Stuck-On Rule.** If it has the shadow, it is a sticker or is framed like one. Panels, rows, buttons and fields are flat.
+
+**The Slap Rule.** The one large movement is a sticker landing in its slot. In the panel, a sticker waits lifted, tilted 11 degrees and slightly larger, and drops into place when the field is filled. It is one element that changes state, not two. Everything else moves a few pixels at most.
+
+**The Durations Rule.** Durations live only in `theme.css`: `--dur-fast` (120ms) for hover and press, `--dur-base` (260ms) for tabs and switches, `--dur-slap` (420ms) for the landing, and `--dur-lift` (900ms) for a sticker held over its slot while it is written. They all drop to almost zero when the person asks for less motion. A duration written anywhere else misses that setting.
 
 ## Shapes
 
-Corners are nearly square (3px) on buttons, fields and code, and on messages inside a section. The film and the screenshot on the website have a 1px border and 6px corners. The switch is the one rounded control, with a pill-shaped track and a round thumb.
+Shapes are rounded rectangles, taller than wide for slots and stickers. Corners grow with the object: 7px on a slot, 10px on controls, 12 to 14px on large slots and site buttons, 18px under the sky page and 20px on the spread.
 
-The main shape is the upright bar. The tab marker is a bar on its side, 4px thick. The app icon is four bars on yellow, one of them red and hanging.
+Dashed lines mean a place waiting for something. Stickers have a solid white border, 2px at working size and up to 7px on the site. They tilt between 1 and 4 degrees, and neighbours tilt differently so a row looks hand-stuck. The mark is the same idea: three stickers and one dashed orange slot on green.
+
+### Named Rules
+
+**The State Rule.** Shape says the state of a slot, so it still reads without colour.
+
+- **Empty:** a dashed box.
+- **Waiting or being written:** a sticker lifted off its slot. While it is being written, it hovers.
+- **In:** a sticker sitting in its slot.
+- **Needs you:** a dashed box with its number, on the orange ground.
+- **Left blank:** a thin solid box with a short dash.
 
 ## Components
 
-### Barcode
+### Slots and stickers
 
-This is the signature of the product. There is one bar for each field, in the order of the form. The same bar appears beside the field's row, so the two are easy to match.
+The signature part of the product.
 
-| State | Shape | Colour | Words |
-| --- | --- | --- | --- |
-| Filled | Full height | Ink | "filled" |
-| Being written | Raised: reaches the top, stops short of the bottom | Muted ink | "being written" |
-| Needs you | Hanging: reaches the bottom, starts below the top | Held red | "needs you" |
-| Left blank | Short: only the middle | Muted ink | "left blank" |
-
-- **Size:** 5px wide in a 40px strip in the panel. Larger and fluid on the website.
-- **How it is drawn:** every bar is full height and clipped with `clip-path`. A change of state is then one smooth movement and nothing around it shifts.
-- **Use:** in the panel each bar is a button that goes to its field. The arrow keys, Home and End move between bars. Each bar has the field's name and state for screen readers, and a line of text gives the count.
-- **On the website:** the wide barcode is a picture of the form, so it is hidden from screen readers. The four states are explained in words below it.
-
-**The Shape First Rule.** State is a shape first and a colour second. The four states must still be clear in black and white. Never add a state that differs only by colour.
+- **Slot:** 26 by 32px in the panel, 58 by 74px in empty states, 78 by 100px on the site's guide.
+- **Number:** the field's place on the form. The row for that field shows the same slot with the same number.
+- **In the strip:** each slot is a button that takes you to its field. Arrow keys, Home and End move along the strip. Hover lifts a slot by 2px. Its accessible name is the field and its state.
+- **Elsewhere:** profile sections and setup steps use the same slots. The current setup step is a needs-you slot. Finished steps are yellow stickers.
+- **On the site:** large stickers have a flat colour above a white strip with the field's name. They land one after another when the page opens.
 
 ### Buttons
 
-- **Shape:** nearly square corners (3px), a 1px border, words at weight 600. At least 36px high in the panel and 48px on the website.
-- **Primary:** solid ink in light, solid yellow in dark. Use it for the one main action.
-- **Plain:** the counter's colour with a control-edge border. This is the default.
-- **Quiet:** underlined words with no border. Use it for small actions such as "Show on page" and "Copy".
-- **Danger:** red border and words, and solid red under the pointer. It confirms something that deletes or replaces saved data. It appears only after the person has asked for that. The question is asked in place, not in a dialog.
-- **On the yellow shell:** ink with yellow words, in both themes.
-- **Disabled:** a tint with muted words.
-- **Focus:** a 2px ring, 2px outside the button. Links and other controls use the same ring.
+Flat and solid, with bold Figtree.
+
+- **Shape:** gently rounded (10px), 2px border, at least 38px tall. On the site: 14px corners and 56px tall.
+- **Primary:** deep green with white text in light, yellow with deep green text in dark. On the green cover it is white, and turns yellow on hover.
+- **Plain:** ground colour with a control-line border. Hover darkens the border and tints the ground.
+- **Quiet:** underlined text with no box, for the lesser choice.
+- **Danger:** orange border and text, filled on hover. It appears only as the second click of a deletion or a replacement, in place, with a quiet way out beside it.
+- **Press and focus:** press shrinks it to 97%. Focus is a 2px ring with a 2px gap.
+- **Disabled:** hairline border, pale ground, soft ink.
 
 ### Inputs / Fields
 
-- **Order:** label, hint, control, error. The label is always visible.
-- **Style:** a 1px control-edge border, 3px corners, at least 38px high. Text areas grow with their text.
-- **Hover and focus:** the border turns to ink under the pointer. The focus ring sits against the border.
-- **Error:** the border turns red and a red sentence says what is wrong.
-- **Checkbox, radio and switch:** checkboxes and radios are the browser's own, in the accent colour. The switch is for a setting that takes effect at once.
+- **Style:** ground colour, 2px control-line border, 10px corners, at least 40px tall. The label is above in bold, with the hint under it.
+- **Focus:** the border takes the focus colour, with a ring touching it.
+- **Error:** orange border, with a plain sentence under the field.
+- **Text areas:** grow with their text, up to 60% of the window height.
+- **Checks and switches:** use the accent colour when on.
 
 ### Navigation
 
-- **Panel tabs:** four words in the shell's ink. The chosen tab has a 4px bar under it. Half of that bar shows under the pointer. The arrow keys, Home and End move between tabs.
-- **Website links:** words at weight 600. The underline appears under the pointer in the header and is always there in the footer.
+- **Panel:** four tabs on the green header, in bold Figtree. The current tab is a white sticker tilted 2 degrees. Hover adds a faint tint. Arrow keys move between tabs.
+- **Site:** the name and two links on green. The underline appears on hover.
 
 ### Rows
 
-- **Style:** a 1px line between rows, the name at weight 600, and the value in muted ink.
-- **In Apply:** a short answer sits on the same line as its name. A longer one goes below it and stops after three lines. A click opens the row in place, with the answer, where it came from, and what the person can do.
+- **Style:** a slot, a bold label and the answer, divided by hairlines. Short answers share one line. Long answers stop at three lines until opened.
+- **Groups:** "Need you", "Written for you", "Already had these" and "Left blank", in that order. Only "Need you" has a coloured ground.
 
 ### Notices and problems
 
-- **Notice:** plain text on a light tint, for something to know.
-- **Problem:** the same shape on pale red, for something to deal with. Screen readers announce it when it appears.
+- **Notice:** pale mint ground, no border.
+- **Problem:** soft orange ground, plain words, and a way forward when there is one. It is announced when it appears.
 
-### Job match
+### Framed media
 
-The match is one line of words and a number: "Strong match 81 of 100". The words come first. The line opens to show the reasons. Written answers have no score.
-
-### Motion
-
-Each surface has one moment of motion, and both belong to the barcode. In the panel, bars that are being written change gently in colour, and each bar moves to its new shape when its state changes. On the website, the barcode fills in once when the page opens.
-
-Shared controls use only two durations: `--dur-fast` (120ms) for buttons and arrows, and `--dur-base` (220ms) for bars, tabs and switches. Both use `--ease-out`. Do not write a time in `components.css`. A test checks this.
-
-**The Calm Rule.** When the person asks for less motion, both duration tokens drop to almost nothing. The two barcode animations have their own times, so each is switched off by its own rule. Smooth scrolling is switched off too. Any new animation needs the same care, and must still make sense when it does not move.
+- **Style:** film and screenshots on the site get a white border (5 to 10px), 18px corners and the sticker shade. A picture may tilt 1.5 degrees. The film stays straight.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** put new colours in `packages/ui/src/theme.css` with light and dark values, and add their pairs to the contrast test.
-- **Do** check every change in light and dark, and the panel at 360px and 500px wide.
-- **Do** show state with the four bar shapes, and say it in words too.
-- **Do** put what needs the person first, and keep what is done quiet.
-- **Do** separate things with space and 1px lines.
-- **Do** use the shared controls from `packages/ui` before making a new one.
-- **Do** use the duration tokens, and respect reduced motion.
+- **Do** give every state its own shape before you give it a colour.
+- **Do** show what needs the person first, and keep what is done quiet.
+- **Do** keep a field's number the same in the strip and in its row.
+- **Do** name the action on every button: "Fill it in", "Add fact", "Agree and continue".
+- **Do** take colours, sizes and durations from `theme.css`, and change light and dark together.
+- **Do** keep typing and long reading on the plain ground.
+- **Do** check every screen in light, dark, at 360px wide and with less motion.
 
 ### Don't:
 
-- **Don't** use red for decoration, emphasis or marketing.
-- **Don't** let colour alone carry a meaning.
-- **Don't** add a second typeface.
-- **Don't** add cards or shadows.
-- **Don't** add stamps, envelopes, postmarks or other emblems. The colours, lines and barcode already say "post".
-- **Don't** use score rings, sparkles or chat bubbles. This is a counter with receipts, not a chat or a game.
-- **Don't** add a second moment of motion to a surface.
+- **Don't** use orange for anything that does not need the person.
+- **Don't** use a sticker colour for a meaning other than its source.
+- **Don't** set sentences, labels or buttons in Lilita One.
+- **Don't** add a second large movement, or use the slap for anything but a sticker landing.
+- **Don't** write a duration outside `theme.css`.
+- **Don't** put jokes in buttons, consent, errors, privacy or legal text.
+- **Don't** make the site's album colours follow the dark theme.
+- **Don't** load fonts, scripts, styles or images from another company's server.
+- **Don't** use clubs, crests, flags or emojis.

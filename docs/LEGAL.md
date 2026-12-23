@@ -4,7 +4,7 @@ Written by the project, not by a lawyer. Have a lawyer review it before shipping
 
 ## Licence
 
-Slayply is released under the [MIT licence](../LICENSE). Dependencies must use a permissive licence (MIT, ISC, BSD, Apache-2.0). GPL and AGPL code is not accepted. The typeface, Libre Franklin, ships under the SIL Open Font License, with its text in `packages/ui/src/fonts/OFL.txt`.
+Slayply is released under the [MIT licence](../LICENSE). Dependencies must use a permissive licence (MIT, ISC, BSD, Apache-2.0). GPL and AGPL code is not accepted. The typefaces, Lilita One and Figtree, ship under the SIL Open Font License, with its texts in `packages/ui/src/fonts/`.
 
 ## Websites' terms
 

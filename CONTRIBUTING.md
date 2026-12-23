@@ -51,7 +51,7 @@ Most sites need no code of their own. Copy the smallest piece of the form's mark
 - Anything from a page, a file, storage or an AI is checked with a schema before it is used, and shown as text, never as HTML.
 - Never log a key, a prompt, an answer or profile data.
 - A comment says why, not what.
-- Words on screen are plain and short. Say what happened and what to do next.
+- Words on screen are short and friendly, in the voice that `PRODUCT.md` describes. Say what happened and what to do next.
 
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) explains where things go. A test enforces it.
 

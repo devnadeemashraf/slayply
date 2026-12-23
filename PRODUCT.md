@@ -8,7 +8,8 @@ web
 
 ## Users
 
-People applying to many jobs, usually from a laptop, often in the evening after work. Each
+Gen-Z job hunters: students, new grads and people a few years in, applying to many jobs from a
+laptop, often in the evening. Each
 application asks for the same details again, then adds two or three questions that decide whether
 anyone reads it. They are tired of retyping and wary of tools that invent experience or submit
 things for them. The first user is the author, a software engineer applying to roles in several
@@ -52,7 +53,10 @@ run is long enough to need visible progress.
 ## Brand Commitments
 
 - Name: Slayply.
-- Voice: plain, short, and honest about limits. No hype and no jokes at the applicant's expense.
+- Look: a sticker album. Playful on the surface, strict about what each shape and colour means.
+- Voice: a friend who is good at this. Short, warm, a bit cheeky, with a little slang where it lands
+  ("Watch it cook", "Your lore"). At most one joke on a screen, and never at the applicant's
+  expense. Buttons name their action. Errors, consent, privacy and legal text stay plain. No hype.
 
 ## Evidence on Hand
 
