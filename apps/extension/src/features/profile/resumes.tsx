@@ -16,6 +16,7 @@ export function ResumePicker({
   const { services } = usePanel();
   const { run, error } = useAction();
   const [stage, setStage] = useState<"" | "Saving" | "Reading your resume">("");
+  const [pause, setPause] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const add = async (file: File) => {
     await run(async () => {
@@ -24,7 +25,7 @@ export function ResumePicker({
       // Saved whatever happens next, so a failed reading never means picking the file again.
       dataChanged();
       setStage("Reading your resume");
-      onDone?.(describeMerge(await readIntoProfile(services, id)));
+      onDone?.(describeMerge(await readIntoProfile(services, id, setPause)));
     });
     setStage("");
   };
@@ -47,6 +48,7 @@ export function ResumePicker({
           }}
         />
       </div>
+      {pause && <p role="status">{pause}</p>}
       {error && <Problem>{error}</Problem>}
     </>
   );
@@ -65,6 +67,7 @@ function ResumeLine({
 }) {
   const { services } = usePanel();
   const { run, busy, error } = useAction();
+  const [pause, setPause] = useState<string | null>(null);
   const added = new Date(resume.createdAt).toLocaleDateString(undefined, { dateStyle: "medium" });
   return (
     <li className="row">
@@ -85,7 +88,9 @@ function ResumeLine({
           look="quiet"
           disabled={busy}
           onClick={() =>
-            void run(async () => onDone(describeMerge(await readIntoProfile(services, resume.id))))
+            void run(async () =>
+              onDone(describeMerge(await readIntoProfile(services, resume.id, setPause))),
+            )
           }
         >
           {busy ? "Reading" : "Read it again"}
@@ -97,6 +102,7 @@ function ResumeLine({
           Delete
         </ConfirmButton>
       </div>
+      {pause && <p role="status">{pause}</p>}
       {error && <Problem>{error}</Problem>}
     </li>
   );

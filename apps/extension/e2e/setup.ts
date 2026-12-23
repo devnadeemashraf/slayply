@@ -11,9 +11,14 @@ const RESUME_LINES = [
   "Added checks at import. Invoice errors fell from 4% to 0.5%",
   "College of Engineering Pune, BTech, Computer Engineering, 2015 to 2019",
 ];
-const resume = Buffer.from(
-  buildPdf([RESUME_LINES.map((text, index) => ({ text, x: 40, y: 740 - index * 24 }))]),
-);
+/** The made-up person's resume, as the browser's file picker would hand it over. */
+export const RESUME_FILE = {
+  name: "asha-rao.pdf",
+  mimeType: "application/pdf",
+  buffer: Buffer.from(
+    buildPdf([RESUME_LINES.map((text, index) => ({ text, x: 40, y: 740 - index * 24 }))]),
+  ),
+};
 
 /** Takes a made-up new person through setup: privacy, key, resume, targets. */
 export async function finishSetup(panel: Page): Promise<void> {
@@ -22,9 +27,7 @@ export async function finishSetup(panel: Page): Promise<void> {
   await panel.getByRole("button", { name: "Save and test" }).click();
   await panel.getByText("The key works.").waitFor();
   await panel.getByRole("button", { name: "Continue" }).click();
-  await panel
-    .getByLabel("Resume PDF")
-    .setInputFiles({ name: "asha-rao.pdf", mimeType: "application/pdf", buffer: resume });
+  await panel.getByLabel("Resume PDF").setInputFiles(RESUME_FILE);
   await panel.getByText("Added 1 job, 1 education entry and 2 skills.").waitFor();
   await panel.getByRole("button", { name: "Continue" }).click();
   await panel.getByLabel("Target roles").fill("Backend engineer\nPlatform engineer");

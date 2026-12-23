@@ -112,6 +112,7 @@ export function withoutContact(text: string): string {
 export async function readResume(text: string, ask: Ask): Promise<ResumeRead> {
   return ask({
     name: "resume",
+    effort: "low",
     schema: resumeReadSchema,
     system: RESUME_READ_SYSTEM,
     prompt: `<resume>\n${withoutContact(text)}\n</resume>`,

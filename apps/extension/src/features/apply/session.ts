@@ -67,13 +67,16 @@ export type ApplyState = {
   /** What the employer says about using AI, in their words. */
   aiRule: string | null;
   error: string | null;
+  /** Why nothing is happening for a while, such as a pause the AI provider asked for. */
+  pause: string | null;
   submitted: boolean;
 };
 
 export type SessionDeps = {
   openPage(): Promise<Page>;
   loadPerson(): Promise<{ person: Person; file: FillFile | null; resumeName: string }>;
-  connect(signal: AbortSignal): Promise<Ask>;
+  /** `onWait` is told why the AI is pausing, and `null` when it carries on. */
+  connect(signal: AbortSignal, onWait: (why: string | null) => void): Promise<Ask>;
   explain(error: unknown): string;
   remember(answer: Omit<SavedAnswer, "updatedAt">): Promise<void>;
   learn(fact: string): Promise<void>;
@@ -101,6 +104,7 @@ const EMPTY: ApplyState = {
   rows: [],
   aiRule: null,
   error: null,
+  pause: null,
   submitted: false,
 };
 
@@ -155,6 +159,8 @@ export function createSession(deps: SessionDeps) {
   const setRow = (ref: string, patch: Partial<Row>) =>
     set({ rows: state.rows.map((row) => (row.field.ref === ref ? { ...row, ...patch } : row)) });
   const rowOf = (ref: string) => state.rows.find((row) => row.field.ref === ref);
+
+  const onWait = (pause: string | null) => set({ pause });
 
   const factsFor = (ids: string[]) => ids.flatMap((id) => facts.get(id) ?? []);
 
@@ -308,7 +314,7 @@ export function createSession(deps: SessionDeps) {
         ...(memory.job ? { job: memory.job } : {}),
       },
       // Connected only when there is something to ask, so known answers fill without waiting.
-      async (question) => (await deps.connect(signal))(question),
+      async (question) => (await deps.connect(signal, onWait))(question),
       {
         onStep: (step) => onStep(step, loaded.file, signal),
         onJob: (info, match) => {
@@ -372,11 +378,11 @@ export function createSession(deps: SessionDeps) {
     const { ref } = row.field;
     setRow(ref, { status: "writing", note: "" });
     set({ error: null });
+    if (!controller || controller.signal.aborted) controller = new AbortController();
+    const { signal } = controller;
     try {
       const { person, resumeName } = await load();
-      if (!controller || controller.signal.aborted) controller = new AbortController();
-      const { signal } = controller;
-      const ask = await deps.connect(signal);
+      const ask = await deps.connect(signal, onWait);
       await writeAnswers(
         {
           fields: [row.field],
@@ -394,6 +400,7 @@ export function createSession(deps: SessionDeps) {
       await filling;
       await keepJob(resumeName);
     } catch (error) {
+      if (signal.aborted) return;
       // Put the row back as it was, so nothing the person had is lost.
       setRow(ref, row);
       set({ error: deps.explain(error) });

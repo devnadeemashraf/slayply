@@ -1,6 +1,6 @@
 import { contactIn, emptyAnswers, mergeResume, type ResumeMerge, readResume } from "@slayply/core";
 import { connect } from "../../ai/ask.js";
-import { explainFailure } from "../../ai/provider.js";
+import { explainFailure, explainWait } from "../../ai/provider.js";
 import type { Services } from "../../panel/services.js";
 import { describeExtractFailure, extractResumeText, type PdfSource } from "./pdf-extract.js";
 import { loadPdfjs } from "./pdf-loader.js";
@@ -33,7 +33,11 @@ export async function keepResume(
 }
 
 /** Has the AI read a saved resume, and adds what it says to the profile without changing answers. */
-export async function readIntoProfile(services: Services, id: string): Promise<ResumeMerge> {
+export async function readIntoProfile(
+  services: Services,
+  id: string,
+  onWait: (why: string | null) => void,
+): Promise<ResumeMerge> {
   const resume = (await services.resumes.list()).find((entry) => entry.id === id);
   if (!resume) throw new Error("That resume is no longer saved.");
   const stored = await services.resumes.file(id);
@@ -48,7 +52,10 @@ export async function readIntoProfile(services: Services, id: string): Promise<R
 
   const settings = await services.settings.load();
   try {
-    const ask = await connect(settings, AbortSignal.timeout(180_000));
+    // No time limit of its own: a slow model is still working until it goes silent.
+    const ask = await connect(settings, new AbortController().signal, (ms) =>
+      onWait(ms === null ? null : explainWait(ms, settings.provider)),
+    );
     const read = await readResume(resume.text, ask);
     const merged = mergeResume(
       (await services.answers.load()) ?? emptyAnswers(),

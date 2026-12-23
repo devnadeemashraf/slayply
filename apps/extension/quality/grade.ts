@@ -85,6 +85,7 @@ export async function gradeCase(test: QualityCase, ask: Ask): Promise<Grade[]> {
   const known = [...sheet.facts, ...sheet.stories].map(({ text }) => `- ${text}`).join("\n");
   const { verdicts } = await ask({
     name: "verdicts",
+    effort: "medium",
     schema: verdictSchema,
     system: JUDGE,
     prompt: `<known>\n${known}\n</known>\n\n<job>\n${job.title}, ${job.company}\n${job.text}\n</job>\n\n${written.join("\n\n")}`,

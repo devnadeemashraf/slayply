@@ -79,7 +79,12 @@ Text from the page is marked as untrusted in every prompt. The AI's reply can on
 
 ### Talking to a provider
 
-`packages/core` needs one thing from an AI: a question in, checked JSON out. That is the `Ask` type. `packages/providers` implements it for three vendors. Each vendor is one file that describes its requests, events and errors. Streaming, retries, timeouts and falling back when a model does not support schemas are shared.
+`packages/core` needs one thing from an AI: a question in, checked JSON out. That is the `Ask` type. `packages/providers` implements it for three vendors. Each vendor is one file that describes its requests, events and errors. Everything else is shared in `client.ts`:
+
+- **Limits.** A provider's "too many requests" can mean four things: too fast, nothing left today, a model the plan leaves out, or no credit. Only the first passes by waiting. The client waits as long as the provider asks, up to 75 seconds, holds back every other question to that model, and then asks one at a time. The other three are explained at once.
+- **Thinking models.** Hidden thinking uses up the reply's length and can take minutes. There is no total time limit, only a limit on silence. A reply that thinking has cut short is asked for again with less thinking.
+- **Rejected settings.** If a model refuses the effort setting or the schema, the client leaves it out, and remembers that once it has worked.
+- **Which model.** "Recommended" is a good everyday model that a free key can use where the provider has one. If the person's plan does not cover it, `ai/ask.ts` moves on to the next one. **Save and test** has the model answer a small question, because a key that can list models may still not be allowed to use them.
 
 ### Filling
 

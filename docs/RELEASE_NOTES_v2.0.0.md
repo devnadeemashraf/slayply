@@ -22,6 +22,7 @@ Drafted cover letters, recruiter messages and cold emails are no longer made. A 
 ## Known limits
 
 - The AI side has been tested against scripted replies only. No live run with a real key has been recorded for this version.
+- A free Gemini key cannot use every Gemini model. Gemini 4 Neon and Gemini 4 Carbon need billing turned on with Google. The recommended model works on a free key, within Google's limits by the minute and by the day.
 - Filled on live forms: Greenhouse, Ashby, Lever, Gem and Workable (except Workable's resume box). Workday and LinkedIn Easy Apply are tested on copies of their forms only.
 - LinkedIn Easy Apply is off until you switch it on in Settings, because LinkedIn's terms forbid it.
 - It is not on the Chrome Web Store, so Chrome will not update it for you.

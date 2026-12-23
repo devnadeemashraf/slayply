@@ -1,8 +1,8 @@
 import { TabPanel, Tabs } from "@slayply/ui";
 import { useCallback, useEffect, useState } from "react";
 import { connect } from "../../ai/ask.js";
-import { explainFailure, hasProviderAccess, PROVIDERS } from "../../ai/provider.js";
-import { keyFor, type Settings } from "../../data/settings.js";
+import { explainFailure, explainWait } from "../../ai/provider.js";
+import type { Settings } from "../../data/settings.js";
 import { ApplyView } from "../../features/apply/apply-view.js";
 import { createSession, type JobMemory } from "../../features/apply/session.js";
 import { useTabSession } from "../../features/apply/tab-sessions.js";
@@ -36,17 +36,12 @@ function sessionFor(services: Services, memory: JobMemory, tabId: number) {
     memory,
     openPage: async () => openTab(tabId, await services.settings.load()),
     loadPerson: () => loadPerson(services),
-    async connect(signal) {
+    async connect(signal, onWait) {
       const settings = await services.settings.load();
       provider = settings.provider;
-      const { name } = PROVIDERS[provider];
-      if (keyFor(settings, provider) === "") {
-        throw new Error(`Add your ${name} key in Settings to have answers written.`);
-      }
-      if (!(await hasProviderAccess(provider))) {
-        throw new Error(`Chrome has not allowed Slayply to reach ${name}. Allow it in Settings.`);
-      }
-      return connect(settings, signal);
+      return connect(settings, signal, (ms) =>
+        onWait(ms === null ? null : explainWait(ms, provider)),
+      );
     },
     explain: (error) => explainFailure(error, provider),
     async remember(answer) {

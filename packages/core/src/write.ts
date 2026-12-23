@@ -88,6 +88,7 @@ export type WriteInput = {
 /** Rewrites after the first draft. Two is where a checked answer stops improving. */
 const MAX_REWRITES = 2;
 const BATCH = 10;
+const UNFINISHED = "The AI stopped before this was checked. Read it before you use it.";
 const MAX_LISTED_OPTIONS = 80;
 
 const isChoice = (field: FormField): boolean => field.kind === "choice" || field.kind === "choices";
@@ -176,7 +177,11 @@ export async function writeAnswers(
   const batches: FormField[][] = [];
   for (let i = 0; i < input.fields.length; i += BATCH)
     batches.push(input.fields.slice(i, i + BATCH));
-  await Promise.all(batches.map((fields) => writeBatch({ ...input, fields }, ask, onResult)));
+  // Every batch finishes before a failure is reported, so one never throws away another.
+  const results = await Promise.allSettled(
+    batches.map((fields) => writeBatch({ ...input, fields }, ask, onResult)),
+  );
+  for (const result of results) if (result.status === "rejected") throw result.reason;
 }
 
 async function writeBatch(
@@ -195,6 +200,22 @@ async function writeBatch(
     problems: [],
   }));
 
+  /** Asks. If that fails, the person still gets what was drafted before it. */
+  const askOrKeep: Ask = async (question) => {
+    try {
+      return await ask(question);
+    } catch (error) {
+      for (const { field, draft, problems } of open) {
+        const answer = draft?.answer.trim() ?? "";
+        if (!draft || (answer === "" && draft.options.length === 0)) continue;
+        const { options, factIds } = draft;
+        const why = [UNFINISHED, ...problems.map(({ text }) => text)];
+        onResult({ ref: field.ref, answer, options, factIds, status: "held", problems: why });
+      }
+      throw error;
+    }
+  };
+
   for (let round = 0; open.length > 0; round++) {
     const asked = open.map((item) => {
       const question = describeQuestion(item.field, item.id, target);
@@ -202,8 +223,9 @@ async function writeBatch(
       const previous = item.draft.options.join("; ") || item.draft.answer;
       return `${question}\n<previous_answer id="${item.id}">\n${previous}\n</previous_answer>\n<must_fix id="${item.id}">\n${item.problems.map((problem) => `- ${problem.text}`).join("\n")}\n</must_fix>`;
     });
-    const { answers } = await ask({
+    const { answers } = await askOrKeep({
       name: "answers",
+      effort: "medium",
       schema: draftsSchema,
       system: WRITER_SYSTEM,
       prompt: `${context}\n\n${round === 0 ? "Answer these questions." : "Rewrite these answers. Fix every point under must_fix and keep what already works."}\n\n${asked.join("\n\n")}`,
@@ -247,8 +269,9 @@ async function writeBatch(
     open = open.filter((item) => item.draft !== null);
 
     if (toReview.length > 0) {
-      const { reviews } = await ask({
+      const { reviews } = await askOrKeep({
         name: "reviews",
+        effort: "medium",
         schema: reviewsSchema,
         system: REVIEWER_SYSTEM,
         prompt: `${context}\n\n${toReview

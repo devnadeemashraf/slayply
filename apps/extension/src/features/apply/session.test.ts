@@ -126,7 +126,7 @@ function setup(
       file: { name: "cv.pdf", type: "application/pdf", base64: "JVBERg==" },
       resumeName: "cv.pdf",
     })),
-    connect: vi.fn(async (_signal: AbortSignal) => ask),
+    connect: vi.fn(async (_signal: AbortSignal, _onWait: (why: string | null) => void) => ask),
     explain: (error: unknown) => `Explained: ${(error as Error).message}`,
     remember: vi.fn(async () => undefined),
     learn: vi.fn(async (_fact: string) => undefined),
@@ -356,6 +356,43 @@ describe("failures", () => {
     expect(run.session.getState()).toMatchObject({ phase: "done", error: "Explained: no credit" });
     expect(run.row("0:1")?.status).toBe("filled");
     expect(run.row("0:4")).toMatchObject({ status: "held", value: null });
+  });
+
+  it("says why it is waiting, and stops saying so", async () => {
+    const { session, deps } = setup();
+    const connect = deps.connect.getMockImplementation() as typeof deps.connect;
+    const seen: (string | null)[] = [];
+    session.subscribe(() => {
+      const { pause } = session.getState();
+      if (pause !== (seen.at(-1) ?? null)) seen.push(pause);
+    });
+    deps.connect.mockImplementation(async (signal, onWait) => {
+      const ask = await connect(signal, onWait);
+      return async (question) => {
+        onWait("Gemini wants a pause.");
+        await Promise.resolve();
+        onWait(null);
+        return ask(question);
+      };
+    });
+    await session.start();
+    expect(seen[0]).toBe("Gemini wants a pause.");
+    expect(session.getState()).toMatchObject({ phase: "done", pause: null });
+  });
+
+  it("says nothing about a rewrite that a new start has cancelled", async () => {
+    const { session, deps } = setup();
+    await session.start();
+    const failing: Ask = () => Promise.reject(new Error("cancelled"));
+    deps.connect.mockImplementationOnce(async (signal) => {
+      await new Promise((resolve) => signal.addEventListener("abort", resolve));
+      return failing;
+    });
+    const rewriting = session.rewrite("0:4", "Shorter");
+    await vi.waitFor(() => expect(deps.connect).toHaveBeenCalledTimes(4));
+    await session.start();
+    await rewriting;
+    expect(session.getState()).toMatchObject({ phase: "done", error: null });
   });
 
   it("stops filling when told to, and shows no error for it", async () => {

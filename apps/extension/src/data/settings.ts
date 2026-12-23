@@ -17,7 +17,7 @@ export type Settings = {
   provider: ProviderId;
   /** Model id, or "" for the provider's recommended one. */
   model: string;
-  /** Reasoning effort, or "" for the model's own default. */
+  /** Reasoning effort, or "" to let each question decide. */
   effort: Effort | "";
   privacyAccepted: boolean;
   /** The first-run steps were finished or skipped. */

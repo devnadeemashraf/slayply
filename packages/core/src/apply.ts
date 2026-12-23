@@ -64,6 +64,7 @@ export async function runApplication(
       if (input.jobText.trim().length < MIN_JOB_TEXT) return;
       const read = await ask({
         name: "job",
+        effort: "medium",
         schema: jobReadSchema,
         system: JOB_READ_SYSTEM,
         prompt: jobReadPrompt({

@@ -1,20 +1,31 @@
-import { type Dialect, kindForStatus, MAX_OUTPUT_TOKENS, preferFirst } from "./dialect.js";
+import { type Dialect, kindForStatus, preferFirst } from "./dialect.js";
 import { at, list, str } from "./json.js";
 import type { ModelInfo, ProviderErrorKind } from "./types.js";
 
 const ORIGIN = "https://api.anthropic.com";
 const API_VERSION = "2023-06-01";
 
-/** Models from 4.5 on take `effort`; older ones answer 400 to it. */
-const TAKES_EFFORT = /^claude-(?:fable|mythos|opus|sonnet)-(?:5|4-[5-9])|^claude-haiku-[5-9]/;
+/**
+ * Claude needs a limit, and hidden thinking counts towards it. Every current model takes this much.
+ * OpenAI and Gemini use the model's own maximum when no limit is sent, so they are sent none.
+ */
+const MAX_TOKENS = 64_000;
 
 const ERROR_KINDS: Record<string, ProviderErrorKind> = {
   overloaded_error: "overloaded",
   rate_limit_error: "rate_limit",
   authentication_error: "auth",
-  permission_error: "auth",
+  permission_error: "no_access",
   billing_error: "billing",
+  not_found_error: "no_model",
+  timeout_error: "timeout",
   invalid_request_error: "invalid_request",
+};
+
+// More exact than the type: a spending cap arrives as a rate limit but does not pass by waiting.
+const CODE_KINDS: Record<string, ProviderErrorKind> = {
+  enforced_spend_limit_reached: "billing",
+  organization_on_hold: "no_access",
 };
 
 const STOP_FAILURES: Record<string, ProviderErrorKind> = {
@@ -35,17 +46,17 @@ export const claude: Dialect = {
   id: "anthropic",
   origin: ORIGIN,
 
-  completion(request, { apiKey, model, effort }, withSchema) {
+  completion(request, { apiKey, model }, { schema, effort }) {
     const config = {
-      ...(withSchema ? { format: { type: "json_schema", schema: request.schema } } : {}),
-      ...(effort && TAKES_EFFORT.test(model) ? { effort } : {}),
+      ...(schema ? { format: { type: "json_schema", schema: request.schema } } : {}),
+      ...(effort ? { effort } : {}),
     };
     return {
       url: `${ORIGIN}/v1/messages`,
       headers: headers(apiKey),
       body: {
         model,
-        max_tokens: MAX_OUTPUT_TOKENS,
+        max_tokens: MAX_TOKENS,
         stream: true,
         system: request.system,
         messages: [{ role: "user", content: request.prompt }],
@@ -71,9 +82,13 @@ export const claude: Dialect = {
   },
 
   readFailure(status, body) {
-    // An empty balance arrives as a plain 400, so it is told apart by its text; the text is not kept.
-    if (/credit balance/i.test(str(at(body, "error", "message")))) return "billing";
-    return ERROR_KINDS[str(at(body, "error", "type"))] ?? kindForStatus(status);
+    const code = CODE_KINDS[str(at(body, "error", "details", "error_code"))];
+    if (code) return { kind: code };
+    // These have no code of their own, so they are told apart by their text; the text is not kept.
+    const words = str(at(body, "error", "message"));
+    if (/credit balance|usage limits/i.test(words)) return { kind: "billing" };
+    if (/^CORS requests are not allowed/i.test(words)) return { kind: "no_access" };
+    return { kind: ERROR_KINDS[str(at(body, "error", "type"))] ?? kindForStatus(status) };
   },
 
   readModels(body) {

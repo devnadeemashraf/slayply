@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type BrowserContext, chromium, type Page } from "playwright-core";
 import { fakeClaude } from "./fake-claude.js";
+import { fakeGemini } from "./fake-gemini.js";
 
 const BUILD = fileURLToPath(new URL("../.output/chrome-mv3", import.meta.url));
 export const JOB_URL = "https://jobs.example.com/tidewater/senior-backend-engineer";
@@ -13,14 +14,15 @@ export type Panel = {
   panel: Page;
   job: Page;
   claude: ReturnType<typeof fakeClaude>;
+  gemini: ReturnType<typeof fakeGemini>;
   /** What a click on the toolbar icon does, which automation cannot perform itself. */
   clickIcon(): Promise<void>;
   close(): Promise<void>;
 };
 
 /**
- * Runs the built extension in Chromium against a made-up job page and a stand-in for Claude. The
- * copy under test is granted two sites up front, in place of the toolbar click and the permission
+ * Runs the built extension in Chromium against a made-up job page and stand-ins for the AI. The
+ * copy under test is granted its sites up front, in place of the toolbar click and the permission
  * question that only a person can answer.
  */
 export async function openPanel(options: { delayMs?: number } = {}): Promise<Panel> {
@@ -28,7 +30,11 @@ export async function openPanel(options: { delayMs?: number } = {}): Promise<Pan
   const extension = join(folder, "extension");
   cpSync(BUILD, extension, { recursive: true });
   const manifest = JSON.parse(readFileSync(join(extension, "manifest.json"), "utf8"));
-  manifest.host_permissions = ["https://jobs.example.com/*", "https://api.anthropic.com/*"];
+  manifest.host_permissions = [
+    "https://jobs.example.com/*",
+    "https://api.anthropic.com/*",
+    "https://generativelanguage.googleapis.com/*",
+  ];
   writeFileSync(join(extension, "manifest.json"), JSON.stringify(manifest));
 
   const context = await chromium.launchPersistentContext(join(folder, "profile"), {
@@ -44,7 +50,9 @@ export async function openPanel(options: { delayMs?: number } = {}): Promise<Pan
   // A control that never appears should fail in seconds, not at the end of the test.
   context.setDefaultTimeout(8000);
   const claude = fakeClaude(options);
+  const gemini = fakeGemini();
   await context.route("https://api.anthropic.com/**", claude.handle);
+  await context.route("https://generativelanguage.googleapis.com/**", gemini.handle);
   await context.route("https://jobs.example.com/**", (route) =>
     route.fulfill({
       contentType: "text/html",
@@ -64,6 +72,7 @@ export async function openPanel(options: { delayMs?: number } = {}): Promise<Pan
     panel,
     job,
     claude,
+    gemini,
     async clickIcon() {
       await panel.evaluate(async (url) => {
         const [tab] = await chrome.tabs.query({ url });

@@ -298,7 +298,7 @@ export function ApplyView({
   onSettings: () => void;
 }) {
   const state = useSyncExternalStore(session.subscribe, session.getState);
-  const { phase, rows, error, aiRule } = state;
+  const { phase, rows, error, pause, aiRule } = state;
   if (phase === "idle") {
     return <Nothing state={state} session={session} onSettings={onSettings} />;
   }
@@ -323,6 +323,11 @@ export function ApplyView({
           <p>{error}</p>
           <Button onClick={() => void session.start()}>Try again</Button>
         </Problem>
+      )}
+      {pause && (
+        <div className="notice" role="status">
+          <p>{pause}</p>
+        </div>
       )}
       {aiRule && (
         <div className="notice">

@@ -85,9 +85,10 @@ function draft(question: string, facts: string): Draft {
   return { answer: "", missing: null };
 }
 
-function reply(schema: Record<string, unknown>, prompt: string): unknown {
+export function reply(schema: Record<string, unknown>, prompt: string): unknown {
   // IDs that are really on the person's list, so the citation checks run for real.
   const cited = [...prompt.matchAll(/\b(F\d{2,})\b(?=.*Northwind)/g)].map((match) => match[1]);
+  if ("ready" in schema) return { ready: true };
   if ("experience" in schema) return RESUME;
   if ("requirements" in schema) {
     const requirements = JOB.requirements.map((need) => ({

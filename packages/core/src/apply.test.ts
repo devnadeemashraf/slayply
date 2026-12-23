@@ -106,8 +106,8 @@ const review = (id: string, unsupported: string[] = [], fixes: string[] = []) =>
 /** A scripted AI: each question name has a queue of replies. Unscripted reviews pass. */
 function scripted(script: {
   job?: JobRead | Error;
-  answers?: Draft[][];
-  reviews?: ReturnType<typeof review>[][];
+  answers?: (Draft[] | Error)[];
+  reviews?: (ReturnType<typeof review>[] | Error)[];
 }) {
   const prompts: { name: string; text: string }[] = [];
   const ask: Ask = async ({ name, schema, system, prompt }) => {
@@ -116,9 +116,11 @@ function scripted(script: {
       if (script.job instanceof Error) throw script.job;
       return schema.parse(script.job ?? JOB);
     }
-    if (name === "answers") return schema.parse({ answers: script.answers?.shift() ?? [] });
+    const next = name === "answers" ? script.answers?.shift() : script.reviews?.shift();
+    if (next instanceof Error) throw next;
+    if (name === "answers") return schema.parse({ answers: next ?? [] });
     const ids = [...prompt.matchAll(/<answer id="(q\d+)"/g)].map((match) => match[1] ?? "");
-    return schema.parse({ reviews: script.reviews?.shift() ?? ids.map((id) => review(id)) });
+    return schema.parse({ reviews: next ?? ids.map((id) => review(id)) });
   };
   return { ask, prompts };
 }
@@ -309,6 +311,39 @@ describe("written answers", () => {
       status: "held",
       problems: [expect.stringContaining("led the team")],
     });
+  });
+
+  it.each([
+    ["the check", { answers: [[draft("q1", { answer: good })]], reviews: [new Error("limit")] }],
+    [
+      "a rewrite",
+      {
+        answers: [[draft("q1", { answer: good })], new Error("limit")],
+        reviews: [[review("q1", ["“led the team” is not in F01"])]],
+      },
+    ],
+  ])("hands over the draft when %s fails, and never as finished", async (_name, script) => {
+    const { written, error } = await run([WHY], person(), scripted(script));
+    expect(error).toEqual(new Error("limit"));
+    expect(written).toEqual([
+      expect.objectContaining({
+        status: "held",
+        answer: good,
+        problems: expect.arrayContaining([expect.stringContaining("Read it before you use it")]),
+      }),
+    ]);
+  });
+
+  it("keeps the other answers when one group of questions fails", async () => {
+    const many = Array.from({ length: 11 }, (_, index) =>
+      field(`Question ${index}`, { kind: "longtext" }),
+    );
+    const ai = scripted({
+      answers: [new Error("limit"), [draft("q1", { answer: good })]],
+    });
+    const { written, error } = await run(many, person(), ai);
+    expect(error).toEqual(new Error("limit"));
+    expect(written).toEqual([expect.objectContaining({ ref: many[10]?.ref, status: "ready" })]);
   });
 
   it("does not hold a true answer over style alone", async () => {
