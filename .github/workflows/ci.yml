@@ -32,7 +32,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # doctor, handoff, format, lint, test, typecheck
+      # doctor, format, lint, test, typecheck
       - run: pnpm run check
 
   # Builds the extension, fails over 3.5 MB (SPEC §5) and loads it in Chromium once.

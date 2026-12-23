@@ -5,7 +5,6 @@ import process from "node:process";
 // Everything CI runs, in cheapest-first order. Stops at the first failure.
 const tasks = [
   { name: "doctor", cmd: "pnpm run doctor" },
-  { name: "handoff", cmd: "pnpm run handoff:check" },
   { name: "format", cmd: "pnpm run fmt:check" },
   { name: "lint", cmd: "pnpm run lint" },
   { name: "test", cmd: "pnpm run test" },

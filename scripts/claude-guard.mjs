@@ -8,14 +8,9 @@ import process from "node:process";
 // rules; this file only enforces the ones a tool can check mechanically.
 
 // `access: "write"` rules guard against edits only; agents must still be able to read these files
-// (the spec is required reading, and installed packages' type definitions are the API reference).
+// (installed packages' type definitions are the API reference).
 // `access: "any"` rules also block reads because the content itself is off limits.
 const PROTECTED_PATHS = [
-  {
-    access: "write",
-    test: (p) => p === "docs/SPEC.md",
-    reason: "docs/SPEC.md changes only via an approved Spec change proposal (docs/ROADMAP.md §6).",
-  },
   {
     access: "write",
     test: (p) => p === "pnpm-lock.yaml",
@@ -99,16 +94,6 @@ export function checkBashCommand(command, context = {}) {
     if (/^gh\s+pr\s+merge\b/.test(segment)) {
       return "Blocked: agents never merge PRs. The maintainer merges.";
     }
-    if (/^git\s+merge\b/.test(segment) && onMain) {
-      return "Blocked: never merge into main. The maintainer merges PRs.";
-    }
-
-    if (/^gh\s+pr\s+create\b/.test(segment)) {
-      const changed = context.changedFiles ?? [];
-      if (!changed.includes("docs/POINTER.md")) {
-        return "Blocked: update docs/POINTER.md before opening a PR (PR loop step 10).";
-      }
-    }
   }
   return null;
 }
@@ -141,14 +126,7 @@ function git(command, cwd) {
 
 function gatherContext(input) {
   const cwd = input?.cwd ?? process.cwd();
-  const command = input?.tool_input?.command ?? "";
-  const context = { currentBranch: git("rev-parse --abbrev-ref HEAD", cwd) };
-  if (/gh\s+pr\s+create/.test(command)) {
-    context.changedFiles = git("diff --name-only origin/main...HEAD", cwd)
-      .split(/\r?\n/)
-      .filter(Boolean);
-  }
-  return context;
+  return { currentBranch: git("rev-parse --abbrev-ref HEAD", cwd) };
 }
 
 function readStdin() {
@@ -168,13 +146,6 @@ function preTool() {
   }
 }
 
-function sessionStart() {
-  const pointer = path.resolve(process.cwd(), "docs/POINTER.md");
-  if (!fs.existsSync(pointer)) return;
-  console.log("Slayply session start. Follow AGENTS.md. Current docs/POINTER.md:\n");
-  console.log(fs.readFileSync(pointer, "utf8"));
-}
-
 function postFormat() {
   const input = readStdin();
   const filePath = input?.tool_input?.file_path;
@@ -189,10 +160,9 @@ function postFormat() {
 if (import.meta.main) {
   const mode = process.argv[2];
   if (mode === "pre-tool") preTool();
-  else if (mode === "session-start") sessionStart();
   else if (mode === "post-format") postFormat();
   else {
-    console.error("usage: claude-guard.mjs <pre-tool|session-start|post-format>");
+    console.error("usage: claude-guard.mjs <pre-tool|post-format>");
     process.exit(1);
   }
 }

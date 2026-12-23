@@ -16,6 +16,10 @@ export async function runSiteSmoke(siteDir) {
   try {
     const page = await browser.newPage();
     const errors = [];
+    // The page asks GitHub for the newest release. CI must not depend on a live, rate-limited API.
+    await page.route("https://api.github.com/**", (route) =>
+      route.fulfill({ json: { tag_name: "v9.9.9" } }),
+    );
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("requestfailed", (request) => errors.push(`failed: ${request.url()}`));
     page.on("response", (response) => {

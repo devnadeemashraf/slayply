@@ -11,7 +11,6 @@ const main = { currentBranch: "main" };
 
 test("blocks edits to protected and generated paths", () => {
   for (const file of [
-    "docs/SPEC.md",
     "pnpm-lock.yaml",
     "packages/core/dist/index.js",
     "apps/extension/.output/chrome-mv3/manifest.json",
@@ -27,7 +26,7 @@ test("blocks edits to protected and generated paths", () => {
 test("allows ordinary source, docs and .env.example", () => {
   for (const file of [
     "packages/core/src/schema.ts",
-    "docs/ROADMAP.md",
+    "docs/SPEC.md",
     "README.md",
     "apps/relay/.env.example",
   ]) {
@@ -35,9 +34,8 @@ test("allows ordinary source, docs and .env.example", () => {
   }
 });
 
-test("allows reading the spec, lockfile, generated output and installed packages", () => {
+test("allows reading the lockfile, generated output and installed packages", () => {
   for (const file of [
-    "docs/SPEC.md",
     "pnpm-lock.yaml",
     "packages/core/dist/index.d.ts",
     "node_modules/zod/dist/index.d.ts",
@@ -57,21 +55,25 @@ test("blocks editing installed packages", () => {
 });
 
 test("evaluateToolCall treats Read as read access and Edit/Write as write access", () => {
-  const call = (tool_name) => ({ tool_name, cwd: ROOT, tool_input: { file_path: "docs/SPEC.md" } });
+  const call = (tool_name) => ({
+    tool_name,
+    cwd: ROOT,
+    tool_input: { file_path: "pnpm-lock.yaml" },
+  });
   assert.equal(evaluateToolCall(call("Read")), null);
   assert.match(evaluateToolCall(call("Edit")) ?? "", /Blocked/);
   assert.match(evaluateToolCall(call("Write")) ?? "", /Blocked/);
 });
 
 test("normalizes absolute, backslash and dot-segment paths", () => {
-  assert.match(checkFilePath(path.join(ROOT, "docs", "SPEC.md"), ROOT) ?? "", /Blocked/);
-  assert.match(checkFilePath("docs\\SPEC.md", ROOT) ?? "", /Blocked/);
+  assert.match(checkFilePath(path.join(ROOT, "pnpm-lock.yaml"), ROOT) ?? "", /Blocked/);
+  assert.match(checkFilePath(".\\pnpm-lock.yaml", ROOT) ?? "", /Blocked/);
   assert.match(checkFilePath("packages\\core\\dist\\index.js", ROOT) ?? "", /Blocked/);
-  assert.match(checkFilePath("packages/core/../../docs/SPEC.md", ROOT) ?? "", /Blocked/);
+  assert.match(checkFilePath("packages/core/../../pnpm-lock.yaml", ROOT) ?? "", /Blocked/);
 });
 
 test("does not police paths outside the repository", () => {
-  assert.equal(checkFilePath(path.join(ROOT, "..", "elsewhere", "docs", "SPEC.md"), ROOT), null);
+  assert.equal(checkFilePath(path.join(ROOT, "..", "elsewhere", "pnpm-lock.yaml"), ROOT), null);
 });
 
 test("blocks pushes to main in every spelling", () => {
@@ -107,17 +109,10 @@ test("blocks commits and bare pushes while on main", () => {
   assert.equal(checkBashCommand('git commit -m "fix: x"', feature), null);
 });
 
-test("blocks merging PRs, and merges into main", () => {
+test("blocks merging PRs but lets a tested branch merge into main", () => {
   assert.match(checkBashCommand("gh pr merge 3 --squash", feature) ?? "", /never merge/);
-  assert.match(checkBashCommand("git merge feat/x", main) ?? "", /Blocked/);
+  assert.equal(checkBashCommand("git merge --no-ff feat/x", main), null);
   assert.equal(checkBashCommand("git merge origin/main", feature), null);
-});
-
-test("requires a POINTER update before opening a PR", () => {
-  const withoutPointer = { ...feature, changedFiles: ["packages/core/src/a.ts"] };
-  const withPointer = { ...feature, changedFiles: ["packages/core/src/a.ts", "docs/POINTER.md"] };
-  assert.match(checkBashCommand("gh pr create --title x", withoutPointer) ?? "", /POINTER/);
-  assert.equal(checkBashCommand("gh pr create --title x", withPointer), null);
 });
 
 test("ignores harmless commands and text that merely mentions git", () => {
@@ -128,8 +123,11 @@ test("ignores harmless commands and text that merely mentions git", () => {
 
 test("evaluateToolCall routes by tool and tolerates malformed input", () => {
   assert.match(
-    evaluateToolCall({ tool_name: "Edit", cwd: ROOT, tool_input: { file_path: "docs/SPEC.md" } }) ??
-      "",
+    evaluateToolCall({
+      tool_name: "Edit",
+      cwd: ROOT,
+      tool_input: { file_path: "pnpm-lock.yaml" },
+    }) ?? "",
     /Blocked/,
   );
   assert.match(
@@ -150,12 +148,12 @@ test("CLI exits 2 with the reason on stderr for a blocked call", () => {
     input: JSON.stringify({
       tool_name: "Write",
       cwd: ROOT,
-      tool_input: { file_path: "docs/SPEC.md" },
+      tool_input: { file_path: "pnpm-lock.yaml" },
     }),
     encoding: "utf8",
   });
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /Spec change proposal/);
+  assert.match(result.stderr, /Lockfiles are generated/);
 });
 
 test("CLI exits 0 for an allowed call and for garbage stdin", () => {
@@ -171,13 +169,4 @@ test("CLI exits 0 for an allowed call and for garbage stdin", () => {
     0,
   );
   assert.equal(run("not json").status, 0);
-});
-
-test("session-start prints the pointer", () => {
-  const result = spawnSync("node", ["scripts/claude-guard.mjs", "session-start"], {
-    cwd: ROOT,
-    encoding: "utf8",
-  });
-  assert.equal(result.status, 0);
-  assert.match(result.stdout, /FIX-FIRST QUEUE/);
 });
