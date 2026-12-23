@@ -13,7 +13,7 @@ Version 1 promised never to write into a page. That kept it safe and left the pe
 - A click on the toolbar icon, or its shortcut, reads the open application and fills it in.
 - No code presses submit, apply, next or sign-in, or touches a captcha.
 - `activeTab` gives access to the clicked tab only. Access to another site is asked for only when a form is embedded from it.
-- A field that already holds something is left alone, and undo removes what Slayply filled.
+- A field the person has filled in is left alone, even when they do it while an answer is being written. Undo removes only what Slayply filled and the person has not changed.
 - LinkedIn Easy Apply is a separate switch, off by default, with a warning, because LinkedIn's terms forbid it.
 
 ## Options considered

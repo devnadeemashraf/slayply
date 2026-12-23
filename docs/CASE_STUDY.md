@@ -50,7 +50,7 @@ These were measured during the rebuild, and nothing else is claimed.
 
 - **Live forms.** Filling a live form at Greenhouse, an embedded Greenhouse, Gem, Ashby, Lever and Workable left no field failed. The details were made up, uploads were blocked and nothing was submitted. Workable's resume box was skipped.
 - **Less code.** The packages went from about 14,200 lines of TypeScript to about 11,400, not counting tests, while the product does more.
-- **Size.** The built extension is 2.29 MB, against a limit of 3.5 MB.
+- **Size.** The built extension is 2.2 MB, against a limit of 3.5 MB.
 - **Tests.** More than 500 automated tests, including the built extension driven in a real browser.
 
 ## What is not proven

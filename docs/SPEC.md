@@ -14,7 +14,7 @@ You open a job application and click once. Slayply reads the job and the form, s
 4. **Personal and legal answers are yours.** Demographics, right to work, visa and agreements are filled only from an answer you saved, and never sent to the AI.
 5. **Contact details are never sent to the AI.** Email, phone, address and links go from your device into the form.
 6. **There is no server.** Your key and data stay in your browser. Requests go straight to the AI provider you chose.
-7. **It leaves your typing alone.** A field that already has something in it is not changed.
+7. **It leaves your typing alone.** A field that already has something in it is not changed, even if you typed it while an answer was being written.
 
 ## What it does
 

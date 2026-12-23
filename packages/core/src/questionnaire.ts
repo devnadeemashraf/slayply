@@ -41,14 +41,13 @@ export type QuestionnaireSection = {
   id: SectionId;
   title: string;
   intro: string;
-  /** What happens to this section's answers, in plain words (SPEC section 5). */
+  /** What happens to this section's answers, in plain words. */
   privacy: string;
   repeatable?: { entryLabel: string; maxEntries: number; hint: string };
   questions: QuestionDef[];
 };
 
-const SENT =
-  "Used to build facts the model can cite. Sent to your AI provider when Slayply writes an answer.";
+const SENT = "Turned into facts, which are sent to your AI provider when Slayply writes an answer.";
 const SENT_PREFS =
   "Used as writing preferences. Sent to your AI provider when Slayply writes an answer.";
 const LOCAL = "Stays on this device. It is never sent to your AI provider.";
