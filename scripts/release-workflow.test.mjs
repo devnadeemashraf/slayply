@@ -15,10 +15,6 @@ test("only a version tag triggers a release", () => {
   assert.doesNotMatch(workflow, /branches:/);
 });
 
-test("the release is built against the live relay over https", () => {
-  assert.match(workflow, /WXT_RELAY_URL: https:\/\/slayply-relay\.onrender\.com/);
-});
-
 test("the checks must pass before anything is published, and cannot be skipped", () => {
   assert.ok(buildJob.includes("- run: pnpm run check"));
   assert.ok(workflow.indexOf("pnpm run check") < workflow.indexOf("gh release create"));

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { checkBashCommand, checkFilePath, evaluateToolCall } from "./claude-guard.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const feature = { currentBranch: "feat/CORE-02-relay" };
+const feature = { currentBranch: "feat/one-click-fill" };
 const main = { currentBranch: "main" };
 
 test("blocks edits to protected and generated paths", () => {
@@ -16,7 +16,7 @@ test("blocks edits to protected and generated paths", () => {
     "apps/extension/.output/chrome-mv3/manifest.json",
     "temp/context.md",
     ".env",
-    "apps/relay/.env.local",
+    "apps/extension/.env.local",
     "keys/server.pem",
   ]) {
     assert.match(checkFilePath(file, ROOT) ?? "", /Blocked/, file);
@@ -28,7 +28,7 @@ test("allows ordinary source, docs and .env.example", () => {
     "packages/core/src/schema.ts",
     "docs/SPEC.md",
     "README.md",
-    "apps/relay/.env.example",
+    "apps/extension/.env.example",
   ]) {
     assert.equal(checkFilePath(file, ROOT), null, file);
   }
@@ -45,7 +45,7 @@ test("allows reading the lockfile, generated output and installed packages", () 
 });
 
 test("still blocks reading secrets, key material and temp/", () => {
-  for (const file of ["temp/context.md", ".env", "apps/relay/.env.local", "keys/server.pem"]) {
+  for (const file of ["temp/context.md", ".env", "apps/extension/.env.local", "keys/server.pem"]) {
     assert.match(checkFilePath(file, ROOT, "read") ?? "", /Blocked/, file);
   }
 });
@@ -99,7 +99,7 @@ test("blocks force pushes on any branch", () => {
 });
 
 test("allows pushing a feature branch", () => {
-  assert.equal(checkBashCommand("git push -u origin feat/CORE-02-relay", feature), null);
+  assert.equal(checkBashCommand("git push -u origin feat/one-click-fill", feature), null);
   assert.equal(checkBashCommand("git push", feature), null);
 });
 

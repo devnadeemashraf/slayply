@@ -1,9 +1,20 @@
-# Render blueprint: relay (free web service) and landing site (static). See SPEC section 8.
+# Render blueprint: the landing site, plus the relay that version 1 of the extension still uses.
+# Version 2 calls the AI provider directly and needs no server.
 services:
+  - type: web
+    name: slayply-site
+    runtime: static
+    buildCommand: node apps/site/build.mjs
+    staticPublishPath: apps/site/dist
+
+  # Frozen for people still on version 1. It builds from its own branch and never redeploys by
+  # itself. Delete this block and the service once those installs are gone.
   - type: web
     name: slayply-relay
     runtime: node
     plan: free
+    branch: v1-relay
+    autoDeployTrigger: "off"
     buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter "@slayply/relay..." run build
     startCommand: node apps/relay/dist/server.js
     healthCheckPath: /health
@@ -12,15 +23,7 @@ services:
         value: 24
       - key: NODE_ENV
         value: production
-      # Your extension's ID from chrome://extensions (comma-separated for several). Required.
       - key: EXTENSION_IDS
         sync: false
-      # Number of proxies in front of the relay. Verify Render's hop count before relying on the
-      # rate limiter; 0 puts every client in one bucket.
       - key: TRUST_PROXY_HOPS
         sync: false
-  - type: web
-    name: slayply-site
-    runtime: static
-    buildCommand: node apps/site/build.mjs
-    staticPublishPath: apps/site/dist

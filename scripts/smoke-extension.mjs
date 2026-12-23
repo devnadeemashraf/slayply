@@ -65,9 +65,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.error(`panel threw: ${result.errors.join("; ")}`);
       process.exit(1);
     }
-    // The relay only accepts the ID in lib/extension-id.ts, so a load from any folder must get it.
+    // The ID is pinned so an update keeps the person's saved data. A load from any folder must get it.
     const pinned = /EXTENSION_ID = "([a-p]{32})"/.exec(
-      fs.readFileSync("apps/extension/src/lib/extension-id.ts", "utf8"),
+      fs.readFileSync("apps/extension/src/extension-id.ts", "utf8"),
     )?.[1];
     if (result.extensionId !== pinned) {
       console.error(`Extension loaded as ${result.extensionId}, expected the pinned ${pinned}.`);

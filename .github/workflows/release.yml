@@ -1,7 +1,6 @@
 name: Release
 
-# Pushing a tag such as v1.1.0 builds the extension against the live relay and publishes it as a
-# GitHub release. The asset name is fixed so the site's download link never changes.
+# Pushing a tag such as v2.0.0 builds the extension and publishes it as a GitHub release. The asset name is fixed so the site's download link never changes.
 # The build job runs install scripts and tests with a read-only token; only the publish job can write.
 on:
   push:
@@ -9,9 +8,6 @@ on:
 
 permissions:
   contents: read
-
-env:
-  WXT_RELAY_URL: https://slayply-relay.onrender.com
 
 jobs:
   build:
@@ -48,7 +44,6 @@ jobs:
       # Never publish something that fails the checks.
       - run: pnpm run check
 
-      # `wxt zip` refuses to run without an https WXT_RELAY_URL.
       - run: pnpm --filter @slayply/extension zip
 
       - name: Name the asset and write its checksum
