@@ -1,165 +1,132 @@
 <div align="center">
 
+<img src="apps/site/src/icon.svg" width="72" height="72" alt="" />
+
 # Slayply
 
-**Slay every application.**
+**One click fills in the job application. You press submit.**
 
-A personal Chrome side panel that turns a job description and its application questions into answers, cover letters and messages written from your real background, with your choice of LLM.
+A Chrome extension that reads a job application, writes an answer to each question from your own facts, and fills the form in. It runs on your own Claude, OpenAI or Gemini key.
 
 [![CI](https://github.com/devnadeemashraf/slayply/actions/workflows/ci.yml/badge.svg)](https://github.com/devnadeemashraf/slayply/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Status](https://img.shields.io/badge/status-needs%20real--key%20testers-orange)
-![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4)
-![Telemetry](https://img.shields.io/badge/telemetry-none-brightgreen)
 
-[Honest status](#honest-status) · [Try it](#try-it) · [Disclaimer](#disclaimer) · [How it works](#how-it-works) · [Principles](#principles) · [Privacy](#privacy) · [Development](#development)
+[Website](https://slayply-site.onrender.com) · [Install](#install) · [How it works](#how-it-works) · [What has been tested](#what-has-been-tested) · [Architecture](docs/ARCHITECTURE.md) · [Case study](docs/CASE_STUDY.md)
+
+<img src="docs/media/demo.gif" width="960" alt="Slayply filling in a job application: contact details, resume and two written answers go in, and five questions are left for the person." />
+
+<sub>The real extension on a made-up application. The AI's replies are scripted for the film.</sub>
 
 </div>
 
-## Honest status
-
-Everything on the roadmap is built, and a relay and landing site are live. It has had **one real-world test**: answer generation worked end to end with a real Gemini key, slowly. Beyond that it is lightly tested:
-
-Free LLM credits turned out to be a myth, and the companies that sell tokens by the gram have not been moved by this project's plight. So almost all testing uses fake credentials and stubbed providers. The capture, profile, claim-checking, saving and copy flow is covered by an automated suite and a Chromium smoke test, and the relay streams correctly against a stand-in model.
-
-- **Known problem:** a fit check on a slow thinking model (Gemini 3 Flash on low effort) ran past the relay's two-minute limit and showed an error, with no progress shown while waiting. The error now explains itself and offers a retry; progress indication and the cause are the next fixes.
-- **Never tried live:** Claude and OpenAI replies, model lists and reasoning-effort settings were written from the vendors' documentation. Gemini model lists and effort settings are only partly confirmed.
-- **Checked by hand on a few pages only:** the panel's look and capture on real Workday, Oracle and Lever pages.
-
-So please do not call this production-ready. Call it **a finished build that needs a brave tester**. If you have Claude or OpenAI credits and ten spare minutes, running one real generation and [opening an issue](https://github.com/devnadeemashraf/slayply/issues/new) with what broke (or "it worked!") would be a huge help, and you will have this author's sincere and slightly desperate gratitude. Never paste your API key into an issue.
-
-## Try it
-
-- **Site and privacy page:** https://slayply-site.onrender.com
-- **Relay:** https://slayply-relay.onrender.com (the free tier sleeps, so the first request after a pause can take up to a minute; the panel says "waking the relay" while it waits)
-- **Download:** [slayply-extension.zip](https://github.com/devnadeemashraf/slayply/releases/latest/download/slayply-extension.zip) from the latest GitHub release (a SHA-256 checksum sits beside it). Unzip it, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the unzipped folder. It is not on the Chrome Web Store, so Chrome will not update it: download the new zip to update. Read the [disclaimer](#disclaimer) first.
-- **Or build it yourself:**
-
-  ```bash
-  pnpm install
-  WXT_RELAY_URL=https://slayply-relay.onrender.com pnpm --filter @slayply/extension build
-  ```
-
-  Then open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `apps/extension/.output/chrome-mv3`.
-- **Relay access:** the extension has a fixed ID (`iljnmipngombklkmmjlfgbgdbnagbnbn`) on every machine, so the hosted relay accepts it wherever you unzip it. If you run your own relay, list that ID in `EXTENSION_IDS`.
-- Direct Mode (Claude only) skips the relay and calls Anthropic from your browser.
-
----
-
 ## Why
 
-Job applications ask the same questions in slightly different words, and generic AI drafts read like generic AI drafts. Worse, they invent things: a metric you never hit, a tool you never used.
+Every application asks for the same details again, then adds two or three questions that decide whether anyone reads it. Retyping is slow, and AI drafts tend to invent things: a number you never hit, a tool you never used.
 
-Slayply does the opposite. You keep one profile of real facts. Every sentence it writes about you has to point back to one of them, and anything it can't back up is flagged in red for you to remove.
+Slayply learns about you once. After that, each form takes one click and a read-through.
+
+## What it does
+
+- **Learns about you.** It reads your resume and asks what roles, level, locations and ways of working you want.
+- **Scores the job.** One number says how well your profile matches, with the requirements you meet and miss.
+- **Fills the form.** Contact details, resume, drop-downs, dates and the questions you have answered before.
+- **Writes the rest.** Each open question gets an answer built from your facts, checked, and rewritten until it passes. Every answer lists the facts it used.
+- **Asks when it does not know.** If a question needs something you never told it, it asks you once and remembers.
+- **Never submits.** It never presses submit and never touches a captcha.
+
+## Install
+
+It is not on the Chrome Web Store yet.
+
+1. Download [slayply-extension.zip](https://github.com/devnadeemashraf/slayply/releases/latest/download/slayply-extension.zip) and unzip it.
+2. Open `chrome://extensions` and switch on **Developer mode**.
+3. Choose **Load unpacked** and pick the folder.
+4. Click the Slayply icon. It asks for your AI key, your resume and the roles you want.
+
+Then open a job application and click the icon, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>. Read the [disclaimer](#disclaimer) first.
 
 ## How it works
 
-1. **Browse as usual.** You find the job yourself.
-2. **Capture.** Click the Slayply icon (or press Alt+Shift+S) on a job page. The job description and the application questions land in the side panel for you to review, edit and generate from. You can also select text and send it, or paste it in.
-3. **Fit check.** Slayply matches the role against your profile and picks the right resume: what they want, what you have, the gaps, your odds, and any deal-breakers like location or visa.
-4. **Generate.** Answers that respect character limits, plus a cover letter, a recruiter message, a cold email or a relocation note. Adjust tone (crisp, warm, bold) and length.
-5. **Check the claims.** Each sentence cites a fact ID such as `F01` or `S03`. Uncited ones are highlighted.
-6. **Copy, paste, submit.** You do the last step yourself, every time.
+```mermaid
+flowchart LR
+    Click(["Your click"]) --> Agent
 
-## Principles
+    subgraph Browser["Your browser"]
+        Agent["Page agent<br/>reads and fills the form"]
+        Core["Core<br/>decides each field"]
+        Store[("Your profile,<br/>resume and answers")]
+        Agent <--> Core
+        Store --> Core
+    end
 
-| | |
+    Core <-- "job, questions, facts<br/>+ your own key" --> AI["Claude, OpenAI<br/>or Gemini"]
+```
+
+1. **Read.** The click gives Slayply access to that one tab. It finds the fields, their labels and the job description.
+2. **Decide.** Plain code sorts every field: fill it from your profile, reuse a saved answer, write it, ask you, or leave it. No AI is involved, so the form starts filling at once.
+3. **Match and write.** The job is scored and the answers are drafted at the same time.
+4. **Check.** Code checks numbers, names and length limits. A second AI pass looks for claims your facts do not support. What fails is rewritten up to twice. What still fails is handed to you and not filled in.
+5. **Fill.** Answers go in as they pass. You read them, change what you like and submit.
+
+There is no Slayply server. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) has the details, and the [decision records](docs/adr/README.md) say why.
+
+## What has been tested
+
+| Site | Tested so far |
 | :-- | :-- |
-| **You drive** | No auto-fill, no auto-submit, no background scraping. Slayply never writes into a page. |
-| **Local first** | Profile, resumes, jobs, history and API keys stay in your browser. |
-| **Grounded** | Every claim about you cites a fact from your profile. No invented numbers, titles or employers. |
-| **Bring your own model** | Claude, ChatGPT and Gemini, with reasoning-effort controls where the model supports them. |
-| **Honest by default** | If a question tries to detect AI-written answers, the reply discloses that a human applied and AI assisted the draft. |
+| Greenhouse (also embedded), Ashby, Lever, Gem | Live forms filled with made-up details, never submitted |
+| Workable | The same, except the resume box |
+| Workday | A copy of its form. The real one needs an account |
+| SmartRecruiters | Job descriptions read live. Its form is behind a bot check, so filling is untested |
+| LinkedIn Easy Apply | A copy of its form. Off until you switch it on, because LinkedIn's terms forbid it |
+| Other career sites | A general filler. No field failed on live Breezy and Teamtailor forms; expect gaps elsewhere |
 
-On LinkedIn, Slayply reads only the text you explicitly select, in line with LinkedIn's User Agreement. On other boards it reads the visible job description and the labels of the questions (never what you have typed into them) only when you click the icon, press the shortcut or use the menu, and only on the tab you invoke it on. Other sites, and frames from other sites, need access you grant once per site or in one go for popular job boards in Settings. Slayply never asks for access to LinkedIn and never writes into a page.
+**Not yet proven:** the AI side has been tested against scripted replies only. No live run with a real key has been recorded for version 2. If you try it, please [say how it went](https://github.com/devnadeemashraf/slayply/issues/new), and never paste your key into an issue.
 
 ## Privacy
 
-> Your profile, resumes, saved jobs, history and API keys live only in this browser. When you ask for a draft, the text needed for it (job description, questions, relevant profile facts, chosen resume) is sent through the Slayply relay to the LLM provider you picked. The relay keeps nothing. The provider's own data policy applies to what it receives.
-
-- **No telemetry, no accounts, no cloud sync.**
-- **One public lookup.** On a Greenhouse job page, with job sites allowed, capture also asks Greenhouse's public job API for that job's questions. Only the board name and job number from the page address are sent, with no cookies or keys.
-- **The relay is stateless.** No database, no stored prompts, and no request or response bodies in its logs. Your key travels in a header for a single request and is not retained.
-- **Prefer no relay at all?** Direct mode calls the provider straight from the extension.
-
-## Disclaimer
-
-Slayply is free, open-source software (MIT licence), provided **as is**, without warranty of any kind. You use it at your own risk.
-
-- **Not affiliated.** Slayply is not affiliated with, endorsed by or sponsored by Anthropic, OpenAI, Google, LinkedIn, Greenhouse, Lever, Ashby, Workday, Oracle or any employer. Their names and trademarks belong to their owners.
-- **AI can be wrong.** You are responsible for reading, correcting and submitting everything that carries your name. The claim check helps but does not guarantee accuracy. Never state anything untrue in an application.
-- **Your accounts and costs.** You are responsible for following the terms of the websites you use it on, of employers and recruiters, and of your AI provider, and for any charges on your API key. Some provider plans may train on what you send.
-- **No guarantees.** It does not promise interviews, offers or any outcome. It is not legal, career or professional advice.
-- **Limit of liability.** To the fullest extent the law allows, the author is not liable for any loss or damage from using it, including lost opportunities, rejected applications, account action by a third party, API charges or lost data. Back up your data from Settings.
-- **The hosted relay is a courtesy.** It is free, has no uptime promise and may be stopped at any time. You can run your own.
-- **Downloads are unsigned.** The prebuilt zip is not from the Chrome Web Store and is not code-signed. Check its SHA-256 against the value on the release page, or build it from source.
-
-## Architecture
-
-```mermaid
-flowchart LR
-    subgraph Browser["Your browser"]
-        UI["Side panel<br/>(WXT + React)"]
-        DB[("IndexedDB<br/>profile · resumes · jobs")]
-        UI <--> DB
-    end
-
-    Relay["Stateless relay<br/>(Hono on Node)"]
-    LLM["Claude · OpenAI · Gemini"]
-
-    UI -- "request + your key" --> Relay --> LLM
-    UI -. "direct mode" .-> LLM
-```
-
-| Package | Purpose |
+| What | Where it goes |
 | :-- | :-- |
-| `apps/extension` | Chrome side panel, Manifest V3 (WXT, React) |
-| `apps/relay` | Stateless Hono server that forwards LLM calls and streams the reply |
-| `apps/site` | Static landing and privacy pages |
-| `packages/core` | Zod schemas, validators, prompt builder and claim checker |
-| `packages/providers` | One adapter per LLM behind a single interface |
-| `packages/ui` | Shared components and themes |
+| The job post, the form's open questions, and your profile's facts | To the AI provider you chose, with your own key |
+| Your email, phone, address and links | Into the form, never to the AI |
+| Your answers to personal and legal questions | Into the form, never to the AI |
+| Your API key, resume file and saved jobs | They stay in your browser |
 
-## Roadmap
+No accounts, no analytics, no tracking. Nothing is granted at install beyond the page you click. Details are on the [privacy page](https://slayply-site.onrender.com/privacy.html).
 
-| Phase | Focus | Status |
-| :-- | :-- | :-- |
-| 0 | Bootstrap: monorepo, checks, hooks, CI | Done |
-| 1 | Shared contract, relay, side panel shell, first generation loop | Done |
-| 2 | Profile, resume parsing, fit check, claim checker, settings and backup | Done |
-| 3 | OpenAI and Gemini, effort controls, direct mode | Built; Gemini tried live, Claude and OpenAI never |
-| 4 | Capture, job history, cover letters and messages | Done |
-| 5 | Themes, site, security review, release prep | Done; v1.0.0 not tagged until real-key testing |
+## Build it yourself
 
-Item-level detail lives in [`docs/ROADMAP.md`](docs/ROADMAP.md); the product definition is [`docs/SPEC.md`](docs/SPEC.md).
-
-## Development
-
-**Requirements:** Node 24.21+, pnpm 12.6+, Git 2.50+. Chrome 114+ for the Side Panel API.
+You need Node 24.21 or newer, pnpm 12.10 or newer, and Chrome.
 
 ```bash
 git clone https://github.com/devnadeemashraf/slayply.git
 cd slayply
-pnpm install        # also installs the git hooks
-pnpm run doctor     # verify your toolchain against the pins
-pnpm run check      # doctor, handoff, format, lint, test, typecheck
+pnpm install
+pnpm exec turbo run build --filter=@slayply/extension
 ```
 
-| Command | What it does |
+Load `apps/extension/.output/chrome-mv3` as an unpacked extension.
+
+| Folder | What it holds |
 | :-- | :-- |
-| `pnpm run check` | Everything CI runs |
-| `pnpm run fmt` | Format with Biome |
-| `pnpm run lint` | Lint with Biome (warnings fail) |
-| `pnpm test` | Tooling tests plus every package's tests |
-| `pnpm run loadtest` | 5,000 streamed requests through the relay against a stub model (about 10k requests/s, p99 under 30 ms on a laptop) |
+| `packages/core` | The rules: what to do with each field, the match score, writing and checking. No browser code |
+| `packages/providers` | Claude, OpenAI and Gemini behind one small interface |
+| `packages/ui` | Colours, type and controls, shared by the panel and the site |
+| `apps/extension` | The extension: page agent, side panel and storage |
+| `apps/site` | The website |
 
-Work is split into small roadmap items, one PR each, on branches named `<type>/<ID>-<slug>` with Conventional Commit messages. Start with [`AGENTS.md`](AGENTS.md) for the workflow, [`docs/CODING_STANDARDS.md`](docs/CODING_STANDARDS.md) for style, and [`docs/SETUP.md`](docs/SETUP.md) for a full walkthrough.
+`pnpm run check` runs everything CI does except the browser tests, and `pnpm run test:e2e` runs those. [`CONTRIBUTING.md`](CONTRIBUTING.md) has the rest.
 
-## Documentation
+## Disclaimer
 
-- [Specification](docs/SPEC.md) · [Roadmap](docs/ROADMAP.md) · [Handbook](docs/HANDBOOK.md)
-- [Coding standards](docs/CODING_STANDARDS.md) · [Pinned versions](docs/VERSIONS.md) · [Legal notes](docs/LEGAL.md)
-- [Architecture decisions](docs/adr/)
+Slayply is free, open-source software under the MIT licence, provided **as is**, without warranty of any kind. You use it at your own risk.
+
+- **Not affiliated.** Slayply is not affiliated with, endorsed by or sponsored by any company named here, or by any employer. Names and trademarks belong to their owners.
+- **AI can be wrong.** The checks help, but they do not guarantee accuracy. You are responsible for everything you submit under your name.
+- **Your accounts and costs.** You are responsible for following the terms of the websites you use it on and of your AI provider, and for any charges on your API key.
+- **No guarantees.** It does not promise interviews, offers or any other outcome. It is not legal, career or professional advice.
+- **Limit of liability.** To the fullest extent the law allows, the author is not liable for any loss or damage from using it, including rejected applications, account action by a third party, API charges or lost data.
+- **Downloads are unsigned.** Check the zip's SHA-256 against the value on the release page, or build it from source.
 
 ## License
 

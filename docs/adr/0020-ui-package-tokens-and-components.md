@@ -1,6 +1,6 @@
 # ADR-0020: UI Package, Tokens and Base Components
 
-- **Status:** Accepted
+- **Status:** Superseded by the version 2 design ([DESIGN.md](../../DESIGN.md))
 - **Date:** 2026-10-30
 - **Deciders:** Nadeem Ashraf
 - **Roadmap ID:** `THEME-01a`

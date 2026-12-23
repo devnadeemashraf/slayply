@@ -1,6 +1,6 @@
 # ADR-0004: Provider Interface and Claude Adapter
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0024](0024-call-providers-from-the-browser.md)
 - **Date:** 2026-10-29
 - **Deciders:** Nadeem Ashraf
 - **Roadmap ID:** `PROV-01`

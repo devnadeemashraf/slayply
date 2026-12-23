@@ -1,6 +1,6 @@
 # ADR-0012: Gemini Adapter
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0024](0024-call-providers-from-the-browser.md)
 - **Date:** 2026-10-30
 - **Deciders:** Nadeem Ashraf
 - **Roadmap ID:** `PROV-03`

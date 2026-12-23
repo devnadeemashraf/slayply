@@ -1,6 +1,6 @@
 # ADR-0015: Capture Selection and Job Page
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0023](0023-one-click-fills-never-submits.md)
 - **Date:** 2026-10-30
 - **Deciders:** Nadeem Ashraf
 - **Roadmap ID:** `CAP-01`

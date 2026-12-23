@@ -1,0 +1,25 @@
+name: A form was not filled correctly
+description: A field was missed, filled wrongly, or refused by the page.
+labels: [form]
+body:
+  - type: input
+    id: site
+    attributes:
+      label: Link to the job application
+      description: A public link. Leave it out if it is private.
+  - type: textarea
+    id: fields
+    attributes:
+      label: Which fields, and what happened
+      placeholder: "The 'Location' box stayed empty, and the panel said the page would not take it."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Slayply version and Chrome version
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Please do not include your API key, your resume or your answers.

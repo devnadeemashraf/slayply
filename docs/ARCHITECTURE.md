@@ -1,0 +1,106 @@
+# Architecture
+
+Slayply is a Chrome extension with no server. This page explains how a click becomes a filled form. What it must do is in [SPEC.md](SPEC.md), and why it is built this way is in the [decision records](adr/README.md).
+
+## The parts
+
+```mermaid
+flowchart TB
+    subgraph ext["apps/extension"]
+        BG["entrypoints/background<br/>turns the click into a message"]
+        Panel["entrypoints/sidepanel<br/>joins everything together"]
+        Features["features/<br/>apply, jobs, profile, settings, setup"]
+        Page["page/<br/>reads and fills the page"]
+        Data["data/<br/>IndexedDB and settings"]
+        AI["ai/<br/>key, permission, one question"]
+    end
+    Core["packages/core<br/>decides, scores, writes, checks"]
+    Providers["packages/providers<br/>Claude, OpenAI, Gemini"]
+    UI["packages/ui<br/>colours, type, controls"]
+
+    BG --> Panel --> Features
+    Features --> Page & Data & AI & UI
+    Features --> Core
+    AI --> Providers
+```
+
+Dependencies point one way, and `scripts/boundaries.test.mjs` fails the build when they do not:
+
+- `packages/core` imports only Zod. It knows nothing about browsers, storage or AI vendors, so all the rules run in fast tests.
+- `page/` and `data/` know nothing about each other or about the features.
+- Features do not import one another. Setup is the exception: it reuses the profile and settings forms.
+
+## One click, step by step
+
+```mermaid
+sequenceDiagram
+    actor You
+    participant Agent as Page agent
+    participant Session as Apply session
+    participant Core
+    participant AI as Your AI provider
+
+    You->>Session: click the icon
+    Session->>Agent: read this page
+    Agent-->>Session: fields, job text
+    Session->>Core: runApplication
+    Core-->>Session: a decision for each field, no AI used
+    Session->>Agent: fill what is known
+    par Read the job
+        Core->>AI: job post and facts
+        AI-->>Core: requirements, each with the facts that meet it
+        Core-->>Session: match score
+    and Write the answers
+        Core->>AI: questions, job post and facts
+        AI-->>Core: drafts with fact IDs
+        Core->>Core: check numbers, names, limits
+        Core->>AI: second pass for unsupported claims
+        Core-->>Session: ready, missing a fact, or held
+    end
+    Session->>Agent: fill each answer that passed
+    You->>You: read, change, submit
+```
+
+### Reading the page
+
+`page/agent.ts` is injected into the clicked tab with `activeTab`. It runs in the extension's isolated world, so the page's own scripts cannot call it. It returns plain data: for each field a label, a kind, its options and limits. Embedded forms are read frame by frame and joined into one list.
+
+It works from labels and roles, not from one hard-coded selector per site. The differences between sites are kept in three places: `widgets.ts` and `menus.ts` for controls that behave unusually, `job-source.ts` for a site's public job data, and `stage.ts` for telling a form from a sign-in page.
+
+### Deciding
+
+`core/plan.ts` gives every field one outcome before any AI is asked. `core/topics.ts` names what a field asks for: an identity detail, a repeated question such as notice period, a sensitive one, or an open question. Only open questions are written by the AI. The order matters for safety: a personal question is recognised here and never reaches a prompt.
+
+### Writing
+
+`core/write.ts` drafts, checks and rewrites. Facts carry IDs such as `F07`, and each draft must cite the ones it used. `core/grounding.ts` then compares the draft's numbers and names with the facts and the job post. A second AI call, with its own instructions, looks for claims the facts do not support. A draft gets two rewrites.
+
+Text from the page is marked as untrusted in every prompt. The AI's reply can only become text in a field, or a choice from the options the page offered. It cannot cause an action.
+
+### Talking to a provider
+
+`packages/core` needs one thing from an AI: a question in, checked JSON out. That is the `Ask` type. `packages/providers` implements it for three vendors. Each vendor is one file that describes its requests, events and errors. Streaming, retries, timeouts and falling back when a model does not support schemas are shared.
+
+### Filling
+
+The page can only operate one drop-down at a time, so fields are filled in order from a queue. After setting a value the agent reads it back, and a field that did not take it is shown as "needs you".
+
+## Where data lives
+
+| What | Where |
+| :-- | :-- |
+| Profile, questionnaire, resumes, saved jobs, saved answers | IndexedDB, in the extension's own origin |
+| Settings and API keys | `chrome.storage.local` |
+| The latest click | `chrome.storage.session`, gone when the browser closes |
+
+Everything read from storage, a backup file, an AI reply or a page is checked with a Zod schema first. If saved data does not match, loading stops and nothing is overwritten.
+
+## Tests
+
+| Command | What it proves |
+| :-- | :-- |
+| `pnpm test` | The rules, providers, stores and panel logic, without a browser or network |
+| `pnpm run test:e2e` | The real page agent and the real built panel in Chromium, on sample forms, with a scripted AI |
+| `pnpm run smoke` | The built extension loads, stays inside its memory limit and logs no errors |
+| `pnpm quality` | Real answers from a real AI, graded for invented claims. It needs a key and costs money |
+| `pnpm run showcase` | Films the built extension for the README, the site and the store |

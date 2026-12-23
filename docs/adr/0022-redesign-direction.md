@@ -1,6 +1,6 @@
 # ADR-0022: Redesign Direction
 
-- **Status:** Proposed (accepted when the maintainer approves the prototype)
+- **Status:** Superseded by the version 2 design ([DESIGN.md](../../DESIGN.md))
 - **Date:** 2026-10-31
 - **Deciders:** Nadeem Ashraf
 - **Roadmap ID:** `REDO-00`

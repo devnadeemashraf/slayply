@@ -1,6 +1,6 @@
 # ADR-0006: Relay-Mode Validation, Retry and Streaming Preview
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0025](0025-write-check-rewrite-or-ask.md)
 - **Date:** 2026-10-29
 - **Deciders:** Nadeem Ashraf
 - **Roadmap ID:** `GEN-01`

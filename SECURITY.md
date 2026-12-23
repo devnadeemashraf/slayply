@@ -1,26 +1,28 @@
-# Security Policy
+# Security policy
 
-## Reporting a vulnerability
+## Reporting a problem
 
-Please report privately through GitHub: **Security → Report a vulnerability** on [the repository](https://github.com/devnadeemashraf/slayply/security/advisories/new). Do not open a public issue or pull request for a vulnerability.
+Please report it privately: open the repository's **Security** tab and choose [**Report a vulnerability**](https://github.com/devnadeemashraf/slayply/security/advisories/new). Do not open a public issue.
 
-Include what you found, how to reproduce it, and the impact you expect. You will get an acknowledgement as soon as the maintainer can respond; this is a solo project, so please allow a few days.
+Say what you found, how to reproduce it and what it could lead to. This is a one-person project, so allow a few days for a reply.
 
-## What matters most here
+## What matters most
 
-Slayply's promises are the security boundary. A report is in scope if it breaks one of these:
+A report is in scope if it shows any of these:
 
-- The relay stores, caches or logs request or response content, or user API keys.
-- A user API key is exposed anywhere other than the single outbound request it belongs to (logs, error messages, URLs, responses, extension storage readable by pages).
-- The relay accepts requests from origins other than the extension and local development.
-- Oversized, malformed or hostile input (including prototype-pollution keys) bypasses validation or exhausts the relay.
-- Model output or job-page text is rendered as HTML or executed in the extension.
-- The extension reads or writes a page without the user's explicit action.
+- An API key reaching anything other than the provider it belongs to.
+- Email, phone, address, links, or answers to personal and legal questions reaching the AI.
+- Slayply reading or changing a page without a click, or on a tab that was not clicked.
+- Slayply pressing submit, or a page making it do so.
+- A job page or AI reply that runs code or HTML in the extension, or makes it do anything other than put text in a field or pick an offered option.
+- A backup file or resume that runs code, or damages saved data.
+
+## What to know
+
+- Your key and data are stored in Chrome's storage for this extension. Websites and other extensions cannot read them. They are not encrypted, so someone who can read your computer's files could.
+- A job page can contain hidden instructions for the AI. Prompts mark page text as untrusted, and answers are checked against your facts, but read every answer before you submit.
+- If you think a key has leaked, revoke it with the provider straight away.
 
 ## Supported versions
 
-The project is pre-release. Only the latest commit on `main` is supported.
-
-## Your own keys
-
-Slayply is bring-your-own-key. Keys are stored in your browser and sent per request to the relay, or straight to the provider in direct mode. If you suspect a key has leaked, revoke it with the provider immediately.
+Only the latest release gets fixes. The version 1 relay is kept running for people who have not moved and gets security fixes only.

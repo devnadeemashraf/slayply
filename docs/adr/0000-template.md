@@ -1,55 +1,20 @@
-# ADR-0000: Title of Decision
+# ADR-0000: The decision, in one line
 
-- **Status:** Proposed | Accepted | Deprecated | Superseded
+- **Status:** Proposed | Accepted | Superseded by ADR-0000
 - **Date:** YYYY-MM-DD
-- **Deciders:** Nadeem Ashraf
-- **Roadmap ID:** `<ROADMAP-ID>`
 
----
+## Context
 
-## Context and Problem Statement
-What is the problem or architectural challenge we are solving? What are the key constraints and driving forces?
+What problem is being solved, and what limits the answer.
 
----
+## Decision
 
-## Decision Drivers
-- Driver 1 (e.g. latency budget, zero-telemetry requirement)
-- Driver 2 (e.g. developer ergonomics, build speed)
-- Driver 3 (e.g. cross-platform compatibility)
+What was decided.
 
----
+## Options considered
 
-## Considered Options
-1. **Option 1:** [Description]
-2. **Option 2:** [Description]
-3. **Option 3:** [Description]
+1. **Option.** Why it was or was not chosen.
 
----
+## Consequences
 
-## Decision Outcome
-Chosen Option: **Option X**, because [justification].
-
-### Positive Consequences
-- Benefit 1
-- Benefit 2
-
-### Negative Consequences / Trade-offs
-- Trade-off 1
-- Trade-off 2
-
----
-
-## Pros and Cons of the Options
-
-### Option 1
-- Good, because ...
-- Bad, because ...
-
-### Option 2
-- Good, because ...
-- Bad, because ...
-
----
-
-## Validation & Verification
-How will we test and measure that this decision works as expected?
+What gets better, what gets worse, and how to tell if it stops being true.

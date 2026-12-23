@@ -1,6 +1,6 @@
 # ADR-0017: Job-Site Access and Embedded Frames
 
-- **Status:** Accepted (the SPEC wording change in ADR-0016 also covers this)
+- **Status:** Superseded by [ADR-0023](0023-one-click-fills-never-submits.md)
 - **Date:** 2026-10-30
 - **Deciders:** Nadeem Ashraf
 - **Roadmap ID:** `CAP-05`

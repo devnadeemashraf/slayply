@@ -1,0 +1,34 @@
+# Releasing
+
+## A new version
+
+1. Set `version` in `apps/extension/package.json` and write `docs/RELEASE_NOTES_v<version>.md`. A test fails if the notes are missing.
+2. Run the full set of checks:
+
+   ```bash
+   pnpm run check
+   pnpm exec turbo run build
+   pnpm run test:e2e
+   pnpm run budget && pnpm run smoke && pnpm run smoke:site
+   ```
+
+3. After any change to a prompt, run `pnpm quality` with a real key. It costs money. Read the answers as well as the result.
+4. If the panel changed, run `pnpm run showcase`, look at the pictures and commit them.
+5. Load the build in your own Chrome and fill in one live form. Do not submit it.
+6. Merge to `main`, then tag the commit: `git tag v<version>` and `git push origin v<version>`. The release workflow runs the checks again and publishes the zip with its checksum.
+7. Download the published zip, check its SHA-256 and load it once.
+
+## The website
+
+Render builds it from `main` using `render.yaml`. Every push to `main` publishes it.
+
+## The version 1 relay
+
+Version 1 of the extension calls a small server. It runs from the `v1-relay` branch and never redeploys by itself.
+
+- Push `v1-relay` before pushing a `render.yaml` that names it, or Render cannot sync the blueprint.
+- To switch it off, delete its block from `render.yaml` and the service in Render's dashboard. Delete the branch last.
+
+## Chrome Web Store
+
+Upload the zip from the GitHub release and paste the text from [STORE_LISTING.md](STORE_LISTING.md). The manifest carries a public key, which keeps the extension's ID the same for everyone who installs from the zip. The store may give it a different ID, and saved data does not move between IDs. People who switch should export from Settings first and import afterwards.
