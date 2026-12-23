@@ -22,7 +22,7 @@ function parseEvent(raw: string): SseEvent | undefined {
   return data.length === 0 ? undefined : { event, data: data.join("\n") };
 }
 
-/** Incrementally parses a server-sent-events body. Works in Node and in the browser. */
+/** Incrementally parses a server-sent-events body. */
 export async function* readSse(body: ReadableStream<Uint8Array>): AsyncGenerator<SseEvent> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -31,7 +31,6 @@ export async function* readSse(body: ReadableStream<Uint8Array>): AsyncGenerator
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
-      if (value.byteLength > MAX_EVENT_CHARS) throw new ProviderError("upstream");
       buffer += decoder.decode(value, { stream: true });
       for (;;) {
         const match = EVENT_BOUNDARY.exec(buffer);

@@ -1,5 +1,7 @@
-export * from "./claude.js";
-export * from "./gemini.js";
-export * from "./generate.js";
-export * from "./openai.js";
+export {
+  type ClientDeps,
+  createProviderClient,
+  type ProviderClient,
+  providerOrigin,
+} from "./client.js";
 export * from "./types.js";
