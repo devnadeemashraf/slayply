@@ -22,6 +22,13 @@
 
 Render builds it from `main` using `render.yaml`. Every push to `main` publishes it.
 
+The site's download button always gives the latest GitHub release, and a tag is accepted only once its commit is on `main`. So when the site describes something new, publish the release first:
+
+1. In Render, switch off auto-deploy for `slayply-site`.
+2. Push `main`, then the version tag.
+3. Check that the release and its zip are on GitHub.
+4. Deploy the site by hand in Render and check that the first screen names the new version. Then switch auto-deploy back on.
+
 ## The version 1 relay
 
 Version 1 of the extension calls a small server. It runs from the `v1-relay` branch and never redeploys by itself.

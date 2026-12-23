@@ -38,3 +38,6 @@ Thumbs.db
 
 # Claude Code personal overrides
 .claude/settings.local.json
+
+# Local design-tool state. DESIGN.md is the record.
+/.impeccable/

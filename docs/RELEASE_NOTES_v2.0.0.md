@@ -15,7 +15,7 @@ One click now fills in the whole application. You read it and press submit.
 
 ## Upgrading from version 1
 
-Replace the folder you loaded and press the reload button on `chrome://extensions`. Your profile, resumes, saved jobs and key are kept. Chrome asks once for permission to reach your AI provider. To be safe, export your data from Settings first.
+Replace the folder you loaded and press the reload button on `chrome://extensions`. Your profile, saved jobs, key and the text of your resumes are kept. Version 1 did not store the PDF itself, so add your resume again if you want it attached to forms. Chrome asks once for permission to reach your AI provider. To be safe, export your data from Settings first.
 
 Drafted cover letters, recruiter messages and cold emails are no longer made. A cover letter that a form asks for in a text box is written like any other answer.
 
