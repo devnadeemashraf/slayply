@@ -19,6 +19,8 @@ export type ApplyInput = {
   known: Pick<JobInfo, "title" | "company" | "location" | "salary">;
   fields: readonly FormField[];
   person: Person;
+  /** From an earlier page of the same application, so the job is not read twice. */
+  job?: { info: JobInfo; match: JobMatch };
 };
 
 export type ApplyEvents = {
@@ -54,6 +56,11 @@ export async function runApplication(
   const readJob = async () => {
     let info: JobInfo = { ...known, workMode: "unknown" };
     try {
+      if (input.job) {
+        info = input.job.info;
+        events.onJob(info, input.job.match);
+        return;
+      }
       if (input.jobText.trim().length < MIN_JOB_TEXT) return;
       const read = await ask({
         name: "job",

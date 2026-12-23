@@ -16,7 +16,7 @@ const STRIP_CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
 const TRAILING_SPACE = /[ \t]+$/gm;
 const BLANK_RUNS = /\n{3,}/g;
 
-/** A track or region label: a preset or a custom name. Same bounds as the relay's `resumeSchema`. */
+/** A label from version 1. */
 export const resumeTagSchema = z
   .string()
   .trim()
@@ -27,8 +27,9 @@ export const resumeTagSchema = z
 export const storedResumeSchema = z.strictObject({
   id: z.string().regex(/^[\w-]{1,64}$/),
   name: z.string().trim().min(1).max(LIMITS.shortTextChars),
-  track: resumeTagSchema,
-  region: resumeTagSchema,
+  // Labels from version 1. Kept so its resumes and backups still load.
+  track: resumeTagSchema.optional(),
+  region: resumeTagSchema.optional(),
   text: z.string().trim().min(1).max(LIMITS.resumeChars),
   charCount: z.number().int().nonnegative(),
   pageCount: z.number().int().nonnegative(),
@@ -36,6 +37,14 @@ export const storedResumeSchema = z.strictObject({
   createdAt: z.iso.datetime(),
 });
 export type StoredResume = z.infer<typeof storedResumeSchema>;
+
+/** The PDF itself, so it can be attached to a form. Base64, because page messages carry only text. */
+export const resumeFileSchema = z.strictObject({
+  id: storedResumeSchema.shape.id,
+  name: storedResumeSchema.shape.name,
+  base64: z.base64().max(Math.ceil((RESUME_MAX_BYTES * 4) / 3) + 4),
+});
+export type ResumeFile = z.infer<typeof resumeFileSchema>;
 
 /** One run of text from a PDF page, in page units with y increasing upward (the pdf.js frame). */
 export type PdfTextItem = {
