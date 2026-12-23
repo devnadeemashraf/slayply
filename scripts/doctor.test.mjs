@@ -23,7 +23,6 @@ const baseOptions = {
   pins,
   nodeVersion: "v24.21.0",
   execFn: healthyExec,
-  versionsDocExists: true,
 };
 
 const find = (results, tool) => results.find((r) => r.tool === tool);
@@ -47,7 +46,7 @@ test("compareVersions orders versions and returns null when unparseable", () => 
 test("passes when every tool matches its pin", () => {
   const { results, allPassed } = checkEnvironment(baseOptions);
   assert.equal(allPassed, true);
-  assert.equal(results.length, 7);
+  assert.equal(results.length, 6);
 });
 
 test("rejects a Node.js version below the pinned patch (not just the major)", () => {
@@ -94,12 +93,6 @@ test("reports a missing tool as a failure with the error message", () => {
   });
   assert.equal(allPassed, false);
   assert.match(find(results, "pnpm").detected, /Error: pnpm not found/);
-});
-
-test("fails when docs/VERSIONS.md is missing", () => {
-  const { results, allPassed } = checkEnvironment({ ...baseOptions, versionsDocExists: false });
-  assert.equal(allPassed, false);
-  assert.equal(find(results, "VERSIONS.md").passed, false);
 });
 
 test("fails closed when a pin is missing from package.json", () => {

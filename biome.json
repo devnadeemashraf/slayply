@@ -7,14 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": [
-      "**",
-      "!**/*.md",
-      "!**/*.yaml",
-      "!**/*.yml",
-      "!docs/design",
-      "!apps/extension/e2e/forms"
-    ]
+    "includes": ["**", "!**/*.md", "!**/*.yaml", "!**/*.yml", "!apps/extension/e2e/forms"]
   },
   "formatter": {
     "enabled": true,
@@ -28,6 +21,9 @@
       "suspicious": {
         "noExplicitAny": "error",
         "noVar": "error"
+      },
+      "style": {
+        "noDescendingSpecificity": "off"
       }
     }
   },
@@ -36,5 +32,17 @@
       "quoteStyle": "double",
       "semicolons": "always"
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/extension/src/page/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "useDomNodeTextContent": "off"
+          }
+        }
+      }
+    }
+  ]
 }

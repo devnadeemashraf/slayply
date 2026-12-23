@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["chrome", "node"]
+  },
+  "include": ["src", "e2e", "quality", "showcase", "vitest*.ts", ".wxt/wxt.d.ts"]
+}

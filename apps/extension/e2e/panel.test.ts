@@ -1,23 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { buildPdf } from "../src/features/profile/pdf-fixtures.js";
 import { openPanel, type Panel } from "./open-panel.js";
+import { finishSetup } from "./setup.js";
 
 // The whole product, once through: a new person sets Slayply up, clicks its icon on a job page,
 // answers what only they can, and submits the form themselves. Needs `pnpm run build` first.
-
-const RESUME_LINES = [
-  "Asha Rao",
-  "Pune, India  asha@example.com  +91 98765 43210  linkedin.com/in/asha-example",
-  "Backend engineer, payments and billing",
-  "Northwind Payments, Backend Engineer, Pune, June 2021 to present",
-  "Owned the invoicing service, built with Go and Postgres",
-  "Moved invoicing from MySQL to Postgres while it kept running. No invoice was lost or sent twice",
-  "Added checks at import. Invoice errors fell from 4% to 0.5%",
-  "College of Engineering Pune, BTech, Computer Engineering, 2015 to 2019",
-];
-const resume = Buffer.from(
-  buildPdf([RESUME_LINES.map((text, index) => ({ text, x: 40, y: 740 - index * 24 }))]),
-);
 
 let run: Panel;
 const problems: string[] = [];
@@ -31,22 +17,7 @@ const value = (id: string) => run.job.locator(`#${id}`).inputValue();
 
 describe("from install to a submitted application", () => {
   it("sets up: privacy, key, resume, targets", async () => {
-    const { panel } = run;
-    await panel.getByRole("button", { name: "Agree and continue" }).click();
-    await panel.getByLabel("Claude API key").fill("sk-ant-made-up-key");
-    await panel.getByRole("button", { name: "Save and test" }).click();
-    await panel.getByText("The key works.").waitFor();
-    await panel.getByRole("button", { name: "Continue" }).click();
-    await panel
-      .getByLabel("Resume PDF")
-      .setInputFiles({ name: "asha-rao.pdf", mimeType: "application/pdf", buffer: resume });
-    await panel.getByText("Added 1 job, 1 education entry and 2 skills.").waitFor();
-    await panel.getByRole("button", { name: "Continue" }).click();
-    await panel.getByLabel("Target roles").fill("Backend engineer\nPlatform engineer");
-    await panel.getByLabel("Target seniority").selectOption("senior");
-    await panel.getByLabel("hybrid").check();
-    await panel.getByRole("button", { name: "Finish" }).click();
-    await panel.getByRole("heading", { name: "Open a job application" }).waitFor();
+    await finishSetup(run.panel);
   });
 
   it("fills the form in one click and asks only for what it cannot know", async () => {

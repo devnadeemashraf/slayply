@@ -3,12 +3,7 @@
 html,
 body,
 #root {
-  min-height: 100vh;
-}
-
-html {
-  scrollbar-color: var(--control) var(--bg);
-  scrollbar-width: thin;
+  height: 100%;
 }
 
 #root {
@@ -16,22 +11,21 @@ html {
   flex-direction: column;
 }
 
-main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
+/* The part under the yellow header scrolls, and each tab keeps to its own place. */
+main,
 [role="tabpanel"]:not([hidden]) {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-height: 0;
+  position: relative;
+  overflow-y: auto;
+  scrollbar-color: var(--control) var(--bg);
+  scrollbar-width: thin;
 }
 
 .shell {
-  position: sticky;
-  z-index: 2;
-  top: 0;
+  flex: none;
   padding: var(--space-3) var(--space-4) 0;
   border-bottom: 1px solid var(--shell-line);
   background: var(--shell);
@@ -154,6 +148,8 @@ legend {
   padding-block: var(--space-3);
   border-top: 1px solid var(--line);
   overflow-wrap: anywhere;
+  /* Clears the barcode, which stays in view above the rows. */
+  scroll-margin-block: 92px 64px;
 }
 
 .saved {
@@ -305,7 +301,7 @@ legend {
 .strip {
   position: sticky;
   z-index: 1;
-  top: 83px;
+  top: 0;
   display: grid;
   gap: var(--space-1);
   padding: var(--space-3) var(--space-4);

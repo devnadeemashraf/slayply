@@ -106,7 +106,7 @@ describe("mergeResume", () => {
   it("turns into facts without any contact detail", () => {
     const { facts } = compileAnswers(publicAnswers(merge().answers));
     const text = JSON.stringify(facts);
-    expect(text).toContain("cutting failed".slice(0, 0) + "40%");
+    expect(text).toContain("40%");
     expect(text).not.toMatch(/asha@|98765|linkedin/);
   });
 });

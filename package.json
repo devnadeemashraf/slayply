@@ -16,7 +16,9 @@
     "budget": "node scripts/bundle-budget.mjs",
     "smoke": "node scripts/smoke-extension.mjs",
     "smoke:site": "node scripts/smoke-site.mjs",
-    "test:e2e": "pnpm --filter @slayply/extension run test:e2e"
+    "test:e2e": "pnpm --filter @slayply/extension run test:e2e",
+    "quality": "pnpm --filter @slayply/extension run quality",
+    "showcase": "pnpm --filter @slayply/extension run showcase"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

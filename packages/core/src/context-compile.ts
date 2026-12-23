@@ -21,6 +21,16 @@ export type CompileResult = CompiledContext & { warnings: string[] };
 const squash = (value: string | undefined): string => (value ?? "").replace(/\s+/g, " ").trim();
 const squashAll = (values: readonly string[] | undefined): string[] =>
   (values ?? []).map(squash).filter((v) => v !== "");
+const MONTHS =
+  "January February March April May June July August September October November December".split(
+    " ",
+  );
+/** "2021-06" as a person would say it, so an answer that quotes it reads naturally. */
+const monthYear = (value: string): string => {
+  const [year, month] = value.split("-");
+  const name = MONTHS[Number(month) - 1];
+  return name ? `${name} ${year}` : value;
+};
 const sentence = (value: string): string => `${value.replace(/[.\s]+$/, "")}.`;
 const label = (map: Record<string, string>, value: string | undefined): string =>
   value === undefined ? "" : (map[value] ?? value);
@@ -143,7 +153,7 @@ export function compileAnswers(answers: PublicAnswers): CompileResult {
       ? ` (${label(OPTION_LABELS.employmentType, e.employmentType)})`
       : "";
     const where = squash(e.location) ? ` in ${squash(e.location)}` : "";
-    const when = end ? `${start} to ${end}` : `from ${start}`;
+    const when = end ? `${monthYear(start)} to ${monthYear(end)}` : `from ${monthYear(start)}`;
     add(`${id}:role`, sentence(`Role: ${title} at ${company}${type}${where}, ${when}`));
 
     const team = [
@@ -153,10 +163,10 @@ export function compileAnswers(answers: PublicAnswers): CompileResult {
     ].filter(Boolean);
     if (team.length > 0) add(`${id}:team`, sentence(`At ${company}: ${team.join("; ")}`));
     if (squash(e.scopeOwned))
-      add(`${id}:scope`, sentence(`At ${company} I owned: ${squash(e.scopeOwned)}`));
+      add(`${id}:scope`, sentence(`At ${company}, responsible for: ${squash(e.scopeOwned)}`));
     const stack = squashAll(e.stack);
     if (stack.length > 0)
-      add(`${id}:stack`, sentence(`At ${company} the stack was: ${stack.join(", ")}`));
+      add(`${id}:stack`, sentence(`At ${company}, worked with: ${stack.join(", ")}`));
     (e.scaleMetrics ?? []).forEach((metric, i) => {
       if (squash(metric))
         add(`${id}:scale:${i}`, sentence(`At ${company}, scale: ${squash(metric)}`));
@@ -315,27 +325,4 @@ export function compileAnswers(answers: PublicAnswers): CompileResult {
   }
 
   return { facts, stories, prefs, rules, warnings };
-}
-
-/** The markdown form of a compiled context: what `parseContextPack` reads back (PROF-01). */
-export function renderContextPack(context: CompiledContext): string {
-  const blocks: string[] = ["# Slayply context pack"];
-  if (context.facts.length > 0) {
-    blocks.push(["## Facts", ...context.facts.map((f) => `- ${f.text}`)].join("\n"));
-  }
-  if (context.stories.length > 0) {
-    const rendered = context.stories.map((s) => {
-      const [title = "", ...body] = s.text.split("\n");
-      return [`### ${title}`, ...body].join("\n");
-    });
-    blocks.push(["## Stories", ...rendered].join("\n\n"));
-  }
-  const prefs = Object.entries(context.prefs);
-  if (prefs.length > 0) {
-    blocks.push(["## Preferences", ...prefs.map(([k, val]) => `- ${k}: ${val}`)].join("\n"));
-  }
-  if (context.rules.length > 0) {
-    blocks.push(["## Rules", ...context.rules.map((r) => `- ${r}`)].join("\n"));
-  }
-  return `${blocks.join("\n\n")}\n`;
 }

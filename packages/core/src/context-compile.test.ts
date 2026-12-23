@@ -5,8 +5,8 @@ import {
   emptyAnswers,
   publicAnswers,
 } from "./context-answers.js";
-import { compileAnswers, renderContextPack } from "./context-compile.js";
-import { mergeCompiledContext, parseContextPack, toFactSheet } from "./index.js";
+import { compileAnswers } from "./context-compile.js";
+import { mergeCompiledContext, toFactSheet } from "./index.js";
 import { LIMITS } from "./limits.js";
 
 const NOW = "2026-10-29T00:00:00.000Z";
@@ -130,15 +130,15 @@ describe("compileAnswers", () => {
     expect(textOf(c, "profile:workmode")).toBe("Preferred work mode: remote, hybrid.");
     expect(textOf(c, "targets:salary")).toBe("Expected salary: 4000000 to 5500000 INR per year.");
     expect(textOf(c, "exp:3:role")).toBe(
-      "Role: Senior Engineer at Acme (full-time) in Pune, 2022-03 to present.",
+      "Role: Senior Engineer at Acme (full-time) in Pune, March 2022 to present.",
     );
     expect(textOf(c, "exp:3:team")).toBe(
       "At Acme: team of 6; reported to the CTO; company stage: Series A or B startup.",
     );
     expect(textOf(c, "exp:3:scope")).toBe(
-      "At Acme I owned: the billing service and its on-call rota.",
+      "At Acme, responsible for: the billing service and its on-call rota.",
     );
-    expect(textOf(c, "exp:3:stack")).toBe("At Acme the stack was: TypeScript, Postgres.");
+    expect(textOf(c, "exp:3:stack")).toBe("At Acme, worked with: TypeScript, Postgres.");
     expect(textOf(c, "exp:3:scale:0")).toBe("At Acme, scale: 2M requests a day.");
     expect(textOf(c, "exp:3:ach:0")).toBe(
       "At Acme (Senior Engineer): Added a read-through cache; p95 latency 900ms to 200ms; fewer timeouts.",
@@ -146,7 +146,7 @@ describe("compileAnswers", () => {
     expect(textOf(c, "exp:3:ach:1")).toBe(
       "At Acme (Senior Engineer): Moved 40 tables without downtime.",
     );
-    expect(textOf(c, "exp:4:role")).toBe("Role: Engineer at Beta, 2019-06 to 2022-02.");
+    expect(textOf(c, "exp:4:role")).toBe("Role: Engineer at Beta, June 2019 to February 2022.");
     expect(textOf(c, "proj:5:summary")).toBe("Project: Ledger, role author (2023).");
     expect(textOf(c, "edu:6")).toBe(
       "Education: B.Tech in Computer Science at IIT Bombay (2014-07 to 2018-05).",
@@ -426,9 +426,8 @@ describe("private data never reaches the output", () => {
     expect(serialized).not.toContain("SENTINEL");
   });
 
-  it("is not in the markdown export or in what a request would carry", () => {
+  it("is not in what a request would carry", () => {
     const c = compile(withPrivate());
-    expect(renderContextPack(c)).not.toContain("SENTINEL");
     const merged = mergeCompiledContext(null, c, NOW);
     if (!merged.ok) throw new Error(merged.message);
     expect(JSON.stringify(toFactSheet(merged.profile))).not.toContain("SENTINEL");
@@ -455,22 +454,11 @@ describe("private data never reaches the output", () => {
   });
 });
 
-describe("renderContextPack", () => {
-  it("survives a never-claim statement that starts like a list marker", () => {
+describe("never-claim rules", () => {
+  it("drop list markers", () => {
     const a = sample();
     a.neverClaim = { statements: ["- never claim X", "1. never claim Y", "* never claim Z"] };
     const c = compile(a);
     expect(c.rules).toEqual(["never claim X", "never claim Y", "never claim Z"]);
-    expect(parseContextPack(renderContextPack(c)).rules).toEqual(c.rules);
-  });
-
-  it("round-trips: parsing the exported markdown gives back the same facts, stories, prefs and rules", () => {
-    const c = compile(sample());
-    const parsed = parseContextPack(renderContextPack(c));
-    expect(parsed.warnings).toEqual([]);
-    expect(parsed.facts).toEqual(c.facts.map((f) => f.text));
-    expect(parsed.stories).toEqual(c.stories.map((s) => s.text));
-    expect(parsed.prefs).toEqual(c.prefs);
-    expect(parsed.rules).toEqual(c.rules);
   });
 });

@@ -33,7 +33,7 @@ function readPins(root) {
 }
 
 /**
- * Validates the local toolchain against the pins in package.json (see docs/VERSIONS.md).
+ * Validates the local toolchain against the pins in package.json.
  * `execFn` and `nodeVersion` are injectable so the checks stay hermetic under test.
  */
 export function checkEnvironment(options = {}) {
@@ -75,16 +75,6 @@ export function checkEnvironment(options = {}) {
     () => run("pnpm exec tsc --version"),
     exactly(pins.typescript),
   );
-  record(
-    "VERSIONS.md",
-    "present",
-    () => {
-      const present =
-        options.versionsDocExists ?? fs.existsSync(path.join(root, "docs", "VERSIONS.md"));
-      return present ? "present" : "missing";
-    },
-    (detected) => detected === "present",
-  );
 
   return { results, allPassed: results.every((r) => r.passed) };
 }
@@ -101,7 +91,7 @@ if (import.meta.main) {
   }
 
   if (!allPassed) {
-    console.error("\nToolchain mismatch. See docs/VERSIONS.md and docs/SETUP.md.");
+    console.error("\nToolchain mismatch. Install the versions pinned in package.json.");
     process.exit(1);
   }
   console.log("\nAll pins satisfied.");

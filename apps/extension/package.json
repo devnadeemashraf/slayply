@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "wxt",
     "build": "wxt build",
-    "postinstall": "wxt prepare",
-    "typecheck": "wxt prepare && tsc -p tsconfig.json",
-    "test": "vitest run",
     "zip": "wxt zip",
-    "test:e2e": "vitest run --config vitest.e2e.config.ts"
+    "postinstall": "wxt prepare",
+    "typecheck": "wxt prepare && tsc -p tsconfig.json && tsc -p tsconfig.tests.json",
+    "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "quality": "vitest run --config vitest.quality.config.ts",
+    "showcase": "vitest run --config vitest.showcase.config.ts"
   },
   "dependencies": {
     "@slayply/core": "workspace:*",
@@ -27,7 +29,9 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "fake-indexeddb": "6.2.9",
+    "gifenc": "1.0.3",
     "playwright-core": "1.66.1",
-    "vite": "8.4.5"
+    "vite": "8.4.5",
+    "zod": "4.6.7"
   }
 }

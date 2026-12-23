@@ -81,7 +81,7 @@ export function Question({
         <legend className="sl-field-label">{def.label}</legend>
         <p className="sl-field-hint">{def.help}</p>
         {items.map((_, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: items have no ID and move only by removal.
+          // Items have no ID and move only by removal.
           <div className="stack group-item" key={index}>
             {questions.map((inner) => (
               <Question

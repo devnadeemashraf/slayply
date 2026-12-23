@@ -99,7 +99,7 @@ export function useStored<T>(load: () => Promise<T>): { data: T | null; error: s
     data: null,
     error: null,
   });
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new version means read again.
+  // A new version means read again.
   useEffect(() => {
     let live = true;
     load().then(

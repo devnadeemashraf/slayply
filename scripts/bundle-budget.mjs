@@ -4,7 +4,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-// SPEC §5: the extension stays under 3.5 MB uncompressed.
+// The extension stays under 3.5 MB uncompressed (docs/SPEC.md, Limits).
 export const BUDGET_BYTES = 3.5 * 1024 * 1024;
 export const DEFAULT_DIR = "apps/extension/.output/chrome-mv3";
 
@@ -41,7 +41,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const result = checkBudget(bytes);
     console.log(`${dir}: ${files} files, ${mb(bytes)} MB of ${mb(result.budget)} MB`);
     if (!result.ok) {
-      console.error("Extension is over the bundle size budget (SPEC §5).");
+      console.error("Extension is over the bundle size budget (docs/SPEC.md, Limits).");
       process.exit(1);
     }
   } catch (error) {

@@ -6,7 +6,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 
-// SPEC §5: the side panel stays under 60 MB. Chrome has no public per-panel process figure from
+// The side panel stays under 60 MB (docs/SPEC.md, Limits). Chrome has no public per-panel process figure from
 // automation, so the recorded number is the page's JS heap (the part we control); it understates
 // the whole process, which is why the gate is a tripwire and not a full footprint measure.
 export const PANEL_HEAP_BUDGET_BYTES = 60 * 1024 * 1024;
@@ -78,7 +78,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exit(1);
     }
     if (!(result.heapBytes <= PANEL_HEAP_BUDGET_BYTES)) {
-      console.error("Panel is over the memory budget (SPEC §5).");
+      console.error("Panel is over the memory budget (docs/SPEC.md, Limits).");
       process.exit(1);
     }
   } catch (error) {
