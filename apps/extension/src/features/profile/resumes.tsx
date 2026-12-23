@@ -72,7 +72,7 @@ function ResumeLine({
         <strong>{resume.name}</strong>
       </p>
       <p className="aside">
-        {used ? "Attached to forms. " : ""}Added {added}.
+        {used && hasFile ? "Attached to forms. " : ""}Added {added}.
         {!hasFile && " Only its text was saved, so add the PDF again to attach it."}
       </p>
       <div className="actions">

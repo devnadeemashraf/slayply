@@ -38,7 +38,8 @@ body {
 }
 
 .shell .sl-btn-primary:hover {
-  background: color-mix(in srgb, var(--shell-ink) 84%, var(--shell));
+  border-color: transparent;
+  background: color-mix(in srgb, var(--shell-ink) 84%, var(--shell)) border-box;
 }
 
 .sl-btn {
@@ -133,12 +134,12 @@ h1 {
 
 .barcode .held {
   background: var(--held);
-  clip-path: inset(38% 0 0);
+  clip-path: inset(36% 0 0);
   animation-name: hold;
 }
 
 .barcode .short {
-  clip-path: inset(38% 0);
+  clip-path: inset(36% 0);
   animation-name: none;
 }
 
@@ -194,13 +195,13 @@ h1 {
 
 @keyframes fill {
   from {
-    clip-path: inset(0 0 38%);
+    clip-path: inset(0 0 36%);
   }
 }
 
 @keyframes hold {
   from {
-    clip-path: inset(38% 0 38%);
+    clip-path: inset(36% 0 36%);
   }
 }
 
@@ -311,17 +312,17 @@ h2 + * {
 
 .mark.rising {
   background: var(--ink-muted);
-  clip-path: inset(0 0 38%);
+  clip-path: inset(0 0 36%);
 }
 
 .mark.held {
   background: var(--held);
-  clip-path: inset(38% 0 0);
+  clip-path: inset(36% 0 0);
 }
 
 .mark.short {
   background: var(--ink-muted);
-  clip-path: inset(38% 0);
+  clip-path: inset(36% 0);
 }
 
 .evidence {

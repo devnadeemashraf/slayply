@@ -183,19 +183,6 @@ legend {
   text-underline-offset: 3px;
 }
 
-.section-line .stack > .sl-btn,
-.block > .sl-btn,
-.group-item > .sl-btn {
-  justify-self: start;
-}
-
-/* A quiet button lines its words up with the text above it. */
-.sl-btn-quiet:first-child,
-.stack > .sl-btn-quiet,
-.block > .sl-btn-quiet {
-  margin-left: calc(-1 * var(--space-2) - 1px);
-}
-
 .more > summary {
   display: flex;
   gap: var(--space-2);

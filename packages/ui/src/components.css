@@ -13,7 +13,6 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  caret-color: var(--held);
   font: 400 var(--fs-md) / 1.45 var(--font);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;

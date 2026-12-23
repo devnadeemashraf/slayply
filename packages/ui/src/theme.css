@@ -1,6 +1,7 @@
 /*
  * Slayply's design tokens, shared by the side panel and the site. Dark applies when the system asks
- * for it, unless data-theme says otherwise. theme.test.ts checks every pair for WCAG AA contrast.
+ * for it, unless data-theme says otherwise. theme.test.ts lists the colour pairs in use and checks
+ * them for WCAG AA contrast.
  *
  * Yellow is the shell. Ink does the work. Red means one thing: this is held for you.
  */
