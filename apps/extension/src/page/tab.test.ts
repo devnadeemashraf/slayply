@@ -102,13 +102,24 @@ describe("openTab", () => {
   it("sends a value to the frame its field lives in", async () => {
     const run = stub("https://acme.example", [{ frameId: 7, result: { ref: "2", ok: true } }]);
     const value = { type: "text" as const, text: "Asha" };
-    expect(await openTab(5, { linkedin: false }).fill("7:2", value)).toBe(true);
+    const page = openTab(5, { linkedin: false });
+    expect(await page.fill("7:2", value, { own: false })).toBe("filled");
     expect(run).toHaveBeenCalledWith(
       expect.objectContaining({
         target: { tabId: 5, frameIds: [7] },
-        args: [{ ref: "2", value }],
+        args: [{ ref: "2", value, own: false }],
       }),
     );
+  });
+
+  it("tells a field the person filled in from one the page refused", async () => {
+    const value = { type: "text" as const, text: "Asha" };
+    const answer = (result: object) => {
+      stub("https://acme.example", [{ frameId: 0, result }]);
+      return openTab(5, { linkedin: false }).fill("0:2", value, { own: false });
+    };
+    expect(await answer({ ref: "2", ok: false, kept: true })).toBe("kept");
+    expect(await answer({ ref: "2", ok: false })).toBe("refused");
   });
 
   it("returns undone fields with their frame", async () => {

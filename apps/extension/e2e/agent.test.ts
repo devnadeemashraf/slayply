@@ -235,6 +235,44 @@ describe.concurrent("filling a form", () => {
     expect(await page.locator("#old").inputValue()).toBe("Northwind");
   });
 
+  it("leaves alone what the person types while an answer is still being written", async () => {
+    const { page, field } = await openForm("standard");
+    const send = (label: string, value: FillValue, own?: boolean) =>
+      page.evaluate((c) => (globalThis.slayplyAgent as NonNullable<typeof slayplyAgent>).fill(c), {
+        ref: field(label).ref,
+        value,
+        ...(own ? { own } : {}),
+      });
+    await page.locator("#why").click();
+    await page.keyboard.type("My own words");
+    expect(await send("Why Acme?", text("Slayply's words"))).toMatchObject({
+      ok: false,
+      kept: true,
+    });
+    expect(await page.locator("#why").inputValue()).toBe("My own words");
+    // Pressing the button in the panel is the person's own choice, so that does replace it.
+    expect(await send("Why Acme?", text("Slayply's words"), true)).toMatchObject({ ok: true });
+    expect(await page.locator("#why").inputValue()).toBe("Slayply's words");
+    // A page that fills a box by itself, from the resume say, is still corrected.
+    await page.evaluate(() => {
+      (document.getElementById("name") as HTMLInputElement).value = "RAO ASHA";
+    });
+    expect(await send("Full name", text("Asha Rao"))).toMatchObject({ ok: true });
+  });
+
+  it("keeps an answer the person edited when it undoes the rest", async () => {
+    const { page, fill } = await openForm("standard");
+    await fill("Full name", text("Asha Rao"));
+    await fill("Why Acme?", text("Billing."));
+    await page.locator("#name").click();
+    await page.locator("#why").click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" And Postgres.");
+    await page.evaluate(() => (globalThis.slayplyAgent as NonNullable<typeof slayplyAgent>).undo());
+    expect(await page.locator("#name").inputValue()).toBe("");
+    expect(await page.locator("#why").inputValue()).toBe("Billing. And Postgres.");
+  });
+
   it("finds a field again after the page redraws it", async () => {
     const { page, fill } = await openForm("standard");
     await page.evaluate(() => {

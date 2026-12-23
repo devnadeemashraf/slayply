@@ -17,7 +17,13 @@ import {
 } from "@slayply/core";
 import type { JobDraft } from "../../data/job-store.js";
 import type { FillFile } from "../../page/agent.js";
-import { type Page, PageError, type PageProblem, type TabScan } from "../../page/tab.js";
+import {
+  type FillOutcome,
+  type Page,
+  PageError,
+  type PageProblem,
+  type TabScan,
+} from "../../page/tab.js";
 
 export type RowStatus =
   /** Not decided yet. */
@@ -98,6 +104,13 @@ const EMPTY: ApplyState = {
   submitted: false,
 };
 
+const OUTCOME_NOTE: Record<FillOutcome, string> = {
+  filled: "",
+  kept: "You filled this in on the page, so Slayply left it alone. Its version is here.",
+  refused: "The page would not take this. Copy it across yourself.",
+};
+type PutOptions = { file?: FillFile | null; signal?: AbortSignal; own?: boolean };
+
 const questionKey = ({ kind, label, options }: FormField): string =>
   [kind, label, ...options].join("\n");
 
@@ -165,18 +178,19 @@ export function createSession(deps: SessionDeps) {
     ref: string,
     value: FillValue,
     from: Row["from"],
-    options: { file?: FillFile | null; signal?: AbortSignal } = {},
-  ): Promise<boolean> {
+    { file, signal, own = false }: PutOptions = {},
+  ): Promise<void> {
     const task = filling.then(async () => {
-      if (options.signal?.aborted || !page) return false;
-      const ok = await page.fill(ref, value, options.file ?? undefined).catch(() => false);
+      if (signal?.aborted || !page) return;
+      const outcome = await page
+        .fill(ref, value, { own, ...(value.type === "file" && file ? { file } : {}) })
+        .catch((): FillOutcome => "refused");
       setRow(ref, {
         value,
-        from,
-        status: ok ? "filled" : "refused",
-        note: ok ? "" : "The page would not take this. Copy it across yourself.",
+        from: outcome === "kept" ? "page" : from,
+        status: outcome === "refused" ? "refused" : "filled",
+        note: OUTCOME_NOTE[outcome],
       });
-      return ok;
     });
     filling = task;
     return task;
@@ -202,8 +216,8 @@ export function createSession(deps: SessionDeps) {
     }
   }
 
-  function onWritten(result: Written, signal?: AbortSignal): void {
-    if (signal?.aborted) return;
+  function onWritten(result: Written, signal: AbortSignal, own = false): void {
+    if (signal.aborted) return;
     const row = rowOf(result.ref);
     if (!row) return;
     if (result.status === "missing") {
@@ -219,7 +233,7 @@ export function createSession(deps: SessionDeps) {
       } else {
         if (scan) memoryFor(scan.key).written.set(questionKey(row.field), result);
         setRow(result.ref, { basis: factsFor(result.factIds) });
-        void put(result.ref, value, "written", signal ? { signal } : {});
+        void put(result.ref, value, "written", { signal, own });
       }
     }
   }
@@ -375,7 +389,7 @@ export function createSession(deps: SessionDeps) {
           ...(note ? { note } : {}),
         },
         ask,
-        (result) => onWritten(result, signal),
+        (result) => onWritten(result, signal, true),
       );
       await filling;
       await keepJob(resumeName);
@@ -441,7 +455,7 @@ export function createSession(deps: SessionDeps) {
           ? `Keep it under ${maxChars} characters.`
           : "Enter an answer first.";
       }
-      await put(ref, value, "you");
+      await put(ref, value, "you", { own: true });
       setRow(ref, { basis: [] });
       if (remember && row.key) {
         try {

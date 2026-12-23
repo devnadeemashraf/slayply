@@ -20,9 +20,17 @@ export type TabScan = {
   lockedFrames: string[];
 };
 
+/** `kept`: the person had filled the field in themselves, so it was left alone. */
+export type FillOutcome = "filled" | "kept" | "refused";
+export type FillOptions = {
+  file?: FillFile;
+  /** The person asked for this very value, so it may replace what they typed on the page. */
+  own: boolean;
+};
+
 export type Page = {
   scan(): Promise<TabScan>;
-  fill(ref: string, value: FillValue, file?: FillFile): Promise<boolean>;
+  fill(ref: string, value: FillValue, options: FillOptions): Promise<FillOutcome>;
   undo(): Promise<string[]>;
   reveal(ref: string): Promise<void>;
 };
@@ -112,14 +120,16 @@ export function openTab(tabId: number, options: { linkedin: boolean }): Page {
       );
     },
 
-    async fill(ref, value, file) {
+    async fill(ref, value, options) {
       const { target, inner } = inFrame(ref);
       const [first] = await chrome.scripting.executeScript({
         target,
         func: (command) => globalThis.slayplyAgent?.fill(command) ?? null,
-        args: [{ ref: inner, value, ...(file ? { file } : {}) }],
+        args: [{ ref: inner, value, ...options }],
       });
-      return (first?.result as FillResult | null)?.ok === true;
+      const result = first?.result as FillResult | null;
+      if (result?.kept) return "kept";
+      return result?.ok ? "filled" : "refused";
     },
 
     async undo() {

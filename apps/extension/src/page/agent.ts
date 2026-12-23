@@ -26,15 +26,36 @@ export type FrameScan = Omit<PageScan, "lockedFrames"> & {
   stage: Stage;
 };
 export type FillFile = { name: string; type: string; base64: string };
-export type FillCommand = { ref: string; value: FillValue; file?: FillFile };
-export type FillResult = { ref: string; ok: boolean };
+export type FillCommand = {
+  ref: string;
+  value: FillValue;
+  file?: FillFile;
+  /** The person asked for this very value, so it may replace what they typed on the page. */
+  own?: boolean;
+};
+/** `kept`: the person filled the field in meanwhile, so it was left alone. */
+export type FillResult = { ref: string; ok: boolean; kept?: true };
 
 type Known = { widget: Widget; label: string; kind: FieldKind };
 
 const known = new Map<string, Known>();
 const refs = new WeakMap<Element, string>();
-const filledByUs = new Set<string>();
+/** What each field held right after Slayply filled it, to tell its own work from the person's. */
+const filledByUs = new Map<string, string>();
+/** Everything the person has clicked or typed in. Events made by a script are not trusted. */
+const touched = new WeakSet<EventTarget>();
 let counter = 0;
+
+for (const type of ["keydown", "mousedown", "click", "paste", "drop"]) {
+  document.addEventListener(
+    type,
+    (event) => {
+      const [target] = event.composedPath();
+      if (event.isTrusted && target) touched.add(target);
+    },
+    { capture: true, passive: true },
+  );
+}
 
 function refFor(element: Element): string {
   const existing = refs.get(element);
@@ -72,6 +93,38 @@ const isOn = (element: HTMLElement): boolean =>
   (element as HTMLInputElement).checked === true ||
   element.getAttribute("aria-pressed") === "true" ||
   element.getAttribute("aria-checked") === "true";
+
+/** The widget's value as one string, only ever compared with an earlier one. */
+function stateOf(widget: Widget): string {
+  switch (widget.type) {
+    case "text":
+      return widget.element.value;
+    case "rich":
+      return widget.element.textContent ?? "";
+    case "select":
+      return [...widget.element.selectedOptions].map(({ value }) => value).join("\n");
+    case "menu":
+      return chosenIn(widget.element);
+    case "options":
+      return widget.options.map(({ element }) => isOn(element)).join();
+    case "check":
+      return String(widget.element.checked);
+    case "file":
+      return [...(widget.element.files ?? [])].map(({ name }) => name).join("\n");
+    case "date":
+      return Object.values(widget.parts)
+        .map(({ value }) => value)
+        .join("-");
+  }
+}
+
+/** True when the person put the present value there, not Slayply and not the page itself. */
+function isTheirs(widget: Widget, ref: string): boolean {
+  if (!hasValue(widget) || stateOf(widget) === filledByUs.get(ref)) return false;
+  return partsOf(widget).some((part) =>
+    [part, ...ancestors(part, 3)].some((element) => touched.has(element)),
+  );
+}
 
 function look(): { widget: Widget; ref: string; description: ReturnType<typeof describe> }[] {
   const area = formArea(document);
@@ -327,9 +380,10 @@ async function fill(command: FillCommand): Promise<FillResult> {
   const { ref } = command;
   const widget = resolve(ref);
   if (!widget) return { ref, ok: false };
+  if (!command.own && isTheirs(widget, ref)) return { ref, ok: false, kept: true };
   try {
     const ok = await apply(widget, command);
-    if (ok) filledByUs.add(ref);
+    if (ok) filledByUs.set(ref, stateOf(widget));
     return { ref, ok };
   } catch {
     // One field that misbehaves must not stop the rest; the panel lists it for the person.
@@ -381,12 +435,12 @@ export const agent = {
 
   fill,
 
-  /** Clears what Slayply filled in this frame, and nothing the person typed. */
+  /** Clears what Slayply filled in this frame, and nothing the person typed or changed. */
   async undo(): Promise<string[]> {
     const cleared: string[] = [];
-    for (const ref of filledByUs) {
+    for (const ref of filledByUs.keys()) {
       const widget = resolve(ref);
-      if (!widget) continue;
+      if (!widget || isTheirs(widget, ref)) continue;
       await clear(widget);
       cleared.push(ref);
     }

@@ -178,7 +178,7 @@ export function RowEditor({ row, session }: { row: Row; session: Session }) {
         <ShowButton row={row} session={session} />
         {values[0] && <CopyButton text={values.join(", ")} />}
       </div>
-      {from && status === "filled" && <p className="aside">{FROM[from]}</p>}
+      {from && status === "filled" && !note && <p className="aside">{FROM[from]}</p>}
       {basis.length > 0 && (
         <ul className="basis" aria-label="Facts used">
           {basis.map((fact) => (

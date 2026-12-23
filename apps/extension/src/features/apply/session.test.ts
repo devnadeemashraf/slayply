@@ -8,7 +8,13 @@ import {
 } from "@slayply/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { JobDraft } from "../../data/job-store.js";
-import { type Page, PageError, type TabScan } from "../../page/tab.js";
+import {
+  type FillOptions,
+  type FillOutcome,
+  type Page,
+  PageError,
+  type TabScan,
+} from "../../page/tab.js";
 import { createSession, type JobMemory, needsPerson, type SessionDeps } from "./session.js";
 
 const field = (ref: string, label: string, extra: Partial<FormField> = {}): FormField => ({
@@ -89,7 +95,10 @@ function setup(
       if (next instanceof Error) throw next;
       return next as TabScan;
     }),
-    fill: vi.fn(async (_ref: string, _value: FillValue) => true),
+    fill: vi.fn(
+      async (_ref: string, _value: FillValue, _options: FillOptions): Promise<FillOutcome> =>
+        "filled",
+    ),
     undo: vi.fn(async () => ["0:1", "0:4"]),
     reveal: vi.fn(async () => undefined),
   } satisfies Page;
@@ -145,18 +154,19 @@ describe("one click", () => {
       ["filled", "written"],
       ["ask", null],
     ]);
-    expect(run.page.fill).toHaveBeenCalledWith("0:4", { type: "text", text: ANSWER }, undefined);
+    expect(run.page.fill).toHaveBeenCalledWith(
+      "0:4",
+      { type: "text", text: ANSWER },
+      { own: false },
+    );
     expect(run.session.getState().rows.filter(needsPerson)).toHaveLength(1);
   });
 
   it("attaches the resume file only to the resume field", () => {
-    const files = run.page.fill.mock.calls.filter((call) => call.length > 2 && call[2 as 1]);
-    expect(run.page.fill).toHaveBeenCalledWith(
-      "0:3",
-      { type: "file" },
-      expect.objectContaining({ name: "cv.pdf" }),
-    );
-    expect(files.every(([, value]) => value !== undefined)).toBe(true);
+    const files = run.page.fill.mock.calls.filter(([, , { file }]) => file);
+    expect(files).toEqual([
+      ["0:3", { type: "file" }, { own: false, file: expect.objectContaining({ name: "cv.pdf" }) }],
+    ]);
   });
 
   it("scores the job and saves it with the written answer, and no private details", () => {
@@ -181,6 +191,16 @@ describe("one click", () => {
       label: "Gender",
       values: ["Woman"],
     });
+  });
+
+  it("replaces what is on the page only when the person asks it to", async () => {
+    run.page.fill.mockClear();
+    await run.session.answer("0:4", ["My own answer"], false);
+    await run.session.rewrite("0:4", "Shorter");
+    expect(run.page.fill.mock.calls.map(([, , options]) => options)).toEqual([
+      { own: true },
+      { own: true },
+    ]);
   });
 
   it("does not remember an answer the person wants used once", async () => {
@@ -210,6 +230,22 @@ describe("one click", () => {
     await run.session.start();
     expect(run.asked).toHaveLength(asked);
     expect(run.row("0:4")).toMatchObject({ status: "filled", from: "written" });
+  });
+});
+
+describe("a field the person filled in while Slayply was writing", () => {
+  it("counts as filled by them, with the written answer kept in the panel", async () => {
+    const run = setup();
+    run.page.fill.mockImplementation(async (ref) => (ref === "0:4" ? "kept" : "filled"));
+    await run.session.start();
+    expect(run.row("0:4")).toMatchObject({
+      status: "filled",
+      from: "page",
+      value: { type: "text", text: ANSWER },
+    });
+    expect(run.row("0:4")?.note).toContain("left it alone");
+    // What was not sent is not recorded as the answer that was sent.
+    expect(run.deps.saveJob.mock.calls[0]?.[1].answers).toEqual([]);
   });
 });
 
@@ -252,7 +288,7 @@ describe("answers that need the person", () => {
 
   it("shows the value when the page refuses it", async () => {
     const run = setup();
-    run.page.fill.mockResolvedValue(false);
+    run.page.fill.mockResolvedValue("refused");
     await run.session.start();
     expect(run.row("0:1")).toMatchObject({
       status: "refused",
