@@ -1,102 +1,115 @@
 /*
- * Slayply design tokens, shared by the side panel and the site. Light is the default; dark applies
- * when the system asks for it, unless data-theme="light" is set, or whenever data-theme="dark" is
- * set. The contrast test (theme.test.ts) reads this file, so a theme that fails WCAG AA cannot ship.
- * --border is decoration (cards, dividers); --border-strong is for controls and needs 3:1.
+ * Slayply's design tokens, shared by the side panel and the site. Dark applies when the system asks
+ * for it, unless data-theme says otherwise. theme.test.ts checks every pair for WCAG AA contrast.
+ *
+ * Yellow is the shell. Ink does the work. Red means one thing: this is held for you.
  */
 
+@font-face {
+  font-family: "Libre Franklin";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/libre-franklin-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Libre Franklin";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/libre-franklin-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
 html {
-  --font-ui: system-ui, sans-serif;
-  --font-display: var(--font-ui);
-  --fs-xs: 0.75rem;
-  --fs-sm: 0.875rem;
-  --fs-md: 1rem;
-  --fs-lg: 1.25rem;
-  --fs-xl: 1.75rem;
+  --font: "Libre Franklin", "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.9375rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+  --radius: 3px;
   --dur-fast: 120ms;
-  --dur-base: 200ms;
-  --dur-slow: 320ms;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-pop: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --border-w: 1px;
+  --dur-base: 220ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html[data-theme="light"],
 html:not([data-theme="dark"]) {
+  --shell: #ffcc00;
+  --shell-ink: #191713;
+  --shell-line: #c79f00;
   --bg: #ffffff;
-  --surface: #f5f6f8;
-  --surface-2: #eceef2;
-  --ink: #16181d;
-  --ink-muted: #5b6272;
-  --accent: #0b5fff;
+  --surface: #f4f4f2;
+  --surface-2: #e8e8e4;
+  --ink: #191713;
+  --ink-muted: #5d5a53;
+  --accent: #191713;
   --accent-ink: #ffffff;
-  --accent-soft: #e8efff;
-  --focus: #0b5fff;
-  --border: #e0e3e9;
-  --border-strong: #7a8190;
-  --ok: #137a43;
-  --ok-soft: #e3f4ea;
-  --warn: #8a5a00;
-  --warn-soft: #fdf1d6;
-  --bad: #b42318;
-  --bad-soft: #fde8e6;
-  --on-status: #ffffff;
-  --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 4px 12px rgb(16 24 40 / 6%);
+  --accent-hover: #403c33;
+  --line: #dbdad5;
+  --control: #7d796f;
+  --held: #b80f2a;
+  --held-ink: #ffffff;
+  --held-soft: #fdeef0;
+  --mark: #ffe680;
+  --focus: #191713;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {
-    --bg: #0e0d0d;
-    --surface: #181717;
-    --surface-2: #262525;
-    --ink: #ecebeb;
-    --ink-muted: #a3a1a1;
-    --accent: #7fa8ff;
-    --accent-ink: #0d1424;
-    --accent-soft: #1b2438;
-    --focus: #7fa8ff;
-    --border: #302f2f;
-    --border-strong: #7d7b7b;
-    --ok: #62c88c;
-    --ok-soft: #13231a;
-    --warn: #e8b64f;
-    --warn-soft: #3d2e0a;
-    --bad: #f08a80;
-    --bad-soft: #2d1815;
-    --on-status: #0e0d0d;
-    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 12px rgb(0 0 0 / 25%);
+    --shell: #2b240a;
+    --shell-ink: #ffd633;
+    --shell-line: #5c4d12;
+    --bg: #141310;
+    --surface: #1e1d19;
+    --surface-2: #2b2923;
+    --ink: #f1efe9;
+    --ink-muted: #aca89d;
+    --accent: #ffcc00;
+    --accent-ink: #191713;
+    --accent-hover: #ffdc52;
+    --line: #38362e;
+    --control: #8b8679;
+    --held: #ff8d8d;
+    --held-ink: #191713;
+    --held-soft: #3b1a1d;
+    --mark: #5c4d12;
+    --focus: #ffcc00;
     color-scheme: dark;
   }
 }
 
 html[data-theme="dark"] {
-  --bg: #0e0d0d;
-  --surface: #181717;
-  --surface-2: #262525;
-  --ink: #ecebeb;
-  --ink-muted: #a3a1a1;
-  --accent: #7fa8ff;
-  --accent-ink: #0d1424;
-  --accent-soft: #1b2438;
-  --focus: #7fa8ff;
-  --border: #302f2f;
-  --border-strong: #7d7b7b;
-  --ok: #62c88c;
-  --ok-soft: #13231a;
-  --warn: #e8b64f;
-  --warn-soft: #3d2e0a;
-  --bad: #f08a80;
-  --bad-soft: #2d1815;
-  --on-status: #0e0d0d;
-  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 12px rgb(0 0 0 / 25%);
+  --shell: #2b240a;
+  --shell-ink: #ffd633;
+  --shell-line: #5c4d12;
+  --bg: #141310;
+  --surface: #1e1d19;
+  --surface-2: #2b2923;
+  --ink: #f1efe9;
+  --ink-muted: #aca89d;
+  --accent: #ffcc00;
+  --accent-ink: #191713;
+  --accent-hover: #ffdc52;
+  --line: #38362e;
+  --control: #8b8679;
+  --held: #ff8d8d;
+  --held-ink: #191713;
+  --held-soft: #3b1a1d;
+  --mark: #5c4d12;
+  --focus: #ffcc00;
   color-scheme: dark;
 }
 
@@ -104,6 +117,5 @@ html[data-theme="dark"] {
   html {
     --dur-fast: 0.01ms;
     --dur-base: 0.01ms;
-    --dur-slow: 0.01ms;
   }
 }

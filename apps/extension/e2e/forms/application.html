@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Senior Backend Engineer at Tidewater Health</title>
+<style>
+  body { margin: 0; background: #fff; color: #1d2b2a; font: 16px/1.5 Georgia, serif; }
+  main, form { max-width: 640px; margin: 0 auto; padding: 0 24px; }
+  main { padding-top: 40px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 32px 0 12px; }
+  .where { color: #54706c; margin: 0 0 24px; }
+  form { padding-bottom: 64px; }
+  .field { margin-bottom: 18px; }
+  .field > label, .q { display: block; font: 600 14px/1.4 system-ui, sans-serif; margin-bottom: 6px; }
+  .field small { display: block; font: 13px/1.4 system-ui, sans-serif; color: #54706c; margin-bottom: 6px; }
+  input:not([type=radio], [type=checkbox], [type=file]), textarea, select { box-sizing: border-box; width: 100%; padding: 9px 10px; border: 1px solid #9fb3b0; border-radius: 4px; background: #fff; font: 15px/1.5 system-ui, sans-serif; }
+  textarea { min-height: 130px; }
+  .choice label { display: block; font: 15px/1.7 system-ui, sans-serif; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  button { padding: 11px 22px; border: 0; border-radius: 4px; background: #0e5c53; color: #fff; font: 600 15px system-ui, sans-serif; }
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"JobPosting","title":"Senior Backend Engineer","hiringOrganization":{"@type":"Organization","name":"Tidewater Health"},"jobLocation":{"@type":"Place","address":{"addressLocality":"Pune","addressCountry":"India"}},"baseSalary":{"@type":"MonetaryAmount","currency":"INR","value":{"@type":"QuantitativeValue","minValue":4000000,"maxValue":5500000,"unitText":"YEAR"}}}</script>
+</head>
+<body>
+<main>
+  <h1>Senior Backend Engineer</h1>
+  <p class="where">Tidewater Health, Pune, hybrid</p>
+  <p>Tidewater Health runs scheduling and billing for 1,400 community clinics. When our billing is late, a clinic cannot pay its nurses, so we care about getting it right far more than getting it out fast.</p>
+  <h2>What you will do</h2>
+  <p>You will own the claims pipeline from the moment a visit ends to the moment the clinic is paid. Today it is a nightly batch job on a single Postgres database. We want it to run through the day, and to tell a clinic why a claim failed while the patient is still in the building.</p>
+  <h2>What we are looking for</h2>
+  <p>You have run a production service on Postgres and know what breaks when it grows. You have moved a live system without stopping it. You write clearly, because most of our decisions happen in documents. Experience with Kafka helps, and so does having worked with health or payments data.</p>
+</main>
+<form id="form" onsubmit="window.submitted = true; return false">
+  <h2>Apply for this job</h2>
+  <div class="pair">
+    <div class="field"><label for="first">First name *</label><input id="first" autocomplete="given-name" required></div>
+    <div class="field"><label for="last">Last name *</label><input id="last" autocomplete="family-name" required></div>
+  </div>
+  <div class="field"><label for="email">Email *</label><input id="email" type="email" required></div>
+  <div class="field"><label for="phone">Phone *</label><input id="phone" type="tel" required></div>
+  <div class="field"><label for="resume">Resume *</label><input id="resume" type="file" accept=".pdf" required></div>
+  <div class="field"><label for="linkedin">LinkedIn profile</label><input id="linkedin"></div>
+  <div class="field"><label for="company">Current company</label><input id="company"></div>
+  <div class="field"><label for="notice">Notice period *</label><input id="notice" required></div>
+  <div class="field choice"><div class="q">Are you legally authorised to work in India? *</div>
+    <label><input type="radio" name="auth" value="1" required> Yes</label><label><input type="radio" name="auth" value="0"> No</label></div>
+  <div class="field"><label for="why">Why do you want to work at Tidewater Health? *</label><textarea id="why" required></textarea></div>
+  <div class="field"><label for="hard">Tell us about a system you moved while it was running. *</label><small>At most 900 characters.</small><textarea id="hard" required></textarea></div>
+  <div class="field"><label for="kafka">How have you used Kafka in production? *</label><textarea id="kafka" required></textarea></div>
+  <div class="field"><label for="else">Anything else we should know?</label><textarea id="else"></textarea></div>
+  <div class="field"><label for="gender">Gender</label><select id="gender"><option value="">Select</option><option>Woman</option><option>Man</option><option>Non-binary</option><option>I would rather not say</option></select></div>
+  <div class="field choice"><label><input type="checkbox" id="terms" required> I agree to the processing of my personal data as described in the Tidewater Health applicant privacy notice, and I understand that I can withdraw this consent at any time. *</label></div>
+  <button type="submit">Submit application</button>
+</form>
+</body>
+</html>

@@ -1,0 +1,201 @@
+import type { FormField } from "@slayply/core";
+import { Button, Check, SelectField, TextArea, TextField } from "@slayply/ui";
+import { type FormEvent, useId, useState } from "react";
+import { CopyButton } from "../../panel/parts.js";
+import { type Row, type Session, valueText } from "./session.js";
+
+const FROM: Record<Exclude<Row["from"], null>, string> = {
+  profile: "From your profile.",
+  saved: "An answer you saved.",
+  written: "Written from your facts and checked against them.",
+  you: "Your answer.",
+  page: "Already on the page. Slayply left it alone.",
+};
+
+const startingValues = ({ value }: Row): string[] =>
+  value?.type === "choose" ? value.options : value?.type === "text" ? [value.text] : [];
+
+/** The control that fits the field: the page's own options, or a box to type in. */
+function Answer({
+  field,
+  values,
+  onChange,
+  error,
+}: {
+  field: FormField;
+  values: string[];
+  onChange: (values: string[]) => void;
+  error: string | null;
+}) {
+  const group = useId();
+  const { kind, options, maxChars } = field;
+  const text = values[0] ?? "";
+  if (kind === "choices" && options.length > 0) {
+    const toggle = (option: string) =>
+      values.includes(option) ? values.filter((value) => value !== option) : [...values, option];
+    return (
+      <fieldset className="choices" aria-label={field.label}>
+        {options.map((option) => (
+          <Check
+            key={option}
+            checked={values.includes(option)}
+            onChange={() => onChange(toggle(option))}
+          >
+            {option}
+          </Check>
+        ))}
+        {error && <p className="sl-field-error">{error}</p>}
+      </fieldset>
+    );
+  }
+  if (kind === "choice" && options.length > 0 && options.length <= 6) {
+    return (
+      <fieldset className="choices" aria-label={field.label}>
+        {options.map((option) => (
+          <Check
+            key={option}
+            type="radio"
+            name={group}
+            checked={text === option}
+            onChange={() => onChange([option])}
+          >
+            {option}
+          </Check>
+        ))}
+        {error && <p className="sl-field-error">{error}</p>}
+      </fieldset>
+    );
+  }
+  if (kind === "choice" && options.length > 0) {
+    return (
+      <SelectField
+        label="Your answer"
+        error={error}
+        value={text}
+        onChange={(event) => onChange([event.target.value])}
+      >
+        <option value="">Choose one</option>
+        {options.map((option) => (
+          <option key={option}>{option}</option>
+        ))}
+      </SelectField>
+    );
+  }
+  const props = {
+    label: "Your answer",
+    error,
+    value: text,
+    hint: maxChars === null ? undefined : `${text.length} of ${maxChars} characters`,
+  };
+  return kind === "longtext" ? (
+    <TextArea {...props} onChange={(event) => onChange([event.target.value])} />
+  ) : (
+    <TextField
+      {...props}
+      inputMode={kind === "number" ? "decimal" : undefined}
+      onChange={(event) => onChange([event.target.value])}
+    />
+  );
+}
+
+/** Asks for the one fact the writer is missing, keeps it, and lets the writer finish. */
+function MissingFact({ row, session }: { row: Row; session: Session }) {
+  const [reply, setReply] = useState("");
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void session.tell(row.field.ref, reply);
+  };
+  return (
+    <form className="editor" onSubmit={submit}>
+      <TextArea
+        label={row.note}
+        hint="Slayply adds this to your facts, then writes the answer."
+        value={reply}
+        onChange={(event) => setReply(event.target.value)}
+      />
+      <div className="actions">
+        <Button type="submit" look="primary" disabled={reply.trim() === ""}>
+          Save and write
+        </Button>
+        <ShowButton row={row} session={session} />
+      </div>
+    </form>
+  );
+}
+
+function ShowButton({ row, session }: { row: Row; session: Session }) {
+  return (
+    <Button look="quiet" onClick={() => void session.reveal(row.field.ref)}>
+      Show on page
+    </Button>
+  );
+}
+
+/** One field, opened: what it holds, where that came from, and everything you can do about it. */
+export function RowEditor({ row, session }: { row: Row; session: Session }) {
+  const { field, status, note, basis, key, from } = row;
+  const [values, setValues] = useState(() => startingValues(row));
+  const [remember, setRemember] = useState(row.topic !== "consent");
+  const [error, setError] = useState<string | null>(null);
+  const [wish, setWish] = useState("");
+  const written = field.kind === "longtext" || from === "written" || status === "held";
+
+  if (status === "missing") return <MissingFact row={row} session={session} />;
+  if (field.kind === "file") {
+    return (
+      <div className="editor">
+        <p>{note || valueText(row.value)}</p>
+        <div className="actions">
+          <ShowButton row={row} session={session} />
+        </div>
+      </div>
+    );
+  }
+
+  const send = (answer: string[]) =>
+    void session.answer(field.ref, answer, remember && key !== null).then(setError);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    send(field.kind === "check" ? ["yes"] : values);
+  };
+  return (
+    <form className="editor" onSubmit={submit}>
+      {field.help && <p className="aside">{field.help}</p>}
+      {note && <p className={status === "held" ? "held-note" : "aside"}>{note}</p>}
+      {field.kind !== "check" && (
+        <Answer field={field} values={values} onChange={setValues} error={error} />
+      )}
+      {key !== null && status === "ask" && (
+        <Check checked={remember} onChange={(event) => setRemember(event.target.checked)}>
+          Remember this for other applications
+        </Check>
+      )}
+      <div className="actions">
+        <Button type="submit" look="primary">
+          {field.kind === "check" ? "Tick it" : status === "filled" ? "Update it" : "Fill it in"}
+        </Button>
+        <ShowButton row={row} session={session} />
+        {values[0] && <CopyButton text={values.join(", ")} />}
+      </div>
+      {from && status === "filled" && <p className="aside">{FROM[from]}</p>}
+      {basis.length > 0 && (
+        <ul className="basis" aria-label="Facts used">
+          {basis.map((fact) => (
+            <li key={fact}>{fact}</li>
+          ))}
+        </ul>
+      )}
+      {written && (
+        <div className="rewrite">
+          <TextField
+            label="Have it written again"
+            placeholder="Shorter, or mention the clinic project"
+            value={wish}
+            onChange={(event) => setWish(event.target.value)}
+          />
+          <Button onClick={() => void session.rewrite(field.ref, wish)}>Write again</Button>
+        </div>
+      )}
+    </form>
+  );
+}

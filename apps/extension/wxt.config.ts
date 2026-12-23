@@ -1,41 +1,26 @@
 import { defineConfig } from "wxt";
-import { EXTENSION_KEY } from "./src/lib/extension-id";
-import { OPTIONAL_HOST_PERMISSIONS } from "./src/lib/manifest-hosts";
-import { isReleaseBuild, resolveRelayUrl } from "./src/lib/relay-url";
-
-// Relay base URL baked in at build time; a release or zip build must name an https one.
-const relayUrl = resolveRelayUrl(
-  process.env.WXT_RELAY_URL,
-  isReleaseBuild(process.env, process.argv),
-);
+import { EXTENSION_KEY } from "./src/extension-id";
+import { OPTIONAL_HOSTS } from "./src/hosts";
 
 export default defineConfig({
   srcDir: "src",
   manifest: {
     name: "Slayply",
     key: EXTENSION_KEY,
-    description: "Turn a job description and its questions into honest, grounded answers.",
-    // activeTab is granted by the user clicking the icon or a context menu item and lets Slayply read
-    // that one tab then; there is no host access granted at install.
-    permissions: ["sidePanel", "storage", "contextMenus", "activeTab", "scripting"],
-    // Nothing is granted at install; see manifest-hosts.ts for what may be asked for, and when.
-    optional_host_permissions: OPTIONAL_HOST_PERMISSIONS,
-    host_permissions: [`${new URL(relayUrl).origin}/*`],
-    action: { default_title: "Capture this job with Slayply" },
-    // Alt+Shift+S does what clicking the icon does. Users can rebind it at chrome://extensions/shortcuts.
+    description:
+      "Fills in a job application in one click, with answers written from your own facts. You check it and press submit.",
+    // `activeTab` lets Slayply read one page when its icon is clicked there, and nothing before that.
+    permissions: ["sidePanel", "storage", "activeTab", "scripting"],
+    optional_host_permissions: OPTIONAL_HOSTS,
+    action: { default_title: "Fill this application with Slayply" },
     commands: {
       _execute_action: {
         suggested_key: { default: "Alt+Shift+S" },
-        description: "Capture this job with Slayply",
+        description: "Fill this application with Slayply",
       },
     },
-    // Blocks remote script and eval. Network access is limited only by host_permissions, which
-    // grants (not restricts) cross-origin fetches; Direct Mode adds the provider host as an optional one.
     content_security_policy: {
       extension_pages: "script-src 'self'; object-src 'self'",
     },
   },
-  vite: () => ({
-    define: { __RELAY_URL__: JSON.stringify(relayUrl) },
-  }),
 });

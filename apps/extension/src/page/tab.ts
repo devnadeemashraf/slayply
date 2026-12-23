@@ -1,0 +1,137 @@
+import { type FillValue, type FormField, isApplicationForm } from "@slayply/core";
+import type { FillFile, FillResult, FrameScan } from "./agent.js";
+import { type JobFacts, jobFacts } from "./job-facts.js";
+import { jobKey } from "./job-source.js";
+
+/** The panel's side of the page agent: injects it, talks to it, and joins its frames into one form. */
+
+export type TabScan = {
+  /** The same for every page of one application. */
+  key: string;
+  url: string;
+  title: string;
+  text: string;
+  facts: JobFacts;
+  fields: FormField[];
+  isForm: boolean;
+  /** Embedded application forms that Chrome does not let the extension read yet. */
+  lockedFrames: string[];
+};
+
+export type Page = {
+  scan(): Promise<TabScan>;
+  fill(ref: string, value: FillValue, file?: FillFile): Promise<boolean>;
+  undo(): Promise<string[]>;
+  reveal(ref: string): Promise<void>;
+};
+
+export type PageProblem = "no-access" | "linkedin";
+export class PageError extends Error {
+  constructor(readonly problem: PageProblem) {
+    super(problem);
+    this.name = "PageError";
+  }
+}
+
+const FORM_HOSTS =
+  /(^|\.)(greenhouse\.io|lever\.co|ashbyhq\.com|workable\.com|gem\.com|myworkdayjobs\.com|icims\.com|smartrecruiters\.com|recruitee\.com|teamtailor\.com|breezy\.hr|personio\.(de|com)|zohorecruit\.(com|in|eu)|rippling\.com|dover\.com|jobvite\.com|bamboohr\.com|applytojob\.com|successfactors\.(com|eu))$/;
+
+export const isLinkedIn = (url: string): boolean =>
+  /^https:\/\/([\w-]+\.)*linkedin\.com\//.test(url);
+
+export type FrameResult = { frameId: number; scan: FrameScan };
+
+/** One form from many frames. The frame that holds the application wins over the page around it. */
+export function joinFrames(frames: readonly FrameResult[]): TabScan {
+  const withRefs = frames.map(({ frameId, scan }) => ({
+    ...scan,
+    frameId,
+    fields: scan.fields.map((field) => ({ ...field, ref: `${frameId}:${field.ref}` })),
+  }));
+  const top = withRefs.find(({ frameId }) => frameId === 0) ?? withRefs[0];
+  if (!top) throw new PageError("no-access");
+  const form = withRefs
+    .filter(({ fields }) => isApplicationForm(fields))
+    .sort((a, b) => b.fields.length - a.fields.length)[0];
+  const main = form ?? top;
+  const longest = [main, top].sort((a, b) => b.text.length - a.text.length)[0] ?? main;
+  const open = new Set(withRefs.map(({ url }) => url));
+  return {
+    key: jobKey(main.url),
+    url: top.url,
+    title: main.title || top.title,
+    text: longest.text,
+    facts: jobFacts({
+      title: main.title,
+      text: longest.text,
+      jsonLd: withRefs.flatMap(({ jsonLd }) => jsonLd),
+      location: main.location || top.location,
+    }),
+    fields: form ? form.fields : withRefs.flatMap(({ fields }) => fields),
+    isForm: form !== undefined,
+    lockedFrames: form
+      ? []
+      : top.frames.filter((url) => !open.has(url) && FORM_HOSTS.test(new URL(url).hostname)),
+  };
+}
+
+export function openTab(tabId: number, options: { linkedin: boolean }): Page {
+  const inFrame = (ref: string) => {
+    const [frame = "0", inner = ""] = ref.split(":");
+    return { target: { tabId, frameIds: [Number(frame)] }, inner };
+  };
+
+  return {
+    async scan() {
+      const { url } = await chrome.tabs.get(tabId);
+      // Chrome only tells an extension the address of a tab it may read.
+      if (!url || !/^https?:/.test(url)) throw new PageError("no-access");
+      if (isLinkedIn(url) && !options.linkedin) throw new PageError("linkedin");
+      const target = { tabId, allFrames: true };
+      try {
+        await chrome.scripting.executeScript({ target, files: ["/page-agent.js"] });
+      } catch {
+        // The browser's own pages, the web store, and tabs that moved on since the click.
+        throw new PageError("no-access");
+      }
+      const results = await chrome.scripting.executeScript({
+        target,
+        func: () => globalThis.slayplyAgent?.scan() ?? null,
+      });
+      return joinFrames(
+        results.flatMap(({ frameId, result }) =>
+          result ? [{ frameId, scan: result as FrameScan }] : [],
+        ),
+      );
+    },
+
+    async fill(ref, value, file) {
+      const { target, inner } = inFrame(ref);
+      const [first] = await chrome.scripting.executeScript({
+        target,
+        func: (command) => globalThis.slayplyAgent?.fill(command) ?? null,
+        args: [{ ref: inner, value, ...(file ? { file } : {}) }],
+      });
+      return (first?.result as FillResult | null)?.ok === true;
+    },
+
+    async undo() {
+      const results = await chrome.scripting.executeScript({
+        target: { tabId, allFrames: true },
+        func: () => globalThis.slayplyAgent?.undo() ?? null,
+      });
+      return results.flatMap(({ frameId, result }) =>
+        ((result as string[] | null) ?? []).map((ref) => `${frameId}:${ref}`),
+      );
+    },
+
+    async reveal(ref) {
+      const { target, inner } = inFrame(ref);
+      await chrome.scripting.executeScript({
+        target,
+        func: (id) => globalThis.slayplyAgent?.reveal(id) ?? null,
+        args: [inner],
+      });
+    },
+  };
+}
