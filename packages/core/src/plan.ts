@@ -170,6 +170,7 @@ export function valueFor(field: FormField, texts: readonly string[]): FillValue 
     const digits = text.replace(/[^\d.]/g, "");
     return digits === "" ? null : { type: "text", text: digits };
   }
+  if (field.kind === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
   if (field.maxChars !== null && text.length > field.maxChars) return null;
   return { type: "text", text };
 }

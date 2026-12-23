@@ -15,7 +15,10 @@ beforeAll(async () => {
 });
 afterAll(() => browser?.close());
 
-async function openForm(name: string): Promise<{
+async function openForm(
+  name: string,
+  url = "https://jobs.example.com/acme/1",
+): Promise<{
   page: Page;
   scan: FrameScan;
   field: (label: string) => FrameScan["fields"][number];
@@ -28,7 +31,7 @@ async function openForm(name: string): Promise<{
       body: readFileSync(new URL(`./forms/${name}.html`, import.meta.url)),
     }),
   );
-  await page.goto("https://jobs.example.com/acme/1");
+  await page.goto(url);
   await page.evaluate(code);
   const scan = await page.evaluate(() =>
     (globalThis.slayplyAgent as NonNullable<typeof slayplyAgent>).scan(),
@@ -55,7 +58,7 @@ async function openForm(name: string): Promise<{
 const text = (value: string): FillValue => ({ type: "text", text: value });
 const choose = (...options: string[]): FillValue => ({ type: "choose", options });
 
-describe("reading a form", () => {
+describe.concurrent("reading a form", () => {
   it("finds every question and none of the traps", async () => {
     const { scan, field } = await openForm("standard");
     expect(scan.fields.map(({ label, kind }) => `${kind}: ${label.slice(0, 40)}`)).toEqual([
@@ -110,7 +113,68 @@ describe("reading a form", () => {
   });
 });
 
-describe("filling a form", () => {
+describe.concurrent("sites with their own way of doing things", () => {
+  const WORKDAY =
+    "https://acme.wd5.myworkdayjobs.com/en-US/Careers/job/Pune/Engineer_R1/apply/applyManually";
+
+  it("works a Workday page: its lists, its search box and its three-part date", async () => {
+    const { page, scan, field, fill } = await openForm("workday", WORKDAY);
+    expect(scan.stage).toBe("form");
+    expect(scan.fields.map(({ label, kind }) => `${kind}: ${label}`)).toEqual([
+      "choice: How Did You Hear About Us?",
+      "choice: Country",
+      "text: First Name",
+      "choice: Have you worked for us before?",
+      "date: When could you start?",
+    ]);
+    expect(field("Country").options).toEqual(["Germany", "India", "Indonesia"]);
+    expect(await fill("Country", choose("India"))).toBe(true);
+    expect(await fill("How Did You Hear", choose("LinkedIn"))).toBe(true);
+    expect(await fill("Have you worked", choose("No"))).toBe(true);
+    expect(await fill("When could you start", text("2027-02-01"))).toBe(true);
+    expect(await fill("When could you start", text("in two weeks"))).toBe(false);
+    expect(
+      await page.evaluate(() => [
+        document.getElementById("country--country")?.textContent,
+        document.querySelector('[data-automation-id="selectedItem"]')?.textContent,
+        ...["mm", "dd", "yyyy"].map(
+          (id) => (document.getElementById(id) as HTMLInputElement).value,
+        ),
+        (globalThis as { submitted?: boolean }).submitted,
+      ]),
+    ).toEqual(["India", "LinkedIn", "02", "01", "2027", undefined]);
+  });
+
+  it("knows a sign-in page and leaves it alone", async () => {
+    const { scan } = await openForm("sign-in", WORKDAY);
+    expect(scan.stage).toBe("sign-in");
+  });
+
+  it("on LinkedIn, reads the job and the open Easy Apply window, and nothing else", async () => {
+    const { page, scan, fill } = await openForm(
+      "linkedin",
+      "https://www.linkedin.com/jobs/view/42/?open=1",
+    );
+    expect(scan.stage).toBe("form");
+    expect(scan.fields.map(({ label }) => label)).toEqual([
+      "Mobile phone number",
+      "How many years of experience do you have with Postgres?",
+    ]);
+    expect(scan.text).toContain("claims pipeline");
+    expect(scan.text).not.toContain("Other Company");
+    expect(await fill("Mobile", text("98765 43210"))).toBe(true);
+    expect(
+      await page.evaluate(() => (globalThis as { submitted?: boolean }).submitted),
+    ).toBeUndefined();
+  });
+
+  it("on LinkedIn, finds no fields while Easy Apply is closed", async () => {
+    const { scan } = await openForm("linkedin", "https://www.linkedin.com/jobs/view/42/");
+    expect(scan.fields).toEqual([]);
+  });
+});
+
+describe.concurrent("filling a form", () => {
   it("fills ordinary fields, and never submits", async () => {
     const { page, fill } = await openForm("standard");
     const file = {

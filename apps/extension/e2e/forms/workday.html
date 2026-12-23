@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Application Questions</title>
+<style>button,input{min-height:20px;min-width:30px}</style>
+<main data-automation-id="applyFlowPage">
+  <h2>My Information</h2>
+  <div data-automation-id="formField-source"><label for="source--source"><span>How Did You Hear About Us?<abbr title="required">*</abbr></span></label>
+    <div data-automation-id="multiSelectContainer"><ul data-automation-id="selectedItemList"></ul><input id="source--source" data-uxi-widget-type="selectinput" placeholder="Search" aria-required="true"></div></div>
+  <div data-automation-id="formField-country"><label for="country--country"><span>Country<abbr title="required">*</abbr></span></label>
+    <button id="country--country" type="button" aria-haspopup="listbox" aria-label="Country Select One Required" value="">Select One</button></div>
+  <div data-automation-id="formField-legalName--firstName"><label for="name--first"><span>First Name<abbr title="required">*</abbr></span></label><input id="name--first" type="text" name="legalName--firstName" aria-required="true"></div>
+  <fieldset data-automation-id="formField-candidateIsPreviousWorker"><legend><label>Have you worked for us before?<abbr title="required">*</abbr></label></legend>
+    <input id="yes" type="radio" name="candidateIsPreviousWorker" value="true"><label for="yes">Yes</label><input id="no" type="radio" name="candidateIsPreviousWorker" value="false"><label for="no">No</label></fieldset>
+  <div data-automation-id="formField-startDate"><label id="start-label"><span>When could you start?</span></label>
+    <div role="group" aria-labelledby="start-label" data-automation-id="dateInputWrapper"><input id="mm" role="spinbutton" aria-label="Month" aria-valuemin="1" aria-valuemax="12"> / <input id="dd" role="spinbutton" aria-label="Day"> / <input id="yyyy" role="spinbutton" aria-label="Year"></div></div>
+</main>
+<footer><button type="button" data-automation-id="pageFooterNextButton" onclick="window.submitted = true">Save and Continue</button></footer>
+<script>
+const popup = (items, choose) => { document.querySelector(".popup")?.remove(); const list = document.createElement("div"); list.className = "popup"; list.setAttribute("role", "listbox"); list.dataset.automationId = "activeListContainer";
+  for (const text of items) { const o = document.createElement("div"); o.setAttribute("role", "option"); o.textContent = text; o.onclick = () => { list.remove(); choose(text); }; list.append(o); } document.body.append(list); };
+const country = document.getElementById("country--country");
+country.onclick = () => popup(["Select One", "Germany", "India", "Indonesia"], (t) => { country.textContent = t; });
+// Like Workday: opens on categories, and only searches when Enter is pressed.
+const source = document.getElementById("source--source");
+source.onclick = () => popup(["Job boards", "Events"], () => popup(["LinkedIn", "Indeed"], pick));
+const pick = (t) => { const li = document.createElement("li"); li.dataset.automationId = "selectedItem"; li.textContent = t; source.previousElementSibling.append(li); source.value = ""; };
+source.onkeydown = (e) => { if (e.key === "Enter") setTimeout(() => popup(["Company website", "LinkedIn", "Indeed"].filter((t) => t.toLowerCase().includes(source.value.toLowerCase())), pick), 50); };
+</script>

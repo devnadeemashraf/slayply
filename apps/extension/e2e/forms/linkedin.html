@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Backend Engineer | Tidewater Health | LinkedIn</title>
+<header><input placeholder="Search" aria-label="Search jobs"></header>
+<main><ul><li>Another job entirely, at Other Company</li></ul>
+<div id="job-details"><h2>About the job</h2><p>Tidewater Health runs billing for 1,400 clinics. You will own the claims pipeline on Postgres, and explain to a clinic why a claim failed while the patient is still there. Kafka helps.</p></div>
+<div><label for="msg">Write a message</label><textarea id="msg"></textarea></div></main>
+<div id="outlet"></div>
+<script>
+if (new URLSearchParams(location.search).has("open")) document.getElementById("outlet").attachShadow({ mode: "open" }).innerHTML = `<div role="dialog" class="jobs-easy-apply-modal" aria-labelledby="t"><h2 id="t">Apply to Tidewater Health</h2><form>
+<label for="p">Mobile phone number</label><input id="p" type="text" required>
+<label for="y">How many years of experience do you have with Postgres?</label><input id="y" type="text" inputmode="numeric" required>
+</form><button onclick="window.submitted = true">Next</button></div>`;
+</script>

@@ -8,7 +8,10 @@ export type Widget =
   | { type: "menu"; element: HTMLElement }
   | { type: "options"; element: Element; many: boolean; options: Option[] }
   | { type: "check"; element: HTMLInputElement }
-  | { type: "file"; element: HTMLInputElement };
+  | { type: "file"; element: HTMLInputElement }
+  /** One date typed into separate boxes. */
+  | { type: "date"; element: Element; parts: DateParts };
+export type DateParts = Partial<Record<"day" | "month" | "year", HTMLInputElement>>;
 export type Option = { element: HTMLElement; label: string };
 
 const IGNORED_INPUTS = /^(hidden|submit|button|image|reset|password|search|range|color)$/;
@@ -109,11 +112,38 @@ function groupOf(input: HTMLInputElement): HTMLInputElement[] {
   return [input];
 }
 
-/** Every question on the page, in the order a person meets them. */
-export function findWidgets(doc: Document): Widget[] {
+const DATE_PART = { day: /^(day|dd)$/i, month: /^(month|mm)$/i, year: /^(year|yyyy)$/i };
+
+/** The boxes of a date asked for as day, month and year, or `null` when it is something else. */
+function datePartsIn(group: Element): DateParts | null {
+  const inputs = [...group.querySelectorAll<HTMLInputElement>("input")].filter(usable);
+  if (inputs.length < 2 || inputs.length > 3) return null;
+  const parts: DateParts = {};
+  for (const input of inputs) {
+    const name = input.getAttribute("aria-label") || input.placeholder;
+    const part = (["day", "month", "year"] as const).find((key) => DATE_PART[key].test(name));
+    if (!part || parts[part]) return null;
+    parts[part] = input;
+  }
+  return parts.year ? parts : null;
+}
+
+/** Workday's search boxes work like a drop-down list but do not say so. */
+const isSearchList = (element: Element): boolean =>
+  element.getAttribute("data-uxi-widget-type") === "selectinput";
+
+/** Every question in that part of the page, in the order a person meets them. */
+export function findWidgets(area: Document | Element): Widget[] {
   const widgets: Widget[] = [];
   const taken = new Set<Element>();
-  for (const root of rootsOf(doc)) {
+  for (const root of rootsOf(area)) {
+    for (const group of root.querySelectorAll('[role="group"], fieldset')) {
+      const parts = datePartsIn(group);
+      if (!parts) continue;
+      for (const input of Object.values(parts)) taken.add(input);
+      widgets.push({ type: "date", element: group, parts });
+    }
+
     // Yes/No drawn as a pair of toggle buttons (Ashby), sometimes over a hidden tick box.
     for (const group of root.querySelectorAll('[role="group"], [role="radiogroup"]')) {
       const buttons = [
@@ -161,7 +191,8 @@ export function findWidgets(doc: Document): Widget[] {
       } else if (
         element.getAttribute("role") === "combobox" ||
         element.tagName === "BUTTON" ||
-        element.getAttribute("aria-autocomplete") === "list"
+        element.getAttribute("aria-autocomplete") === "list" ||
+        isSearchList(element)
       ) {
         widgets.push({ type: "menu", element });
       } else if (element.isContentEditable) {

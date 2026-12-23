@@ -52,7 +52,7 @@ export type Row = {
 export type ApplyState = {
   phase: "idle" | "reading" | "working" | "done";
   /** Why there is no form to show. */
-  problem: PageProblem | "locked" | "not-a-form" | null;
+  problem: PageProblem | "locked" | "sign-in" | "not-a-form" | null;
   lockedFrames: string[];
   page: { url: string; title: string } | null;
   job: JobInfo | null;
@@ -409,13 +409,14 @@ export function createSession(deps: SessionDeps) {
       }
       const seen = deps.memory.has(scan.key);
       set({ page: { url: scan.url, title: scan.facts.title || scan.title } });
-      if (scan.isForm || ((seen || anyway) && scan.fields.length > 0)) {
+      if (scan.isForm || ((seen || anyway) && !scan.signIn && scan.fields.length > 0)) {
         await work(scan.fields, scan);
         return;
       }
+      const problem = scan.signIn ? "sign-in" : "not-a-form";
       set({
         phase: "idle",
-        problem: scan.lockedFrames.length > 0 ? "locked" : "not-a-form",
+        problem: scan.lockedFrames.length > 0 ? "locked" : problem,
         lockedFrames: scan.lockedFrames,
       });
     },

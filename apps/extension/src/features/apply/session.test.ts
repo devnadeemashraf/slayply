@@ -39,6 +39,7 @@ const scan = (extra: Partial<TabScan> = {}): TabScan => ({
   facts: { title: "Backend Engineer", company: "Acme", location: "Pune, India", salary: "" },
   fields: FORM,
   isForm: true,
+  signIn: false,
   lockedFrames: [],
   ...extra,
 });

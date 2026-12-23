@@ -92,6 +92,7 @@ function Answer({
   ) : (
     <TextField
       {...props}
+      type={kind === "date" ? "date" : "text"}
       inputMode={kind === "number" ? "decimal" : undefined}
       onChange={(event) => onChange([event.target.value])}
     />

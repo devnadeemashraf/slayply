@@ -1,3 +1,4 @@
+import { isPlaceholder } from "@slayply/core";
 import { ancestors, byIds, isHidden, key, press, rootsOf, typeInto, until, wait } from "./dom.js";
 
 /**
@@ -66,7 +67,9 @@ async function close(menu: HTMLElement): Promise<void> {
 export async function readMenu(menu: HTMLElement): Promise<string[]> {
   const options = (await open(menu, 500)).map(textOf);
   await close(menu);
-  return [...new Set(options)].slice(0, 400);
+  // A list that is searched by typing opens on suggestions or categories, not on its options.
+  if (menu.dataset.uxiWidgetType === "selectinput") return [];
+  return [...new Set(options)].filter((option) => !isPlaceholder(option)).slice(0, 400);
 }
 
 /** What the list currently shows as chosen, or an empty string. */
@@ -76,11 +79,11 @@ export function chosenIn(menu: HTMLElement): string {
     const text = textOf(menu);
     return /^(select|choose|please select|none selected|pick)\b/i.test(text) ? "" : text;
   }
-  const box = handleOf(menu);
-  const value = box.querySelector(
-    '[class*="singleValue"], [class*="single-value"], [class*="multiValue"], [class*="multi-value"]',
+  const box = menu.closest('[data-automation-id="multiSelectContainer"]') ?? handleOf(menu);
+  const values = box.querySelectorAll(
+    '[class*="singleValue"], [class*="single-value"], [class*="multiValue"], [class*="multi-value"], [data-automation-id="selectedItem"]',
   );
-  return value ? textOf(value) : "";
+  return [...values].map(textOf).join(", ");
 }
 
 export const menuCanSearch = canType;
@@ -101,7 +104,11 @@ export async function chooseInMenu(
     for (const query of new Set([wanted, wanted.split(",")[0]?.trim() ?? wanted])) {
       typeInto(menu as HTMLInputElement, query);
       await wait(150);
-      option = await until(() => pick(optionsFor(menu)), 2500);
+      option = await until(() => pick(optionsFor(menu)), 700);
+      // Some only search once Enter is pressed. Enter in a one-line form field may also submit a
+      // form, so it is kept to lists that say how they work.
+      if (!option && menu.dataset.uxiWidgetType === "selectinput") key(menu, "Enter");
+      option ??= await until(() => pick(optionsFor(menu)), 1800);
       if (option) break;
     }
   }
@@ -122,8 +129,10 @@ export async function chooseInMenu(
 }
 
 export async function clearMenu(menu: HTMLElement): Promise<void> {
-  const box = handleOf(menu);
-  const clear = box.querySelector<HTMLElement>('[class*="clear"], [aria-label*="clear" i]');
+  const box = menu.closest('[data-automation-id="multiSelectContainer"]') ?? handleOf(menu);
+  const clear = box.querySelector<HTMLElement>(
+    '[class*="clear"], [aria-label*="clear" i], [data-automation-id="DELETE_charm"]',
+  );
   if (clear) press(clear);
   else if (canType(menu)) {
     typeInto(menu as HTMLInputElement, "");

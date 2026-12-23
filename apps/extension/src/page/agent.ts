@@ -9,9 +9,10 @@ import {
 } from "@slayply/core";
 import { ancestors, key, press, typeInto, until, wait } from "./dom.js";
 import { jobSourceFor, pageText, readRemoteJob, structuredData } from "./job-source.js";
-import { describe, kindOf } from "./labels.js";
+import { describe, kindOf, partsOf } from "./labels.js";
 import { chooseInMenu, chosenIn, clearMenu, menuCanSearch, readMenu } from "./menus.js";
-import { findWidgets, type Widget } from "./widgets.js";
+import { formArea, type Stage, stageOf } from "./stage.js";
+import { type DateParts, findWidgets, type Widget } from "./widgets.js";
 
 /**
  * Runs inside the page, in the extension's own isolated world. It reads the form and fills the
@@ -19,7 +20,11 @@ import { findWidgets, type Widget } from "./widgets.js";
  * these files clicks a submit button or touches a captcha.
  */
 
-export type FrameScan = Omit<PageScan, "lockedFrames"> & { frames: string[]; location: string };
+export type FrameScan = Omit<PageScan, "lockedFrames"> & {
+  frames: string[];
+  location: string;
+  stage: Stage;
+};
 export type FillFile = { name: string; type: string; base64: string };
 export type FillCommand = { ref: string; value: FillValue; file?: FillFile };
 export type FillResult = { ref: string; ok: boolean };
@@ -58,6 +63,8 @@ function hasValue(widget: Widget): boolean {
       return widget.element.checked;
     case "file":
       return (widget.element.files?.length ?? 0) > 0;
+    case "date":
+      return Object.values(widget.parts).every((part) => part.value.trim() !== "");
   }
 }
 
@@ -67,13 +74,11 @@ const isOn = (element: HTMLElement): boolean =>
   element.getAttribute("aria-checked") === "true";
 
 function look(): { widget: Widget; ref: string; description: ReturnType<typeof describe> }[] {
-  const widgets = findWidgets(document);
-  const elements = widgets.flatMap((widget) =>
-    widget.type === "options" ? widget.options.map(({ element }) => element) : [widget.element],
-  );
+  const area = formArea(document);
+  const widgets = area ? findWidgets(area) : [];
+  const elements = widgets.flatMap(partsOf);
   return widgets.map((widget) => {
-    const anchor =
-      widget.type === "options" ? (widget.options[0]?.element ?? widget.element) : widget.element;
+    const anchor = partsOf(widget)[0] ?? widget.element;
     const description = describe(widget, elements);
     const ref = refFor(anchor);
     known.set(ref, { widget, label: description.label, kind: kindOf(widget) });
@@ -85,7 +90,10 @@ function look(): { widget: Widget; ref: string; description: ReturnType<typeof d
 const FORM_WAIT_MS = 2500;
 
 async function scan(): Promise<FrameScan> {
-  await until(() => (findWidgets(document).length > 0 ? true : null), FORM_WAIT_MS);
+  await until(() => {
+    const area = formArea(document);
+    return area && findWidgets(area).length > 0 ? true : null;
+  }, FORM_WAIT_MS);
   const fields: FormField[] = [];
   for (const { widget, ref, description } of look()) {
     const filled = hasValue(widget);
@@ -121,6 +129,7 @@ async function scan(): Promise<FrameScan> {
       document.querySelector<HTMLMetaElement>('meta[property="og:site_name"]')?.content.trim() ??
       "",
     location: remote?.location ?? "",
+    stage: stageOf(document),
     fields,
     frames: [...document.querySelectorAll("iframe")]
       .filter(
@@ -134,9 +143,7 @@ async function scan(): Promise<FrameScan> {
 function resolve(ref: string): Widget | null {
   const entry = known.get(ref);
   if (!entry) return null;
-  const alive =
-    entry.widget.type === "options" ? entry.widget.options[0]?.element : entry.widget.element;
-  if (alive?.isConnected) return entry.widget;
+  if (partsOf(entry.widget)[0]?.isConnected) return entry.widget;
   const again = look().filter(
     ({ widget, description }) => kindOf(widget) === entry.kind && description.label === entry.label,
   );
@@ -204,6 +211,22 @@ async function pickSuggestion(
   return false;
 }
 
+/** Types a date such as 2027-02-01 into its boxes, as much of it as the form asks for. */
+async function setDate(parts: DateParts, text: string): Promise<boolean> {
+  const date = /^(?<year>\d{4})-(?<month>\d{2})(?:-(?<day>\d{2}))?$/.exec(text.trim())?.groups;
+  if (!date) return false;
+  const names = Object.keys(parts) as (keyof DateParts)[];
+  if (names.some((name) => !date[name])) return false;
+  for (const name of names) {
+    const input = parts[name] as HTMLInputElement;
+    input.focus({ preventScroll: true });
+    typeInto(input, date[name] as string);
+    leave(input);
+  }
+  await wait(20);
+  return names.every((name) => Number(parts[name]?.value) === Number(date[name]));
+}
+
 async function apply(widget: Widget, { value, file }: FillCommand): Promise<boolean> {
   if (widget.type === "file") {
     if (value.type !== "file" || !file) return false;
@@ -236,6 +259,7 @@ async function apply(widget: Widget, { value, file }: FillCommand): Promise<bool
         (element.type === "tel" && now !== "" && digits(value.text).endsWith(digits(now).slice(-7)))
       );
     }
+    if (widget.type === "date") return setDate(widget.parts, value.text);
     if (widget.type === "rich") {
       widget.element.focus({ preventScroll: true });
       document.execCommand("selectAll");
@@ -340,6 +364,11 @@ async function clear(widget: Widget): Promise<void> {
       } else {
         await setOn(element, false);
       }
+    }
+  } else if (widget.type === "date") {
+    for (const part of Object.values(widget.parts)) {
+      typeInto(part, "");
+      leave(part);
     }
   } else if (widget.type === "file") {
     widget.element.value = "";

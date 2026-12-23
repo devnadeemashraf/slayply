@@ -250,6 +250,13 @@ function Nothing({
       <Button onClick={onSettings}>Open Settings</Button>,
     );
   }
+  if (state.problem === "sign-in") {
+    return show(
+      "Sign in first",
+      "This site wants an account before it shows the form. Slayply never reads or fills passwords. Once the form is open, click the Slayply icon again.",
+      fill,
+    );
+  }
   if (state.problem === "not-a-form") {
     return show(
       "No application form on this page",

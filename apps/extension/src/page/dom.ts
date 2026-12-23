@@ -60,11 +60,11 @@ export function readText(root: Element, skip?: (element: Element) => boolean): s
   return tidyText(text);
 }
 
-/** The document and every open shadow root inside it. */
-export function rootsOf(doc: Document): (Document | ShadowRoot)[] {
-  const roots: (Document | ShadowRoot)[] = [doc];
-  for (let i = 0; i < roots.length && roots.length < 30; i++) {
-    for (const element of (roots[i] as Document | ShadowRoot).querySelectorAll("*")) {
+/** A part of the page and every open shadow root inside it. */
+export function rootsOf(area: Document | Element): (Document | Element | ShadowRoot)[] {
+  const roots: (Document | Element | ShadowRoot)[] = [area];
+  for (let i = 0; i < roots.length && roots.length < 200; i++) {
+    for (const element of roots[i]?.querySelectorAll("*") ?? []) {
       if (element.shadowRoot) roots.push(element.shadowRoot);
     }
   }

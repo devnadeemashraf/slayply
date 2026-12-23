@@ -14,6 +14,8 @@ export type TabScan = {
   facts: JobFacts;
   fields: FormField[];
   isForm: boolean;
+  /** The site wants the person to sign in before it shows the form. */
+  signIn: boolean;
   /** Embedded application forms that Chrome does not let the extension read yet. */
   lockedFrames: string[];
 };
@@ -34,7 +36,7 @@ export class PageError extends Error {
 }
 
 const FORM_HOSTS =
-  /(^|\.)(greenhouse\.io|lever\.co|ashbyhq\.com|workable\.com|gem\.com|myworkdayjobs\.com|icims\.com|smartrecruiters\.com|recruitee\.com|teamtailor\.com|breezy\.hr|personio\.(de|com)|zohorecruit\.(com|in|eu)|rippling\.com|dover\.com|jobvite\.com|bamboohr\.com|applytojob\.com|successfactors\.(com|eu))$/;
+  /(^|\.)(greenhouse\.io|lever\.co|ashbyhq\.com|workable\.com|gem\.com|myworkdayjobs\.com|myworkdaysite\.com|icims\.com|smartrecruiters\.com|recruitee\.com|teamtailor\.com|breezy\.hr|personio\.(de|com)|zohorecruit\.(com|in|eu)|rippling\.com|dover\.com|jobvite\.com|bamboohr\.com|applytojob\.com|successfactors\.(com|eu))$/;
 
 export const isLinkedIn = (url: string): boolean =>
   /^https:\/\/([\w-]+\.)*linkedin\.com\//.test(url);
@@ -51,7 +53,11 @@ export function joinFrames(frames: readonly FrameResult[]): TabScan {
   const top = withRefs.find(({ frameId }) => frameId === 0) ?? withRefs[0];
   if (!top) throw new PageError("no-access");
   const form = withRefs
-    .filter(({ fields }) => isApplicationForm(fields))
+    .filter(
+      ({ fields, stage }) =>
+        stage !== "sign-in" &&
+        (isApplicationForm(fields) || (stage === "form" && fields.length > 0)),
+    )
     .sort((a, b) => b.fields.length - a.fields.length)[0];
   const main = form ?? top;
   const longest = [main, top].sort((a, b) => b.text.length - a.text.length)[0] ?? main;
@@ -69,6 +75,7 @@ export function joinFrames(frames: readonly FrameResult[]): TabScan {
     }),
     fields: form ? form.fields : withRefs.flatMap(({ fields }) => fields),
     isForm: form !== undefined,
+    signIn: form === undefined && withRefs.some(({ stage }) => stage === "sign-in"),
     lockedFrames: form
       ? []
       : top.frames.filter((url) => !open.has(url) && FORM_HOSTS.test(new URL(url).hostname)),

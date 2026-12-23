@@ -27,6 +27,7 @@ const frame = (frameId: number, extra: Partial<FrameScan> = {}): FrameResult => 
     location: "",
     fields: [],
     frames: [],
+    stage: "unknown",
     ...extra,
   },
 });
@@ -53,6 +54,17 @@ describe("joinFrames", () => {
 
   it("does not report frames once it has a form", () => {
     expect(joinFrames([frame(0, { fields: FORM, frames: [EMBED] })]).lockedFrames).toEqual([]);
+  });
+
+  it("takes a later page of an application, which asks for no name or email", () => {
+    const questions = [field("1", "Have you used Kafka?")];
+    expect(joinFrames([frame(0, { stage: "form", fields: questions })]).isForm).toBe(true);
+    expect(joinFrames([frame(0, { fields: questions })]).isForm).toBe(false);
+  });
+
+  it("never treats a sign-in page as the application", () => {
+    const joined = joinFrames([frame(0, { stage: "sign-in", fields: FORM })]);
+    expect(joined).toMatchObject({ isForm: false, signIn: true });
   });
 
   it("fails clearly when Chrome returned nothing", () => {

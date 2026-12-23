@@ -15,8 +15,12 @@ const LIMIT =
 const isError = (element: Element): boolean =>
   /(^|[-_ ])(error|invalid)/i.test(`${element.id} ${element.getAttribute("class") ?? ""}`);
 
-const partsOf = (widget: Widget): Element[] =>
-  widget.type === "options" ? widget.options.map(({ element }) => element) : [widget.element];
+/** The controls that make up one question. */
+export function partsOf(widget: Widget): Element[] {
+  if (widget.type === "options") return widget.options.map(({ element }) => element);
+  if (widget.type === "date") return Object.values(widget.parts);
+  return [widget.element];
+}
 
 /** Text that belongs to the answer rather than to the question. */
 function ownText(widget: Widget): (element: Element) => boolean {
@@ -44,7 +48,7 @@ function nearbyText(widget: Widget, others: readonly Element[]): string {
   const own = ownText(widget);
   const parts = partsOf(widget);
   let below: Element = widget.element;
-  const start = widget.type === "options" ? [widget.element] : [];
+  const start = widget.type === "options" || widget.type === "date" ? [widget.element] : [];
   for (const parent of [...start, ...ancestors(widget.element, 7)]) {
     const crowded = others.some((element) => parent.contains(element) && !parts.includes(element));
     if (crowded) {
@@ -189,6 +193,8 @@ export function kindOf(widget: Widget): FieldKind {
       return widget.many ? "choices" : "choice";
     case "check":
       return "check";
+    case "date":
+      return "date";
     case "file":
       return "file";
     case "text": {
