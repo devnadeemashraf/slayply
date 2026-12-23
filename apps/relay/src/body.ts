@@ -1,6 +1,5 @@
 export type BodyResult =
-  | { ok: true; text: string }
-  | { ok: false; reason: "too_large" | "invalid_encoding" | "timeout" };
+  { ok: true; text: string } | { ok: false; reason: "too_large" | "invalid_encoding" | "timeout" };
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
 

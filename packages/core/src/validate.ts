@@ -30,8 +30,7 @@ export type ResponseValidationFailure = ValidationFailure & {
 };
 
 export type ResponseValidationResult =
-  | ValidationSuccess<GenerateResponse>
-  | ResponseValidationFailure;
+  ValidationSuccess<GenerateResponse> | ResponseValidationFailure;
 
 function fail(rawInput: unknown, issues: ValidationIssue[]): ValidationFailure {
   return { success: false, issues, rawInput };

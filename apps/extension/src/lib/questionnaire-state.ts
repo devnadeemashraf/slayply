@@ -227,8 +227,7 @@ export function exportAnswersJson(answers: ContextAnswers): string {
 }
 
 export type AnswersImport =
-  | { ok: true; answers: ContextAnswers; summary: string }
-  | { ok: false; message: string };
+  { ok: true; answers: ContextAnswers; summary: string } | { ok: false; message: string };
 
 const MAX_IMPORT_CHARS = 1_000_000;
 

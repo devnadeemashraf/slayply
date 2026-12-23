@@ -520,8 +520,7 @@ export type CompiledContext = {
 };
 
 export type MergeResult =
-  | { ok: true; profile: StoredProfile; warnings: string[] }
-  | { ok: false; message: string };
+  { ok: true; profile: StoredProfile; warnings: string[] } | { ok: false; message: string };
 
 /**
  * Gives compiled items their IDs. Order of preference: unchanged text keeps its ID (so a reorder

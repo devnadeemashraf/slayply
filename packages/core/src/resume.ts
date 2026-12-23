@@ -149,8 +149,7 @@ export function itemsToText(items: readonly PdfTextItem[], pageWidth: number): s
 }
 
 export type AssembledResume =
-  | { ok: true; text: string; truncated: boolean }
-  | { ok: false; reason: "no-text" };
+  { ok: true; text: string; truncated: boolean } | { ok: false; reason: "no-text" };
 
 function cutAtLimit(text: string, limit: number): string {
   if (text.length <= limit) return text;

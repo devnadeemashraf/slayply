@@ -44,8 +44,7 @@ export type Backup = {
 };
 
 export type ImportResult =
-  | { ok: true; resumes: number; fits: number; jobs: number }
-  | { ok: false; message: string };
+  { ok: true; resumes: number; fits: number; jobs: number } | { ok: false; message: string };
 
 type Envelope = {
   exportedAt: string;

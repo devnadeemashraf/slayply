@@ -15,14 +15,7 @@ export type Use =
   | "local_only";
 
 export type Control =
-  | "text"
-  | "longtext"
-  | "select"
-  | "multiselect"
-  | "month"
-  | "monthOrPresent"
-  | "number"
-  | "list";
+  "text" | "longtext" | "select" | "multiselect" | "month" | "monthOrPresent" | "number" | "list";
 
 export type QuestionDef = {
   /** Field name inside the section (or inside the entry, for a repeatable section). */

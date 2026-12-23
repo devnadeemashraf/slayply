@@ -40,12 +40,7 @@ export type ProviderAdapter = {
 };
 
 export type ProviderErrorKind =
-  | "auth"
-  | "rate_limit"
-  | "overloaded"
-  | "invalid_request"
-  | "upstream"
-  | "network";
+  "auth" | "rate_limit" | "overloaded" | "invalid_request" | "upstream" | "network";
 
 /** Provider failure with a stable kind. The message is ours and never carries upstream text. */
 export class ProviderError extends Error {

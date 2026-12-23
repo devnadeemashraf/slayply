@@ -1,5 +1,9 @@
 packages:
   - "apps/*"
   - "packages/*"
-minimumReleaseAgeExclude:
-  - '@types/node@26.6.6'
+# Transitive packages with published advisories, held at the first patched version until the packages
+# that pull them in (wxt, linkedom) move on their own.
+overrides:
+  vite: "^8.3.7"
+  css-what: "^8.1.0"
+  domutils: "^4.1.0"
