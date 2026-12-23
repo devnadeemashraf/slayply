@@ -39,6 +39,11 @@ html {
   --space-5: 24px;
   --space-6: 40px;
   --radius: 3px;
+  /* The website's shell, yellow in both themes. */
+  --poster: #ffcc00;
+  --poster-ink: #191713;
+  --poster-line: #c79f00;
+  --poster-held: #b80f2a;
   --dur-fast: 120ms;
   --dur-base: 220ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

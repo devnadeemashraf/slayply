@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Slayply: fill in a job application with one click</title>
     <meta name="description" content="A free Chrome extension that reads a job application, writes answers from your own facts and fills the form in. You check it and press submit." />
-    <meta name="theme-color" content="#ffcc00" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#2b240a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffcc00" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="components.css" />
@@ -39,14 +38,15 @@
 
     <main>
       <figure class="wide film">
-        <video src="media/demo.webm" poster="media/demo.png" width="1280" height="800" controls muted loop playsinline preload="metadata" aria-label="Slayply filling in a job application: contact details, resume and two written answers go in, and five questions are left for the person."></video>
+        <video class="film-window" src="media/demo.webm" poster="media/demo.png" width="1280" height="800" controls muted loop playsinline preload="metadata" aria-label="Slayply filling in a job application: contact details, resume and two written answers go in, and five questions are left for the person."></video>
+        <video class="film-panel" src="media/demo-panel.webm" poster="media/demo-panel.png" width="762" height="1512" controls muted loop playsinline preload="metadata" aria-label="Slayply's panel while it fills in a job application: its barcode fills up field by field, and five questions are left for the person."></video>
         <figcaption>
           The real extension on a made-up application. The AI's replies are scripted for the film.
         </figcaption>
       </figure>
 
       <section class="wide">
-        <h2>Every field ends up in one of four states</h2>
+        <h2>Every field shows one of four states</h2>
         <p class="lead">
           The panel draws the form as a barcode, one bar for each field. You can see what is left at
           a glance, and a click on a bar takes you to its field.
@@ -119,7 +119,15 @@
                 <td>Into the form, and never to the AI</td>
               </tr>
               <tr>
-                <th scope="row">Your API key, resume file and saved jobs</th>
+                <th scope="row">Your resume</th>
+                <td>The file goes into the form. Its text, without contact details, goes to your AI provider</td>
+              </tr>
+              <tr>
+                <th scope="row">Your API key</th>
+                <td>To the AI provider it belongs to, with each request</td>
+              </tr>
+              <tr>
+                <th scope="row">Your saved jobs</th>
                 <td>They stay in your browser. There is no Slayply server or account</td>
               </tr>
             </tbody>

@@ -126,10 +126,11 @@ function Rows({ state, session }: { state: ApplyState; session: Session }) {
   const pick = (ref: string) => {
     setPicked(ref);
     void session.reveal(ref);
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     requestAnimationFrame(() =>
       list.current
         ?.querySelector(`[id="row-${ref}"]`)
-        ?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+        ?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" }),
     );
   };
   const rest = rows.filter((row) => !needsPerson(row));
@@ -194,7 +195,10 @@ function Foot({ state, session }: { state: ApplyState; session: Session }) {
       {submitted ? (
         <p role="status">Marked as applied in Jobs.</p>
       ) : (
-        <Button look="primary" onClick={() => void session.submitted()}>
+        <Button
+          look={rows.some(needsPerson) ? undefined : "primary"}
+          onClick={() => void session.submitted()}
+        >
           I submitted it
         </Button>
       )}

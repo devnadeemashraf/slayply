@@ -15,6 +15,15 @@ body {
   margin-inline: auto;
 }
 
+/* The site is yellow in both themes; only the white counter follows the system. */
+.shell,
+.film::before {
+  --shell: var(--poster);
+  --shell-ink: var(--poster-ink);
+  --shell-line: var(--poster-line);
+  --held: var(--poster-held);
+}
+
 .shell {
   background: var(--shell);
   color: var(--shell-ink);
@@ -173,6 +182,16 @@ h1 {
   animation-delay: 820ms;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .barcode i {
+    animation: none;
+  }
+}
+
 @keyframes fill {
   from {
     clip-path: inset(0 0 38%);
@@ -208,6 +227,11 @@ main {
   position: relative;
   z-index: 0;
   overflow-x: clip;
+}
+
+/* A phone gets the panel on its own, because the whole window would be too small to read. */
+.film .film-panel {
+  display: none;
 }
 
 .film video {
@@ -304,7 +328,7 @@ h2 + * {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 371px;
   gap: clamp(32px, 6vw, 88px);
-  align-items: center;
+  align-items: start;
 }
 
 .evidence p + p,
@@ -512,6 +536,14 @@ code {
 
   .evidence img {
     max-width: 371px;
+  }
+
+  .film .film-window {
+    display: none;
+  }
+
+  .film .film-panel {
+    display: block;
   }
 
   th,

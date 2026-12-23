@@ -90,7 +90,9 @@ There is no Slayply server. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) has t
 | The job post, the form's open questions, and your profile's facts | To the AI provider you chose, with your own key |
 | Your email, phone, address and links | Into the form, never to the AI |
 | Your answers to personal and legal questions | Into the form, never to the AI |
-| Your API key, resume file and saved jobs | They stay in your browser |
+| Your resume | The file goes into the form. Its text, without contact details, goes to your AI provider |
+| Your API key | To the AI provider it belongs to, with each request |
+| Your saved jobs | They stay in your browser |
 
 No accounts, no analytics, no tracking. Nothing is granted at install beyond the page you click. Details are on the [privacy page](https://slayply-site.onrender.com/privacy.html).
 

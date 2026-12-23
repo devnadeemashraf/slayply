@@ -21,7 +21,15 @@ const VIEW = { job: { width: 899, height: 756 }, panel: { width: 381, height: 75
 const ICON = { x: 1246, y: 26 };
 
 type Point = { x: number; y: number };
-type Frame = { job: string; panel: string; cursor: Point; pressed: boolean; at: number };
+type Frame = {
+  job: string;
+  panel: string;
+  /** The panel at twice the size, for the film that phones get. */
+  sharp: Buffer;
+  cursor: Point;
+  pressed: boolean;
+  at: number;
+};
 
 const between = (a: Point, b: Point, part: number): Point => {
   const eased = 1 - (1 - part) ** 3;
@@ -34,6 +42,12 @@ it("records the demo", async () => {
   const run = await openPanel({ delayMs: 1600 });
   const { job, panel, context } = run;
   const frames: Frame[] = [];
+  const browser = await context.newCDPSession(panel);
+  const sharpPanel = async (format: "png" | "jpeg") => {
+    const clip = { x: 0, y: 0, ...VIEW.panel, scale: 2 };
+    const { data } = await browser.send("Page.captureScreenshot", { format, clip });
+    return Buffer.from(data, "base64");
+  };
   let cursor: Point = { x: 560, y: 520 };
   let clock = 0;
 
@@ -48,10 +62,12 @@ it("records the demo", async () => {
         window.scrollTo(0, window.scrollY + (goal - window.scrollY) * 0.3);
       });
       const [jobShot, panelShot] = await Promise.all([job.screenshot(), panel.screenshot()]);
+      const sharp = await sharpPanel("jpeg");
       cursor = between(from, to, Math.min(1, (clock - start) / Math.max(1, ms - 200)));
       frames.push({
         job: jobShot.toString("base64"),
         panel: panelShot.toString("base64"),
+        sharp,
         cursor,
         pressed: options.pressed ?? false,
         at: clock,
@@ -88,6 +104,7 @@ it("records the demo", async () => {
     while (await panel.getByRole("button", { name: "Stop" }).isVisible()) await film(300);
     await film(1800, { x: 1010, y: 520 });
     const still = frames.length - 1;
+    writeFileSync(join(SITE, "demo-panel.png"), await sharpPanel("png"));
 
     const reply = panel.getByLabel("Your answer").first();
     await reply.click();
@@ -131,7 +148,11 @@ it("records the demo", async () => {
     await stage.setContent(
       readFileSync(at("./stage.html"), "utf8").replace("ICON", `data:image/png;base64,${icon}`),
     );
-    const compose = async (frame: Frame, type: "png" | "jpeg", withCursor = true) => {
+    const compose = async (
+      frame: Omit<Frame, "sharp">,
+      type: "png" | "jpeg",
+      withCursor = true,
+    ) => {
       await stage.evaluate(
         async ({ job, panel, cursor, pressed, withCursor }) => {
           const image = (id: string) => document.getElementById(id) as HTMLImageElement;
@@ -143,7 +164,7 @@ it("records the demo", async () => {
           pointer.style.transform = `translate(${cursor.x}px, ${cursor.y}px)`;
           pointer.style.display = withCursor ? "" : "none";
         },
-        { ...frame, withCursor },
+        { ...frame, sharp: undefined, withCursor },
       );
       return stage.screenshot(type === "png" ? {} : { type, quality: 95 });
     };
@@ -151,6 +172,8 @@ it("records the demo", async () => {
     const pictures: Buffer[] = [];
     for (const frame of frames) pictures.push(await compose(frame, "jpeg"));
     writeFileSync(join(SITE, "demo.webm"), encodeVideo(pictures, frames));
+    const portrait = frames.map(({ sharp }) => sharp);
+    writeFileSync(join(SITE, "demo-panel.webm"), encodeVideo(portrait, frames));
     writeFileSync(join(DOCS, "demo.gif"), await encodeGif(stage, pictures, frames));
     const poster = await compose(frames[still] as Frame, "png", false);
     writeFileSync(join(SITE, "demo.png"), poster);

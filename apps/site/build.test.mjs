@@ -14,7 +14,13 @@ const pages = ["index.html", "privacy.html"];
 const REPO_URL = "https://github.com/devnadeemashraf/slayply/";
 
 test("build copies every page, the stylesheets, the font and the film", () => {
-  const files = ["style.css", "theme.css", "components.css", "media/demo.webm", "media/demo.png"];
+  const files = [
+    "style.css",
+    "theme.css",
+    "components.css",
+    "media/demo.webm",
+    "media/demo-panel.webm",
+  ];
   for (const file of [...pages, ...files]) assert.ok(fs.existsSync(path.join(out, file)), file);
   for (const [, font] of read("theme.css").matchAll(/url\("([^"]+)"\)/g)) {
     assert.ok(fs.existsSync(path.join(out, font)), font);
@@ -120,4 +126,12 @@ test("the film never plays by itself, and says its AI replies are scripted", () 
   const html = read("index.html").replace(/\s+/g, " ");
   assert.doesNotMatch(html, /<video[^>]*\sautoplay/);
   assert.match(html, /replies are scripted for the film/);
+});
+
+test("nothing moves for someone who asked for less motion", () => {
+  const rule = /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n\}/.exec(
+    read("style.css"),
+  )?.[0];
+  assert.match(rule ?? "", /scroll-behavior: auto/);
+  assert.match(rule ?? "", /animation: none/);
 });

@@ -1,4 +1,4 @@
-import type { FormField } from "@slayply/core";
+import { type FormField, isSensitive } from "@slayply/core";
 import { Button, Check, SelectField, TextArea, TextField } from "@slayply/ui";
 import { type FormEvent, useId, useState } from "react";
 import { CopyButton } from "../../panel/parts.js";
@@ -139,6 +139,8 @@ export function RowEditor({ row, session }: { row: Row; session: Session }) {
   const [remember, setRemember] = useState(row.topic !== "consent");
   const [error, setError] = useState<string | null>(null);
   const [wish, setWish] = useState("");
+  // An open box and "Remember this" already say that the profile has no answer yet.
+  const plain = status === "ask" && key !== null && row.topic !== null && !isSensitive(row.topic);
   const written = field.kind === "longtext" || from === "written" || status === "held";
 
   if (status === "missing") return <MissingFact row={row} session={session} />;
@@ -162,7 +164,7 @@ export function RowEditor({ row, session }: { row: Row; session: Session }) {
   return (
     <form className="editor" onSubmit={submit}>
       {field.help && <p className="aside">{field.help}</p>}
-      {note && <p className={status === "held" ? "held-note" : "aside"}>{note}</p>}
+      {note && !plain && <p className={status === "held" ? "held-note" : "aside"}>{note}</p>}
       {field.kind !== "check" && (
         <Answer field={field} values={values} onChange={setValues} error={error} />
       )}
@@ -190,7 +192,7 @@ export function RowEditor({ row, session }: { row: Row; session: Session }) {
         <div className="rewrite">
           <TextField
             label="Have it written again"
-            placeholder="Shorter, or mention the clinic project"
+            placeholder="Make it shorter"
             value={wish}
             onChange={(event) => setWish(event.target.value)}
           />

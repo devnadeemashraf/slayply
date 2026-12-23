@@ -248,8 +248,6 @@ export function planField(
     key,
     why:
       WHY[topic] ??
-      (isSensitive(topic)
-        ? "Personal, so only you can answer."
-        : "Not in your profile yet. Slayply will remember it."),
+      (isSensitive(topic) ? "Personal, so only you can answer." : "Not in your profile yet."),
   };
 }

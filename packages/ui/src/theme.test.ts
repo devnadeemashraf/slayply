@@ -53,6 +53,21 @@ describe("themes", () => {
     expect(tokensOf('html:not([data-theme="light"])')).toEqual(tokensOf('html[data-theme="dark"]'));
   });
 
+  it("keeps the website's yellow the same as the panel's, with readable ink on it", () => {
+    const site = tokensOf("html {");
+    const panel = tokensOf('html[data-theme="light"]');
+    for (const [poster, name] of [
+      ["--poster", "--shell"],
+      ["--poster-ink", "--shell-ink"],
+      ["--poster-line", "--shell-line"],
+      ["--poster-held", "--held"],
+    ] as const) {
+      expect(site[poster], poster).toBe(panel[name]);
+    }
+    expect(contrastRatio(site["--poster-ink"] ?? "", site["--poster"] ?? "")).toBeGreaterThan(4.5);
+    expect(contrastRatio(site["--poster-held"] ?? "", site["--poster"] ?? "")).toBeGreaterThan(3);
+  });
+
   it("gives dark every token light has", () => {
     expect(Object.keys(tokensOf('html[data-theme="dark"]'))).toEqual(
       Object.keys(tokensOf('html[data-theme="light"]')),
