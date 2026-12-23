@@ -3,110 +3,234 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Slayply</title>
-    <meta
-      name="description"
-      content="Turn a job description and its questions into honest answers grounded in your own facts."
-    />
+    <title>Slayply: fill in a job application with one click</title>
+    <meta name="description" content="A free Chrome extension that reads a job application, writes answers from your own facts and fills the form in. You check it and press submit." />
+    <meta name="theme-color" content="#ffcc00" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#2b240a" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="components.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <nav><a href="index.html">Slayply</a><a href="privacy.html">Privacy</a><a href="#disclaimer">Disclaimer</a></nav>
+    <header class="shell">
+      <nav class="wide" aria-label="Site">
+        <a class="name" href="index.html">Slayply</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/devnadeemashraf/slayply/">Source code</a>
+      </nav>
+      <div class="wide opening">
+        <h1>One click fills in the application. You press submit.</h1>
+        <div class="offer">
+          <p>
+            Slayply learns about you once, from your resume and a few questions. On a job
+            application it reads the job, writes an answer to each question from your own facts, and
+            fills the form in.
+          </p>
+          <p class="actions">
+            <a class="sl-btn sl-btn-primary" href="https://github.com/devnadeemashraf/slayply/releases/latest/download/slayply-extension.zip">Download for Chrome</a>
+            <a id="release-link" href="https://github.com/devnadeemashraf/slayply/releases/latest">See the latest release</a>
+          </p>
+          <p>Free and open source. It runs on your own Claude, OpenAI or Gemini key.</p>
+        </div>
+      </div>
+      <div class="barcode" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="held"></i><i class="held"></i><i></i><i></i><i class="held"></i><i class="short"></i><i class="held"></i><i class="held"></i></div>
+    </header>
+
     <main>
-      <h1>Honest answers to job application questions</h1>
-      <p class="lede">
-        Slayply is a Chrome side panel. Give it a job description and the questions, and it drafts
-        answers using only facts you saved about yourself, with every claim traceable to its source.
-      </p>
-      <p>
-        <a class="download" href="https://github.com/devnadeemashraf/slayply/releases/latest/download/slayply-extension.zip">Download the extension (zip)</a>
-        <br />
-        <a id="release-link" class="muted" href="https://github.com/devnadeemashraf/slayply/releases/latest">See the latest release</a>
-      </p>
-      <p class="muted">
-        Free and unofficial. It has had one real test (answer generation with a Gemini key) and little else, so expect rough edges.
-        Read the <a href="#disclaimer">disclaimer</a> first.
-      </p>
-      <h2>What it does</h2>
-      <ul>
-        <li>Keeps your profile, resumes and saved jobs in your browser only.</li>
-        <li>Drafts answers, cover letters and messages with the model you choose (Claude, OpenAI or Gemini).</li>
-        <li>Flags any first-person sentence that does not cite one of your saved facts.</li>
-        <li>Never fills in or submits an application form for you.</li>
-      </ul>
-      <h2>Install</h2>
-      <h3>From the download</h3>
-      <ol>
-        <li>Download the zip above and unzip it. You should see a folder containing <code>manifest.json</code>.</li>
-        <li>Open <code>chrome://extensions</code> and turn on <strong>Developer mode</strong>.</li>
-        <li>Choose <strong>Load unpacked</strong> and select the unzipped folder.</li>
-        <li>Open the Slayply side panel, add your own API key in Setup, and start from the privacy screen.</li>
-      </ol>
-      <p class="muted">
-        It is not on the Chrome Web Store, so Chrome does not update it. To update, download the new
-        zip and replace the folder. Each release lists a SHA-256 checksum so you can verify the file.
-      </p>
-      <h3>Or build it yourself</h3>
-      <ol>
-        <li>Download or clone the repository and run <code>pnpm install</code>.</li>
-        <li>Run <code>pnpm --filter @slayply/extension build</code>.</li>
-        <li>Open <code>chrome://extensions</code>, turn on Developer mode and choose <strong>Load unpacked</strong>.</li>
-        <li>Select <code>apps/extension/.output/chrome-mv3</code>, then open the Slayply side panel.</li>
-        <li>Add your own API key in Setup. You pay your provider directly; Slayply has no accounts or fees.</li>
-      </ol>
-      <h2>Self-host the relay</h2>
-      <p>
-        The relay forwards requests to your provider and keeps no prompts, answers or keys. The repository's
-        <code>render.yaml</code> deploys it to Render. The extension has a fixed ID, <code>iljnmipngombklkmmjlfgbgdbnagbnbn</code>; set
-        <code>EXTENSION_IDS</code> to it, and rebuild the extension with <code>WXT_RELAY_URL</code>
-        pointing at your relay.
-      </p>
-      <h2 id="disclaimer">Disclaimer</h2>
-      <p>
-        Slayply is free, open-source software (MIT licence), provided <strong>as is</strong>, without
-        warranty of any kind. You use it at your own risk.
-      </p>
-      <ul>
-        <li>
-          <strong>Not affiliated.</strong> Slayply is not affiliated with, endorsed by or sponsored by
-          Anthropic, OpenAI, Google, LinkedIn, Greenhouse, Lever, Ashby, Workday, Oracle or any
-          employer. Their names and trademarks belong to their owners.
-        </li>
-        <li>
-          <strong>AI can be wrong.</strong> You are responsible for reading, correcting and submitting
-          everything that carries your name. The claim check helps but does not guarantee accuracy.
-          Never state anything untrue in an application.
-        </li>
-        <li>
-          <strong>Your accounts and costs.</strong> You are responsible for following the terms of the
-          websites you use it on, of employers and recruiters, and of your AI provider, and for any
-          charges on your API key. Some provider plans may train on what you send.
-        </li>
-        <li>
-          <strong>No guarantees.</strong> It does not promise interviews, offers or any outcome. It is
-          not legal, career or professional advice.
-        </li>
-        <li>
-          <strong>Limit of liability.</strong> To the fullest extent the law allows, the author is not
-          liable for any loss or damage from using it, including lost opportunities, rejected
-          applications, account action by a third party, API charges or lost data. Back up your data
-          from Settings.
-        </li>
-        <li>
-          <strong>Downloads are unsigned.</strong> The prebuilt zip is not from the Chrome Web Store
-          and is not code-signed. Check its SHA-256 against the value on the release page, or build it
-          from source.
-        </li>
-        <li>
-          <strong>The hosted relay is a courtesy.</strong> It is free, has no uptime promise and may be
-          stopped at any time. You can run your own.
-        </li>
-      </ul>
+      <figure class="wide film">
+        <video src="media/demo.webm" poster="media/demo.png" width="1280" height="800" controls muted loop playsinline preload="metadata" aria-label="Slayply filling in a job application: contact details, resume and two written answers go in, and five questions are left for the person."></video>
+        <figcaption>
+          The real extension on a made-up application. The AI's replies are scripted for the film.
+        </figcaption>
+      </figure>
+
+      <section class="wide">
+        <h2>Every field ends up in one of four states</h2>
+        <p class="lead">
+          The panel draws the form as a barcode, one bar for each field. You can see what is left at
+          a glance, and a click on a bar takes you to its field.
+        </p>
+        <dl class="states">
+          <div>
+            <dt><i class="mark"></i>Filled</dt>
+            <dd>From your profile, from an answer you saved, or written for this job and checked.</dd>
+          </div>
+          <div>
+            <dt><i class="mark rising"></i>Being written</dt>
+            <dd>Drafted from your facts, checked against them, and rewritten until it passes.</dd>
+          </div>
+          <div>
+            <dt><i class="mark held"></i>Needs you</dt>
+            <dd>
+              Only you can answer: your right to work, personal questions, agreements, or a fact it
+              does not have. It remembers what you tell it.
+            </dd>
+          </div>
+          <div>
+            <dt><i class="mark short"></i>Left blank</dt>
+            <dd>Optional, with nothing true worth adding.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="wide evidence">
+        <div>
+          <h2>It would rather ask you than make something up</h2>
+          <p>
+            Each written answer lists the facts it came from. Code checks every number, name and
+            length limit. A second AI pass looks for claims your facts do not support and for
+            sentences that could be sent to any company. What fails is rewritten. What still fails is
+            handed to you instead of going into the form.
+          </p>
+          <div class="exchange">
+            <p><strong>The form asks:</strong> How have you used Kafka in production?</p>
+            <p class="asked">
+              <i class="mark held" aria-hidden="true"></i>
+              <span><strong>Slayply asks you:</strong> Have you used Kafka? If so, where and what for?</span>
+            </p>
+          </div>
+          <p>
+            Tell it once. The fact joins your profile, the answer gets written, and the next form
+            that asks is ready for it.
+          </p>
+        </div>
+        <img src="media/answer.png" width="371" height="787" loading="lazy" alt="An answer in the panel, with the five facts from the resume that it was written from listed underneath." />
+      </section>
+
+      <section class="wide">
+        <h2>What leaves your browser</h2>
+        <div class="table">
+          <table>
+            <thead>
+              <tr><th scope="col">What</th><th scope="col">Where it goes</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">The job post, the form's open questions, and your profile's facts</th>
+                <td>To the AI provider you chose, with your own key</td>
+              </tr>
+              <tr>
+                <th scope="row">Your email, phone, address and links</th>
+                <td>Into the form, and never to the AI</td>
+              </tr>
+              <tr>
+                <th scope="row">Your answers to personal and legal questions</th>
+                <td>Into the form, and never to the AI</td>
+              </tr>
+              <tr>
+                <th scope="row">Your API key, resume file and saved jobs</th>
+                <td>They stay in your browser. There is no Slayply server or account</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><a href="privacy.html">Privacy details</a></p>
+      </section>
+
+      <section class="wide">
+        <h2>Where it works</h2>
+        <div class="table">
+          <table>
+            <thead>
+              <tr><th scope="col">Site</th><th scope="col">Tested so far</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Greenhouse, Ashby, Lever, Gem</th>
+                <td>Live forms filled with made-up details, never submitted</td>
+              </tr>
+              <tr>
+                <th scope="row">Workable</th>
+                <td>The same, except the resume box</td>
+              </tr>
+              <tr>
+                <th scope="row">Workday</th>
+                <td>A copy of its form. The real one needs an account</td>
+              </tr>
+              <tr>
+                <th scope="row">LinkedIn Easy Apply</th>
+                <td>A copy of its form. Off until you switch it on, because LinkedIn's terms forbid it</td>
+              </tr>
+              <tr>
+                <th scope="row">Other career sites</th>
+                <td>A general filler. Live forms on Breezy and Teamtailor filled completely; expect gaps elsewhere</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="wide">
+        <h2>Install it</h2>
+        <ol class="steps">
+          <li><a href="https://github.com/devnadeemashraf/slayply/releases/latest/download/slayply-extension.zip">Download the zip</a> and unzip it. The folder holds a <code>manifest.json</code>.</li>
+          <li>Open <code>chrome://extensions</code> and switch on <strong>Developer mode</strong>.</li>
+          <li>Choose <strong>Load unpacked</strong> and pick the folder.</li>
+          <li>Click the Slayply icon. It asks for your AI key, your resume and the roles you want.</li>
+        </ol>
+        <p>
+          It is not on the Chrome Web Store yet, so Chrome will not update it for you. To update,
+          replace the folder with a newer one. Your data stays.
+        </p>
+        <details class="build">
+          <summary>Build it from source instead</summary>
+          <ol class="steps">
+            <li>Clone the repository and run <code>pnpm install</code>.</li>
+            <li>Run <code>pnpm exec turbo run build --filter=@slayply/extension</code>.</li>
+            <li>Load the folder <code>apps/extension/.output/chrome-mv3</code> as above.</li>
+          </ol>
+        </details>
+      </section>
+
+      <section class="wide small" id="disclaimer">
+        <h2>Disclaimer</h2>
+        <p>
+          Slayply is free, open-source software under the MIT licence. It is provided
+          <strong>as is</strong>, without warranty of any kind, and you use it at your own risk.
+        </p>
+        <ul>
+          <li>
+            <strong>Not affiliated.</strong> Slayply is not affiliated with, endorsed by or sponsored
+            by any company named here, or by any employer. Names and trademarks belong to their
+            owners.
+          </li>
+          <li>
+            <strong>AI can be wrong.</strong> The checks help, but they do not guarantee accuracy.
+            You are responsible for everything you submit under your name.
+          </li>
+          <li>
+            <strong>Your accounts and costs.</strong> You are responsible for following the terms of
+            the websites you use it on and of your AI provider, and for any charges on your API key.
+          </li>
+          <li>
+            <strong>No guarantees.</strong> It does not promise interviews, offers or any other
+            outcome. It is not legal, career or professional advice.
+          </li>
+          <li>
+            <strong>Limit of liability.</strong> To the fullest extent the law allows, the author is
+            not liable for any loss or damage from using it, including rejected applications, account
+            action by a third party, API charges or lost data.
+          </li>
+          <li>
+            <strong>Downloads are unsigned.</strong> Check the zip's SHA-256 against the value on the
+            release page, or build it from source.
+          </li>
+        </ul>
+      </section>
     </main>
-    <footer>
-      MIT licensed. <a href="privacy.html">Privacy details</a> · <a href="#disclaimer">Disclaimer</a>
+
+    <footer class="shell">
+      <div class="wide close">
+        <p class="last">Read it through. Then press submit.</p>
+        <p><a class="sl-btn sl-btn-primary" href="https://github.com/devnadeemashraf/slayply/releases/latest/download/slayply-extension.zip">Download for Chrome</a></p>
+        <p class="links">
+          <a href="privacy.html">Privacy</a>
+          <a href="https://github.com/devnadeemashraf/slayply/">Source code</a>
+          <a href="https://github.com/devnadeemashraf/slayply/issues">Report a problem</a>
+          <a href="#disclaimer">Disclaimer</a>
+        </p>
+      </div>
     </footer>
     <script src="release.js" defer></script>
   </body>

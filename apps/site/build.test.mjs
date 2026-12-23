@@ -13,9 +13,12 @@ const pages = ["index.html", "privacy.html"];
 // The only absolute links the site may carry: its own repository.
 const REPO_URL = "https://github.com/devnadeemashraf/slayply/";
 
-test("build copies every page and the stylesheet", () => {
-  for (const file of [...pages, "style.css", "theme.css"])
-    assert.ok(fs.existsSync(path.join(out, file)), file);
+test("build copies every page, the stylesheets, the font and the film", () => {
+  const files = ["style.css", "theme.css", "components.css", "media/demo.webm", "media/demo.png"];
+  for (const file of [...pages, ...files]) assert.ok(fs.existsSync(path.join(out, file)), file);
+  for (const [, font] of read("theme.css").matchAll(/url\("([^"]+)"\)/g)) {
+    assert.ok(fs.existsSync(path.join(out, font)), font);
+  }
 });
 
 test("the site uses the same theme tokens as the side panel", () => {
@@ -42,7 +45,7 @@ test("a rebuild removes stale files", () => {
 
 test("every local link and stylesheet points at a built file", () => {
   for (const page of pages) {
-    for (const [, target] of read(page).matchAll(/(?:href|src)="([^"#]+)"/g)) {
+    for (const [, target] of read(page).matchAll(/(?:href|src|poster)="([^"#]+)"/g)) {
       if (/^[a-z]+:/i.test(target)) continue;
       assert.ok(fs.existsSync(path.join(out, target)), `${page} links to missing ${target}`);
     }
@@ -77,9 +80,10 @@ test("privacy page states the key facts", () => {
   const text = read("privacy.html").replace(/\s+/g, " ");
   for (const phrase of [
     "only in your browser",
-    "does not log or store",
+    "There is no Slayply server",
     "may train",
-    "Direct Mode",
+    "Never sent to the AI",
+    "never presses submit",
     "no accounts",
   ]) {
     assert.ok(text.includes(phrase), `missing: ${phrase}`);
@@ -88,7 +92,7 @@ test("privacy page states the key facts", () => {
 
 test("install steps name the real build command and unpacked folder", () => {
   const html = read("index.html");
-  assert.match(html, /pnpm --filter @slayply\/extension build/);
+  assert.match(html, /pnpm exec turbo run build --filter=@slayply\/extension/);
   assert.match(html, /apps\/extension\/\.output\/chrome-mv3/);
 });
 
@@ -97,7 +101,7 @@ test("the download button points at the stable release asset the workflow publis
   assert.ok(html.includes(`href="${REPO_URL}releases/latest/download/slayply-extension.zip"`));
 });
 
-test("the disclaimer covers affiliation, accuracy, costs, liability and the relay", () => {
+test("the disclaimer covers affiliation, accuracy, costs and liability", () => {
   const text = read("index.html").replace(/\s+/g, " ");
   for (const phrase of [
     "as is",
@@ -107,8 +111,13 @@ test("the disclaimer covers affiliation, accuracy, costs, liability and the rela
     "charges on your API key",
     "not legal, career or professional advice",
     "not liable",
-    "no uptime promise",
   ]) {
     assert.ok(text.includes(phrase), `missing: ${phrase}`);
   }
+});
+
+test("the film never plays by itself, and says its AI replies are scripted", () => {
+  const html = read("index.html").replace(/\s+/g, " ");
+  assert.doesNotMatch(html, /<video[^>]*\sautoplay/);
+  assert.match(html, /replies are scripted for the film/);
 });

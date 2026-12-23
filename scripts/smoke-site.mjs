@@ -21,7 +21,11 @@ export async function runSiteSmoke(siteDir) {
       route.fulfill({ json: { tag_name: "v9.9.9" } }),
     );
     page.on("pageerror", (error) => errors.push(error.message));
-    page.on("requestfailed", (request) => errors.push(`failed: ${request.url()}`));
+    page.on("requestfailed", (request) => {
+      // A video that loads only its first part drops the rest of the request on purpose.
+      if (request.resourceType() === "media") return;
+      errors.push(`failed: ${request.url()}`);
+    });
     page.on("response", (response) => {
       if (response.status() >= 400) errors.push(`${response.status()}: ${response.url()}`);
     });

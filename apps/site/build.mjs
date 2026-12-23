@@ -4,17 +4,18 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-
-const THEME_FILE = path.join(root, "../../packages/ui/src/theme.css");
+const ui = path.join(root, "../../packages/ui/src");
 
 /**
- * Copies the hand-written pages to dist/ with the side panel's theme tokens beside them, so the
- * site and the extension share one palette. No bundler: the site is plain HTML and CSS.
+ * Copies the hand-written pages to dist/ with the side panel's own styles and font beside them, so
+ * the site and the extension share one design. No bundler: the site is plain HTML and CSS.
  */
 export function buildSite(srcDir = path.join(root, "src"), outDir = path.join(root, "dist")) {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.cpSync(srcDir, outDir, { recursive: true });
-  fs.copyFileSync(THEME_FILE, path.join(outDir, "theme.css"));
+  for (const name of ["theme.css", "components.css", "fonts"]) {
+    fs.cpSync(path.join(ui, name), path.join(outDir, name), { recursive: true });
+  }
   return outDir;
 }
 
