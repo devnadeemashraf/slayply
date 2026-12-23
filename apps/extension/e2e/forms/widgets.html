@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>Custom widgets</title>
+<style>.menu{border:1px solid;padding:4px}.toggle{min-width:40px}</style>
+<form id="form" onsubmit="window.submitted = true; return false">
+  <label id="country-label" for="country">Country<span aria-hidden="true">*</span></label>
+  <div class="select__control menu" data-list="India +91|Indonesia +62|Germany +49"><span class="select__single-value"></span><input id="country" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-labelledby="country-label" aria-required="true"></div>
+  <div class="_fieldEntry"><label class="_label _required">Where are you based?</label><div class="menu" data-search="Pune, Maharashtra, India|Puno, Peru|London, ON, CAN|London, Greater London, England, GBR"><input role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="Start typing..."></div></div>
+  <div class="_fieldEntry"><label class="_label _required">Have you run a payments system?</label><div role="group"><button class="toggle" type="button" aria-pressed="false">Yes</button><button class="toggle" type="button" aria-pressed="false">No</button><input type="checkbox" style="display:none"></div></div>
+  <div><span id="notice">Notice period</span><div class="menu" data-list="Now|30 days|60 days"><input role="combobox" readonly aria-expanded="false" aria-labelledby="notice"></div></div>
+  <div><label for="reacty">Preferred name</label><input id="reacty"></div>
+  <div><label for="place">Current location</label><div><input id="place"><div id="hits"></div></div></div>
+</form>
+<script>
+// A stand-in for react-select and friends: opens on mousedown, renders options, closes on choice.
+for (const box of document.querySelectorAll(".menu")) {
+  const input = box.querySelector("input"), search = box.dataset.search?.split("|"), all = box.dataset.list?.split("|") ?? [];
+  let list = null;
+  const close = () => { list?.remove(); list = null; input.setAttribute("aria-expanded", "false"); };
+  const open = (items) => { close(); input.setAttribute("aria-expanded", "true"); list = document.createElement("div"); list.setAttribute("role", "listbox"); list.id = "lb" + Math.random().toString(36).slice(2); input.setAttribute("aria-controls", list.id);
+    for (const text of items) { const o = document.createElement("div"); o.setAttribute("role", "option"); o.textContent = text; o.addEventListener("click", () => { const v = box.querySelector(".select__single-value"); if (v) { v.textContent = text; input.value = ""; } else input.value = text; close(); }); list.append(o); }
+    document.body.append(list); };
+  box.addEventListener("mousedown", () => (list ? close() : open(search ? [] : all)));
+  input.addEventListener("keydown", (e) => e.key === "Escape" && close());
+  input.addEventListener("input", () => setTimeout(() => open((search ?? all).filter((t) => t.toLowerCase().includes(input.value.toLowerCase()))), 60));
+}
+for (const b of document.querySelectorAll(".toggle")) b.addEventListener("click", () => { for (const o of b.parentElement.querySelectorAll(".toggle")) o.setAttribute("aria-pressed", String(o === b)); });
+// Like React: ignores a change made through the element's own setter, and puts back its own state.
+{ const el = document.getElementById("reacty"); let state = "", seen = ""; const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  Object.defineProperty(el, "value", { get() { return proto.get.call(this); }, set(v) { seen = v; proto.set.call(this, v); } });
+  el.addEventListener("input", () => { const now = proto.get.call(el); if (now !== seen) { state = seen = now; } }); el.addEventListener("blur", () => proto.set.call(el, state)); }
+// Like Lever: searches on a key press, and empties itself unless a suggestion was picked.
+{ const el = document.getElementById("place"), hits = document.getElementById("hits"); let ok = false;
+  el.addEventListener("keydown", () => setTimeout(() => { hits.innerHTML = ""; for (const t of ["London, ON, CAN", "London, Greater London, England, GBR"]) { const d = document.createElement("div"); d.textContent = t; d.onmousedown = () => { ok = true; el.value = t; hits.innerHTML = ""; }; hits.append(d); } }, 80));
+  el.addEventListener("blur", () => { if (!ok) el.value = ""; }); }
+</script>

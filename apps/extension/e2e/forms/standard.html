@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Backend Engineer at Acme</title>
+<meta property="og:site_name" content="Acme">
+<script type="application/ld+json">{"@type":"JobPosting","title":"Backend Engineer","hiringOrganization":{"name":"Acme"}}</script>
+<nav>Home Jobs About</nav>
+<main><h1>Backend Engineer</h1><p>Acme moves invoices for nine million shops. You will own billing on Postgres.</p><p>We are looking for someone who has moved a live payments system and can explain how they did it. You will work with four engineers in Berlin and talk to customers every week. The role is hybrid, with two days in the office. Please write the answers in your own words.</p></main>
+<form id="form" onsubmit="window.submitted = true; return false">
+  <label for="name">Full name *</label><input id="name" required>
+  <label>Email<input type="email" name="email" aria-required="true"></label>
+  <input type="text" name="website_url_2" style="display:none"><input type="text" name="trap" aria-hidden="true" tabindex="-1">
+  <div><span>Phone</span><div><div><input type="tel"></div></div></div>
+  <div class="upload"><div id="cv-label">Resume/CV<span>*</span></div><div role="group" aria-labelledby="cv-label"><button type="button">Attach</button><label for="resume" style="position:absolute;clip-path:inset(50%)">Attach</label><input id="resume" type="file" style="opacity:0"><p>Accepted file types: pdf, doc</p></div></div>
+  <label for="level">Seniority</label><select id="level"><option value="">Select...</option><option value="s">Senior</option><option value="m">Mid-level</option></select>
+  <div><div class="q">Can you work in our Berlin office? ✱</div><ul><li><label><input type="radio" name="office" value="1" required><span>Yes</span></label></li><li><label><input type="radio" name="office" value="0"><span>No</span></label></li></ul></div>
+  <div class="row"><span>Which clearances have you held?</span><div><div><input type="checkbox" id="c1"><label for="c1">Secret</label></div><div><input type="checkbox" id="c2"><label for="c2">Top Secret</label></div></div></div>
+  <div><label><input type="checkbox" name="terms"> I agree to the privacy policy and to the processing of my data for recruitment, as described there.</label><label><input type="checkbox" name="news"> By ticking this box I agree to receive text messages about this and other roles at Acme and its partners.</label></div>
+  <label for="why">Why Acme? <em>(required)</em></label><p id="why-help">Tell us in at most 300 characters.</p><textarea id="why" aria-describedby="why-help"></textarea>
+  <label for="old">Current company</label><input id="old" value="Northwind">
+  <div class="g-recaptcha"><textarea name="g-recaptcha-response"></textarea></div>
+  <input type="password" name="pw"><button type="submit">Submit application</button>
+</form>
