@@ -20,8 +20,6 @@ colors:
   sticker-need: "#ff5a1f"
   shell: "#077d47"
   shell-ink: "#ffffff"
-  shell-tab: "#ffffff"
-  shell-tab-ink: "#06402a"
   page: "#bfe9ff"
   page-ink: "#06402a"
   page-muted: "#2b5a4b"
@@ -43,8 +41,6 @@ colors:
   focus: "#06402a"
   shell-dark: "#0b4a2e"
   shell-ink-dark: "#f2fff7"
-  shell-tab-dark: "#f2fff7"
-  shell-tab-ink-dark: "#06402a"
   page-dark: "#12303f"
   page-ink-dark: "#d9f1ff"
   page-muted-dark: "#a5c6d8"
@@ -182,11 +178,11 @@ components:
     textColor: "{colors.shell-ink}"
     typography: "{typography.label}"
     rounded: "{rounded.tab}"
-    padding: "0 11px"
-    height: "34px"
+    padding: "0 9px"
+    height: "42px"
   tab-selected:
-    backgroundColor: "{colors.shell-tab}"
-    textColor: "{colors.shell-tab-ink}"
+    backgroundColor: "{colors.page}"
+    textColor: "{colors.page-ink}"
   slot:
     textColor: "{colors.page-ink}"
     typography: "{typography.slot-number}"
@@ -246,12 +242,12 @@ The palette is flat and bright, held together by deep green ink. There are three
 ### Primary
 
 - **Cover Green** (`album`, `shell`): the panel header, and the site's header and footer. In the panel it darkens in dark mode.
-- **Sky Page** (`album-page`, `page`): holds the slots. In the panel: the job, the strip of slots, setup titles and empty states. On the site: the open spread and one full section.
+- **Sky Page** (`album-page`, `page`): holds the slots. In the panel: the head of every screen, the strip of slots and empty states. On the site: the open spread, some full sections, and the title of every reading page.
 - **Deep Green** (`accent`, `album-page-ink`): the main button, ticked controls and focus in light mode, and the ink on sky and yellow.
 
 ### Secondary
 
-- **Sun Yellow** (`album-sun`, `accent-dark`): owns one whole section on the site. In dark mode it becomes the main button, ticked controls and focus. The same yellow is the sticker for an answer you gave.
+- **Sun Yellow** (`album-sun`, `accent-dark`): owns whole sections on the site, and the button in its top bar. In dark mode it becomes the main button, ticked controls and focus. The same yellow is the sticker for an answer you gave.
 - **Need-you Orange** (`held`, `held-soft`, `sticker-need`): `held` is the readable ink and border, `held-soft` is the ground behind it, and `sticker-need` is for the big "Need you." sticker on the site.
 
 ### Tertiary
@@ -277,7 +273,7 @@ Sticker colours say where an answer came from. They are the same in both themes.
 
 ### Named Rules
 
-**The Source Rule.** A sticker's colour says where the answer came from, and nothing else. A new source needs a new token, a line in the legend on the site, and a contrast check.
+**The Source Rule.** A sticker's colour says where the answer came from, and nothing else. A new source needs a new token, and a contrast check.
 
 **The Orange Rule.** Orange means one thing: this needs you. That covers open slots, the "Need you" group, problems to fix and the second click on a deletion. Never use it as decoration or as a general accent.
 
@@ -294,7 +290,7 @@ Sticker colours say where an answer came from. They are the same in both themes.
 
 ### Hierarchy
 
-- **Display** (400, clamp(3.25rem, 7.1vw, 6rem), 0.95): the page title on the site. The closing lines are close to this size.
+- **Display** (400, clamp(3.25rem, 7.1vw, 6rem), 0.95): the home page title. Reading pages stop at 4.5rem. The closing lines are close to this size.
 - **Headline** (400, clamp(2.125rem, 4.6vw, 3.5rem), 1): section titles on the site, up to 20 characters wide.
 - **Title XL** (400, 1.625rem, 1.1): screen titles in the panel, and headings in legal and privacy text. Empty states go up to 2.125rem.
 - **Title** (400, 1.1875rem, 1.1): group titles and the status line in the panel.
@@ -316,15 +312,15 @@ Sticker colours say where an answer came from. They are the same in both themes.
 
 The spacing scale has six steps, from 4px to 40px. In the panel, blocks have 24px above and below and 16px at the sides. Rows have 12px above and below.
 
-The panel is one column. The green header holds the name and four tabs, and the tabs wrap under the name when it is narrow. Each tab scrolls by itself. On the Apply tab the slots stick to the top and the foot sticks to the bottom. A long form scrolls inside its strip of slots (122px at most), so the slots never push out the fields. Fields that need the person come first, with the first one open.
+The panel is one column. The green cover holds four tabs in one row, down to 360px. Chrome already shows the name above the panel, so only setup repeats it. Under the cover, every screen has the same three parts: a sky head with its title, a body that scrolls, and a foot for its actions when it has any. On the Apply tab the slots also stick to the top. A long form scrolls inside its strip of slots (122px at most), so the slots never push out the fields. Fields that need the person come first, with the first one open.
 
 The site has two widths: 1180px for content and 1360px for the open spread. The spread is two equal pages with a soft fold between them. Sections are 56 to 104px apart, and coloured bands run edge to edge.
 
-At 860px and below, the spread, evidence, states and closing sections become one column and the fold goes away. At 640px and below, the film shows the panel alone. Tables scroll inside their own box, never the page.
+At 940px and below, the top bar keeps only the name and the button. At 860px and below, the spread, states and closing sections become one column and the fold goes away. At 640px and below, the film shows the panel alone and each picture sits under its words. Tables scroll inside their own box, never the page.
 
 ## Elevation & Depth
 
-Surfaces are flat. Depth comes from blocks of colour, thin lines and stickers. Only things that are stuck on have a shadow: stickers, the current tab, and framed pictures and film on the site.
+Surfaces are flat. Depth comes from blocks of colour, thin lines and stickers. Only things that are stuck on have a shadow: stickers, and framed pictures and film on the site.
 
 ### Shadow Vocabulary
 
@@ -334,9 +330,9 @@ Surfaces are flat. Depth comes from blocks of colour, thin lines and stickers. O
 
 **The Stuck-On Rule.** If it has the shadow, it is a sticker or is framed like one. Panels, rows, buttons and fields are flat.
 
-**The Slap Rule.** The one large movement is a sticker landing in its slot. In the panel, a sticker waits lifted, tilted 11 degrees and slightly larger, and drops into place when the field is filled. It is one element that changes state, not two. Everything else moves a few pixels at most.
+**The Slap Rule.** The one large movement is a sticker landing in its slot. In the panel, a sticker waits lifted, tilted 11 degrees and slightly larger, and drops into place when the field is filled. It is one element that changes state, not two. Everything else moves a few pixels at most. On the site, pictures and field names land the same way as the page scrolls to them, and the open slots land when someone clicks them.
 
-**The Durations Rule.** Durations live only in `theme.css`: `--dur-fast` (120ms) for hover and press, `--dur-base` (260ms) for tabs and switches, `--dur-slap` (420ms) for the landing, and `--dur-lift` (900ms) for a sticker held over its slot while it is written. They all drop to almost zero when the person asks for less motion. A duration written anywhere else misses that setting.
+**The Durations Rule.** Durations live only in `theme.css`: `--dur-fast` (120ms) for hover and press, `--dur-base` (260ms) for tabs and switches, `--dur-slap` (420ms) for the landing, `--dur-lift` (900ms) for a sticker held over its slot while it is written, and `--dur-spin` (800ms) for one turn of the spinner. They all drop to almost zero when the person asks for less motion. A duration written anywhere else misses that setting.
 
 ## Shapes
 
@@ -364,7 +360,7 @@ The signature part of the product.
 - **Number:** the field's place on the form. The row for that field shows the same slot with the same number.
 - **In the strip:** each slot is a button that takes you to its field. Arrow keys, Home and End move along the strip. Hover lifts a slot by 2px. Its accessible name is the field and its state.
 - **Elsewhere:** profile sections and setup steps use the same slots. The current setup step is a needs-you slot. Finished steps are yellow stickers.
-- **On the site:** large stickers have a flat colour above a white strip with the field's name. They land one after another when the page opens.
+- **On the site:** large stickers have a flat colour above a white strip with the field's name. They land one after another when the page opens. The four open slots are buttons: a click sticks an answer in, and another peels it off.
 
 ### Buttons
 
@@ -388,8 +384,21 @@ Flat and solid, with bold Figtree.
 
 ### Navigation
 
-- **Panel:** four tabs on the green header, in bold Figtree. The current tab is a white sticker tilted 2 degrees. Hover adds a faint tint. Arrow keys move between tabs.
-- **Site:** the name and two links on green. The underline appears on hover.
+- **Tabs:** four dividers on the green cover, each an icon and a word. The current one is sky blue and runs into the head of its page. On Apply, the number of fields that need the person takes the icon's place. Arrow keys move between tabs.
+- **Screens inside a tab:** a list line with an arrow opens one. It slides in 12px, takes the focus, and has a back button. Escape also goes back. The list keeps its place underneath.
+- **Site:** a green bar that stays at the top, with the name, four links and one yellow button. The underline appears on hover and marks the current page.
+
+### Feedback
+
+Nothing the person starts is ever silent.
+
+- **Busy button:** a spinner takes the icon's place, the words stay, and a second press does nothing.
+- **Working line:** for anything that waits on the AI. It says what is happening in plain words, counts the seconds, and has a way to cancel.
+- **Filling a form:** the foot becomes a status bar with the current step, a progress bar, the time and Stop.
+- **Reading a page or stored data:** empty slots or grey lines the size of what is coming, so nothing jumps.
+- **Done:** a tick line beside what was done, or a short dark toast under the tabs when the thing itself is gone from the screen.
+- **Saving by itself:** "Saving", then "Saved", next to the title.
+- **Icons:** one set, drawn as 2px strokes in `icon.tsx`. An icon never stands alone without a name for screen readers.
 
 ### Rows
 

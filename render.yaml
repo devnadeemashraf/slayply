@@ -6,6 +6,23 @@ services:
     runtime: static
     buildCommand: node apps/site/build.mjs
     staticPublishPath: apps/site/dist
+    headers:
+      # Fonts never change under the same name. Pictures do, when the film is recorded again.
+      - path: /fonts/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /media/*
+        name: Cache-Control
+        value: public, max-age=86400, stale-while-revalidate=604800
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
 
   # Frozen for people still on version 1. It builds from its own branch and never redeploys by
   # itself. Delete this block and the service once those installs are gone.

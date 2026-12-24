@@ -27,7 +27,7 @@ The site's download button always gives the latest GitHub release, and a tag is 
 1. In Render, switch off auto-deploy for `slayply-site`.
 2. Push `main`, then the version tag.
 3. Check that the release and its zip are on GitHub.
-4. Deploy the site by hand in Render and check that the first screen names the new version. Then switch auto-deploy back on.
+4. Deploy the site by hand in Render and check that the install page names the new version. Then switch auto-deploy back on.
 
 ## The version 1 relay
 

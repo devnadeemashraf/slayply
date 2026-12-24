@@ -14,6 +14,13 @@ test("the static site publishes the folder its build writes", () => {
   assert.match(site, /buildCommand: node apps\/site\/build\.mjs/);
 });
 
+test("the site may load only its own files and ask GitHub for the newest release", () => {
+  const policy = /name: Content-Security-Policy\n\s+value: "(.+)"/.exec(site)?.[1] ?? "";
+  assert.match(policy, /^default-src 'self';/);
+  assert.deepEqual(policy.match(/https:\/\/[^\s;]+/g), ["https://api.github.com"]);
+  assert.doesNotMatch(policy, /unsafe|\*/);
+});
+
 test("the version 1 relay stays on its own branch, because main no longer has its code", () => {
   assert.match(relay, /name: slayply-relay/);
   assert.match(relay, /branch: v1-relay/);

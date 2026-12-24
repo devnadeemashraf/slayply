@@ -1,0 +1,17 @@
+# Slayply
+
+> A free, open-source Chrome extension that fills in job applications in one click. It reads the job, scores how well the person matches it, writes answers from the person's own facts and fills the form. The person checks it and presses submit.
+
+- It runs on the person's own Claude, OpenAI or Gemini key. There is no Slayply server, account or tracking.
+- It never presses submit, never touches a captcha, and does not apply in bulk.
+- Personal and legal questions are filled only from answers the person saved, and are never sent to an AI.
+- It is installed from a zip. It is not on the Chrome Web Store yet.
+
+## Pages
+
+- [Home](https://slayply-site.onrender.com/): what it does, with pictures and common questions
+- [Install](https://slayply-site.onrender.com/install.html): download, load into Chrome, add an AI key
+- [Supported sites](https://slayply-site.onrender.com/supported-sites.html): what was tested on Greenhouse, Lever, Ashby, Gem, Workable, Workday, LinkedIn and others
+- [How to answer job application questions](https://slayply-site.onrender.com/job-application-questions.html): a guide with examples
+- [Privacy](https://slayply-site.onrender.com/privacy.html): what is stored, sent and never sent
+- [Source code](https://github.com/devnadeemashraf/slayply/)

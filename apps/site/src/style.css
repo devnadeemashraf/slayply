@@ -2,6 +2,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 88px;
   scrollbar-color: var(--control) var(--bg);
 }
 
@@ -16,39 +17,47 @@ body {
 }
 
 .spread.wide,
-.cover nav.wide {
+.top nav.wide {
   width: min(100% - 2 * clamp(12px, 2.8vw, 40px), 1360px);
 }
 
 /* The album keeps its own colours in both themes; plain sections follow the system. */
+.top,
 .cover,
 .sun,
 .sky,
-.spread {
+.spread,
+.opening {
   --focus: var(--ink);
   background: var(--bg);
   color: var(--ink);
 }
 
 /* Clipped, because a sticker on its way down is bigger than its slot. */
+.top,
 .cover {
   --bg: var(--album);
   --ink: var(--album-ink);
+}
+
+.cover {
   overflow-x: clip;
 }
 
-:is(.cover, .sky, .sun) ::selection {
+:is(.top, .cover, .sky, .sun, .opening) ::selection {
   background: var(--album-page-ink);
   color: var(--album-ink);
 }
 
 .spread,
 .sky,
-.sun {
+.sun,
+.opening {
   --bg: var(--album-page);
   --ink: var(--album-page-ink);
   --ink-muted: color-mix(in srgb, var(--album-page-ink) 84%, var(--bg));
   --line: color-mix(in srgb, var(--album-page-ink) 26%, var(--bg));
+  --surface-2: color-mix(in srgb, var(--album-ink) 55%, var(--bg));
   --accent: var(--album-page-ink);
   --accent-ink: var(--album-ink);
   --accent-hover: color-mix(in srgb, var(--album-page-ink) 84%, var(--album));
@@ -79,27 +88,64 @@ body {
   line-height: 1.45;
 }
 
-nav {
+/* The bar stays in reach, so the way to get it is never a scroll away. */
+
+.skip {
+  position: absolute;
+  z-index: 5;
+  left: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--album-sun);
+  color: var(--album-page-ink);
+  font-weight: 700;
+  transform: translateY(-110%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.top {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+}
+
+.top nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
+  gap: var(--space-5);
   align-items: center;
-  padding-block: 18px;
+  min-height: 72px;
   font-weight: 700;
 }
 
-nav .name {
+.top .name {
   margin-right: auto;
   font: 400 2.125rem / 1 var(--font-loud);
   text-decoration: none;
 }
 
-nav a:not(.name) {
+.top a:not(.name, .get) {
   text-decoration-color: transparent;
 }
 
-nav a:not(.name):hover {
+.top a:not(.name, .get):is(:hover, [aria-current]) {
   text-decoration-color: currentcolor;
+}
+
+.top .get {
+  min-height: 44px;
+  padding-inline: 18px;
+  border-color: var(--album-sun);
+  background: var(--album-sun);
+  color: var(--album-page-ink);
+  font-size: 1rem;
+}
+
+.top .get:hover {
+  border-color: var(--album-ink);
+  background: var(--album-ink);
 }
 
 /* The open album: your page on the left, theirs on the right, and the fold between them. */
@@ -133,13 +179,16 @@ h1 {
   line-height: 0.95;
 }
 
-h1 em {
-  display: block;
-  width: fit-content;
-  margin-top: 0.16em;
-  padding: 0.05em 0.2em 0.1em;
-  border: clamp(5px, 0.6vw, 8px) solid var(--sticker-edge);
-  border-radius: 0.22em;
+.chant {
+  margin-bottom: var(--space-4);
+  font: 400 clamp(1.5rem, 2.8vw, 2.5rem) / 1.1 var(--font-loud);
+}
+
+.chant em {
+  display: inline-block;
+  padding: 0.05em 0.3em 0.1em;
+  border: 4px solid var(--sticker-edge);
+  border-radius: 0.3em;
   background: var(--sticker-need);
   box-shadow: var(--sticker-shade);
   color: var(--sticker-ink);
@@ -149,7 +198,6 @@ h1 em {
 
 .pitch .lead {
   max-width: 34em;
-  margin-top: auto;
 }
 
 .fine {
@@ -165,7 +213,8 @@ h1 em {
 
 .place {
   position: relative;
-  height: clamp(118px, 14.5vw, 204px);
+  /* Three rows and the count under them fit in the first view. */
+  height: clamp(118px, min(14.5vw, (100svh - 350px) / 3), 204px);
   border: 3px dashed color-mix(in srgb, var(--ink) 60%, var(--bg));
   border-radius: 14px;
 }
@@ -270,14 +319,92 @@ h1 em {
   --at: 770ms;
 }
 
+/* The four open slots are buttons once the script is there. */
+.try {
+  position: absolute;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  inset: 0;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.open .try:hover {
+  background: var(--sticker-edge);
+}
+
 .count {
+  margin-top: var(--space-5);
   font: 400 clamp(1.5rem, 2.8vw, 2.5rem) / 1.1 var(--font-loud);
+}
+
+#hint {
+  margin-top: var(--space-1);
+}
+
+/* Kept in the layout, so nothing jumps when the script shows it. */
+#hint[hidden] {
+  display: block;
+  visibility: hidden;
 }
 
 @keyframes slap {
   from {
     opacity: 0;
     transform: translate(8px, -26px) rotate(13deg) scale(1.3);
+  }
+}
+
+/* Pictures and words land on the page as it scrolls to them. Browsers without scroll timelines, and
+   people who asked for less motion, get the finished page. */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .photo {
+      animation: land linear backwards;
+      animation-timeline: view();
+      animation-range: entry 5% cover 34%;
+    }
+
+    .again {
+      view-timeline-name: --again;
+    }
+
+    .again span {
+      animation: land-small linear backwards;
+      animation-timeline: --again;
+      animation-range: cover calc(14% + var(--i) * 2.2%) cover calc(24% + var(--i) * 2.2%);
+    }
+
+    .last span {
+      animation: land-small linear backwards;
+      animation-timeline: view();
+      animation-range: entry 10% entry 160%;
+    }
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translate(26px, -70px) rotate(11deg) scale(1.12);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes land-small {
+  from {
+    opacity: 0;
+    transform: translate(8px, -22px) rotate(9deg) scale(1.18);
   }
 }
 
@@ -390,61 +517,209 @@ h2 + * {
   max-width: 44ch;
 }
 
-.legend-title {
-  margin-top: var(--space-6);
-  font-weight: 700;
-}
+/* What people retype, each in its slot with the answer it gets */
 
-.legend {
+.again {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3) var(--space-5);
-  margin-top: var(--space-3);
+  gap: 12px;
+  margin-block: var(--space-6);
 }
 
-.legend li {
-  display: flex;
-  gap: 10px;
-  align-items: center;
+.again li {
+  border: 3px dashed var(--control);
+  border-radius: 14px;
+  font: 400 clamp(1.125rem, 2.3vw, 1.75rem) / 1.1 var(--font-loud);
 }
 
-.legend .sticker {
-  flex: none;
-  width: 22px;
-  height: 28px;
-  margin: 0;
+.again span {
+  display: block;
+  margin: -3px;
+  padding: 0.5em 0.7em 0.55em;
+  border: 5px solid var(--sticker-edge);
+  border-radius: 14px;
+  background: var(--fill);
+  box-shadow: var(--sticker-shade);
+  color: var(--sticker-ink);
+  transform: rotate(var(--tilt, -1deg));
 }
 
-.evidence {
+.again .open {
+  padding: calc(0.5em + 2px) calc(0.7em + 2px);
+  border-color: var(--held);
+  background: var(--held-soft);
+  color: var(--held);
+}
+
+.again li:nth-child(3n + 2) {
+  --tilt: 1.5deg;
+}
+.again li:nth-child(4n + 3) {
+  --tilt: -2deg;
+}
+
+.again li:nth-child(1) {
+  --i: 0;
+}
+.again li:nth-child(2) {
+  --i: 1;
+}
+.again li:nth-child(3) {
+  --i: 2;
+}
+.again li:nth-child(4) {
+  --i: 3;
+}
+.again li:nth-child(5) {
+  --i: 4;
+}
+.again li:nth-child(6) {
+  --i: 5;
+}
+.again li:nth-child(7) {
+  --i: 6;
+}
+.again li:nth-child(8) {
+  --i: 7;
+}
+.again li:nth-child(9) {
+  --i: 8;
+}
+.again li:nth-child(10) {
+  --i: 9;
+}
+.again li:nth-child(11) {
+  --i: 10;
+}
+.again li:nth-child(12) {
+  --i: 11;
+}
+
+/* A claim and the screen that shows it */
+
+.tour > section {
+  margin-block: clamp(56px, 8vw, 104px);
+}
+
+.tour > .band {
+  padding-block: clamp(56px, 7vw, 96px);
+}
+
+.tour > :first-child {
+  margin-top: 0;
+}
+
+.row-pair {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 371px;
-  gap: clamp(32px, 6vw, 96px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(380px, 42%));
+  gap: clamp(32px, 8vw, 128px);
   align-items: center;
 }
 
-.evidence p {
-  font-size: 1.125rem;
+.flip {
+  grid-template-columns: minmax(0, min(380px, 42%)) minmax(0, 1fr);
 }
 
-.evidence img {
-  box-sizing: content-box;
+.flip .photo {
+  order: -1;
+  --tilt: -1.5deg;
+}
+
+.words {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.words p {
+  max-width: 52ch;
+  font-size: 1.1875rem;
+}
+
+.words h2 {
+  margin-bottom: clamp(24px, 4vw, 56px);
+}
+
+.does {
+  max-width: 16ch;
+  font: 400 clamp(1.75rem, 3.6vw, 2.75rem) / 1.05 var(--font-loud);
+  text-wrap: balance;
+}
+
+.photo {
+  box-sizing: border-box;
   width: 100%;
-  max-width: calc(100% - 20px);
   height: auto;
-  border: 10px solid var(--sticker-edge);
-  border-radius: 18px;
+  border: 9px solid var(--sticker-edge);
+  border-radius: 20px;
   background: var(--sticker-edge);
   box-shadow: var(--sticker-shade);
-  transform: rotate(1.5deg);
+  transform: rotate(var(--tilt, 1.5deg));
 }
 
-.exchange {
-  display: grid;
-  gap: var(--space-3);
-  margin-block: var(--space-5);
-  padding: var(--space-5);
-  border: 3px dashed var(--ink);
-  border-radius: 16px;
+/* Questions */
+
+.asks {
+  max-width: 820px;
+  margin-top: var(--space-5);
+}
+
+.ask {
+  border-top: 2px solid var(--line);
+}
+
+.ask:last-child {
+  border-bottom: 2px solid var(--line);
+}
+
+.ask summary {
+  position: relative;
+  width: auto;
+  padding: 18px 44px 18px 0;
+  font-size: 1.1875rem;
+  list-style: none;
+}
+
+.ask summary::-webkit-details-marker {
+  display: none;
+}
+
+.ask summary::after {
+  position: absolute;
+  top: 24px;
+  right: 8px;
+  width: 11px;
+  height: 11px;
+  border-right: 3px solid currentcolor;
+  border-bottom: 3px solid currentcolor;
+  content: "";
+  transform: rotate(45deg);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.ask[open] summary::after {
+  transform: translateY(5px) rotate(225deg);
+}
+
+.ask p {
+  padding-bottom: 22px;
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .ask {
+    interpolate-size: allow-keywords;
+  }
+
+  .ask::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height var(--dur-base) var(--ease-out),
+      content-visibility var(--dur-base) allow-discrete;
+  }
+
+  .ask[open]::details-content {
+    height: auto;
+  }
 }
 
 /* A narrow window scrolls the table, never the page. */
@@ -577,38 +852,87 @@ code {
   font-weight: 700;
 }
 
-/* Privacy */
+/* Pages to read */
+
+.opening {
+  padding-block: clamp(32px, 5vw, 64px);
+  background: var(--bg);
+  /* The colour runs to both edges of the window while the words keep the column. */
+  box-shadow: 0 0 0 100vmax var(--bg);
+  clip-path: inset(0 -100vmax);
+}
+
+.opening h1 {
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+}
+
+.opening .lead {
+  margin-top: var(--space-4);
+}
 
 .page {
-  padding-block: clamp(32px, 5vw, 64px) clamp(48px, 7vw, 88px);
+  width: min(100% - 2 * clamp(16px, 4vw, 56px), 820px);
+  padding-bottom: clamp(56px, 7vw, 96px);
 }
 
-.page h1 {
-  max-width: 12ch;
-}
-
-.page h1 + .lead {
-  margin-top: var(--space-5);
+.page > .actions {
+  margin-top: var(--space-6);
 }
 
 .page h2 {
   max-width: none;
-  margin-top: var(--space-6);
-  font-size: 1.625rem;
+  margin-top: clamp(40px, 5vw, 56px);
+  font-size: clamp(1.5rem, 2.6vw, 1.875rem);
 }
 
-.page h2 + p {
-  margin-top: var(--space-2);
-}
-
-.page p + p,
-.page ul + p {
+.page h2 + p,
+.page h2 + ul,
+.page h2 + .steps {
   margin-top: var(--space-3);
+}
+
+.page :is(p, ul, ol, dl) + :is(p, ul, dl) {
+  margin-top: var(--space-4);
+}
+
+.contents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-6);
+  font-weight: 700;
+}
+
+.versus {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.versus > div {
+  padding: var(--space-4) var(--space-5);
+  border: 2px dashed var(--control);
+  border-radius: 16px;
+}
+
+/* The one worth sending is stuck down. */
+.versus > div:last-child {
+  border: 2px solid var(--ink);
+}
+
+.versus dt {
+  font: 400 1.1875rem / 1.3 var(--font-loud);
+}
+
+kbd {
+  padding: 2px 8px;
+  border: 1px solid var(--control);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  font: 700 0.9em / 1.3 var(--font);
 }
 
 @media (max-width: 860px) {
   .spread,
-  .evidence,
   .close {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -631,11 +955,6 @@ code {
     gap: var(--space-5);
   }
 
-  .evidence img {
-    max-width: 351px;
-    width: calc(100% - 20px);
-  }
-
   th,
   td {
     padding-right: var(--space-4);
@@ -643,6 +962,18 @@ code {
 }
 
 @media (max-width: 640px) {
+  .row-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .flip .photo {
+    order: 0;
+  }
+
+  .photo {
+    max-width: 380px;
+  }
+
   .film .film-window {
     display: none;
   }
@@ -650,5 +981,16 @@ code {
   .film .film-panel {
     display: block;
     max-width: 440px;
+  }
+}
+
+/* A narrow bar keeps the name and the button. The other links are in the footer. */
+@media (max-width: 940px) {
+  .top a:not(.name, .get) {
+    display: none;
+  }
+
+  .top nav {
+    min-height: 62px;
   }
 }

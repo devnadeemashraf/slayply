@@ -1,0 +1,87 @@
+<!--
+title: Autofill for Greenhouse, Lever, Ashby and Workday: where Slayply works
+description: Which job application sites Slayply can fill, how each one was tested, and what doesn't work yet: Greenhouse, Lever, Ashby, Gem, Workable, Workday, LinkedIn.
+name: Supported sites
+updated: 2026-12-24
+-->
+      <article class="wide page">
+        <header class="opening">
+          <h1>Where it works</h1>
+          <p class="lead">
+            Tested for real, and honest about the gaps. "Live" means a real application page, filled with made-up
+            details and never submitted.
+          </p>
+        </header>
+        <div class="table">
+          <table>
+            <thead>
+              <tr><th scope="col">Site</th><th scope="col">Tested so far</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><a href="#greenhouse">Greenhouse</a></th><td>Live, on its own page and embedded in a company's site</td></tr>
+              <tr><th scope="row"><a href="#ashby-lever-gem">Ashby, Lever and Gem</a></th><td>Live</td></tr>
+              <tr><th scope="row"><a href="#workable">Workable</a></th><td>Live, except the resume box</td></tr>
+              <tr><th scope="row"><a href="#workday">Workday</a></th><td>A copy of its form. The real one needs an account</td></tr>
+              <tr><th scope="row"><a href="#linkedin">LinkedIn Easy Apply</a></th><td>A copy of its form. Off until you switch it on</td></tr>
+              <tr><th scope="row"><a href="#smartrecruiters">SmartRecruiters</a></th><td>Job posts read live. Filling is untested</td></tr>
+              <tr><th scope="row"><a href="#other">Other career sites</a></th><td>A general filler. Live on Breezy and Teamtailor</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>Still to prove:</strong> the writing side of version 2 has been tested against scripted AI replies, and no
+          live run with a real key has been recorded. If you try it,
+          <a href="https://github.com/devnadeemashraf/slayply/issues">say how it went</a>, and never paste your key.
+        </p>
+
+        <h2 id="greenhouse">Greenhouse</h2>
+        <p>
+          Fills contact details, resume, drop-downs and written questions. Plenty of companies embed the
+          Greenhouse form in their own careers page. Chrome treats that as a second site, so it asks for your OK
+          once before Slayply can read it.
+        </p>
+
+        <h2 id="ashby-lever-gem">Ashby, Lever and Gem</h2>
+        <p>
+          No field failed on the live forms tested. When the form doesn't show the job description, Slayply reads
+          the public job post, so your match and answers still have something to go on.
+        </p>
+
+        <h2 id="workable">Workable</h2>
+        <p>The fields fill, but the resume box is skipped. Attach the file yourself before you submit.</p>
+
+        <h2 id="workday">Workday</h2>
+        <p>
+          Workday wants an account for each employer. Sign in yourself: Slayply never reads or fills passwords.
+          The form then runs over several pages, so click the icon on each one. It remembers the job from page to
+          page.
+        </p>
+
+        <h2 id="linkedin">LinkedIn Easy Apply</h2>
+        <p>
+          LinkedIn's terms don't allow browser extensions to fill its forms, and it can restrict accounts that use
+          them. It's switched off by default, and turning it on in Settings is your call.
+        </p>
+
+        <h2 id="smartrecruiters">SmartRecruiters</h2>
+        <p>
+          The form sits behind a bot check that Slayply won't try to get past, so filling it hasn't been tested. The
+          job post can be read and scored.
+        </p>
+
+        <h2 id="other">Everywhere else</h2>
+        <p>
+          A general filler works from what you'd see: labels, options and standard controls. It reads each value
+          back after setting it, and anything the page didn't take goes on your list. Expect gaps on unusual
+          forms, and <a href="https://github.com/devnadeemashraf/slayply/issues">report the ones you hit</a>.
+        </p>
+
+        <h2>What it won't do anywhere</h2>
+        <ul>
+          <li>Press submit, apply, next or sign in.</li>
+          <li>Touch a captcha or a bot check.</li>
+          <li>Change a field you've already typed in.</li>
+          <li>Run on a page you didn't click it on.</li>
+        </ul>
+        <p><a class="sl-btn sl-btn-primary" href="install.html">Get it for Chrome, free</a></p>
+      </article>

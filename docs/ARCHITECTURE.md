@@ -9,7 +9,7 @@ flowchart TB
     subgraph ext["apps/extension"]
         BG["entrypoints/background<br/>turns the click into a message"]
         Panel["entrypoints/sidepanel<br/>joins everything together"]
-        Features["features/<br/>apply, jobs, profile, settings, setup"]
+        Features["features/<br/>apply, home, jobs, profile, settings, setup"]
         Page["page/<br/>reads and fills the page"]
         Data["data/<br/>IndexedDB and settings"]
         AI["ai/<br/>key, permission, one question"]
@@ -85,6 +85,10 @@ Text from the page is marked as untrusted in every prompt. The AI's reply can on
 - **Thinking models.** Hidden thinking uses up the reply's length and can take minutes. There is no total time limit, only a limit on silence. A reply that thinking has cut short is asked for again with less thinking.
 - **Rejected settings.** If a model refuses the effort setting or the schema, the client leaves it out, and remembers that once it has worked.
 - **Which model.** "Recommended" is a good everyday model that a free key can use where the provider has one. If the person's plan does not cover it, `ai/ask.ts` moves on to the next one. **Save and test** has the model answer a small question, because a key that can list models may still not be allowed to use them.
+
+### Showing progress
+
+`panel/` holds what every screen shares: `nav.tsx` knows which tab and which screen inside it is open, `parts.tsx` has the screen frame, problems and working lines, and `toast.tsx` has the short confirmations. Work that waits on the AI is started with an abort signal, so each wait can be cancelled. A resume is read by a small store outside React, so it carries on while the person looks at another tab.
 
 ### Filling
 

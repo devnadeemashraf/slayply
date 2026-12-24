@@ -4,10 +4,11 @@ import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Page } from "playwright-core";
+import type { Locator, Page } from "playwright-core";
 import { it } from "vitest";
 import { openPanel } from "../e2e/open-panel.js";
 import { finishSetup } from "../e2e/setup.js";
+import { SAVED_JOBS } from "./saved-jobs.js";
 
 // Records the pictures in the README, the site and the store listing. Everything on screen is the
 // built extension running on the made-up form in e2e/forms, with scripted replies in place of an AI.
@@ -17,7 +18,9 @@ const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const DOCS = at("../../../docs/media/");
 const SITE = at("../../site/src/media/");
 const FPS = 10;
-const VIEW = { job: { width: 899, height: 756 }, panel: { width: 381, height: 756 } };
+const VIEW = { job: { width: 899, height: 756 }, panel: { width: 380, height: 716 } };
+/** Where the panel starts in the filmed window. */
+const PANEL_AT = { x: 900, y: 84 };
 const ICON = { x: 1246, y: 26 };
 
 type Point = { x: number; y: number };
@@ -43,10 +46,28 @@ it("records the demo", async () => {
   const { job, panel, context } = run;
   const frames: Frame[] = [];
   const browser = await context.newCDPSession(panel);
-  const sharpPanel = async (format: "png" | "jpeg") => {
-    const clip = { x: 0, y: 0, ...VIEW.panel, scale: 2 };
-    const { data } = await browser.send("Page.captureScreenshot", { format, clip });
+  const sharpPanel = async (format: "webp" | "jpeg", height = VIEW.panel.height) => {
+    const clip = { x: 0, y: 0, width: VIEW.panel.width, height, scale: 2 };
+    const quality = format === "webp" ? { quality: 86 } : {};
+    const shot = { format, clip, ...quality };
+    const { data } = await browser.send("Page.captureScreenshot", shot);
     return Buffer.from(data, "base64");
+  };
+  /** One screen of the panel, for the site, at a height that shows it whole. */
+  const still = async (name: string, height: number) => {
+    await panel.setViewportSize({ width: VIEW.panel.width, height });
+    await panel.mouse.move(1, height - 1);
+    await panel.waitForTimeout(500);
+    writeFileSync(join(SITE, `panel-${name}.webp`), await sharpPanel("webp", height));
+    await panel.setViewportSize(VIEW.panel);
+  };
+  const over = async (target: Locator): Promise<Point> => {
+    const box = await target.boundingBox();
+    if (!box) throw new Error("Nothing to point at");
+    return {
+      x: PANEL_AT.x + box.x + box.width / 2,
+      y: PANEL_AT.y + box.y + box.height / 2,
+    };
   };
   let cursor: Point = { x: 560, y: 520 };
   let clock = 0;
@@ -84,6 +105,12 @@ it("records the demo", async () => {
     }, selector);
 
   try {
+    for (const page of [panel, job]) {
+      const devtools = await context.newCDPSession(page);
+      await devtools.send("Emulation.setScrollbarsHidden", { hidden: true });
+    }
+    // Saved before the panel first reads them, because it only listens for its own changes.
+    await saveJobs(panel);
     await finishSetup(panel);
     await job.setViewportSize(VIEW.job);
     await panel.setViewportSize(VIEW.panel);
@@ -103,15 +130,16 @@ it("records the demo", async () => {
     await panel.getByRole("button", { name: "Stop" }).waitFor();
     while (await panel.getByRole("button", { name: "Stop" }).isVisible()) await film(300);
     await film(1800, { x: 1010, y: 520 });
-    const still = frames.length - 1;
-    writeFileSync(join(SITE, "demo-panel.png"), await sharpPanel("png"));
+    const filled = frames.length - 1;
+    writeFileSync(join(SITE, "demo-panel.webp"), await sharpPanel("webp"));
 
     const reply = panel.getByLabel("Your answer").first();
     await reply.click();
     await reply.pressSequentially("30 days", { delay: 0 });
     await lookAt("#notice");
-    await film(900, { x: 985, y: 575 });
-    await panel.getByRole("button", { name: "Fill it in" }).first().click();
+    const fillIn = panel.getByRole("button", { name: "Fill it in" }).first();
+    await film(900, await over(fillIn));
+    await fillIn.click();
     await film(1500);
     await job.evaluate(() => {
       (window as { goal?: number }).goal = document.body.scrollHeight;
@@ -120,6 +148,11 @@ it("records the demo", async () => {
 
     // Other parts of the panel. Taken first: opening another tab moves the panel on to that tab.
     const stills = new Map<string, Buffer>();
+    await panel.locator(".job summary").click();
+    await still("match", 640);
+    await panel.locator(".job summary").click();
+    await panel.getByRole("button", { name: /Kafka/ }).first().click();
+    await still("need", 740);
     const answer = await panel.evaluate(() => {
       const row = [...document.querySelectorAll(".row")].find((el) =>
         el.textContent?.includes("Why do you want to work"),
@@ -127,26 +160,34 @@ it("records the demo", async () => {
       row?.querySelector("button")?.click();
       return `[id="${row?.id}"]`;
     });
-    await panel.setViewportSize({ width: 381, height: 1700 });
-    await panel.waitForTimeout(400);
-    writeFileSync(join(SITE, "answer.png"), await panel.locator(answer).screenshot());
-    await panel.setViewportSize(VIEW.panel);
     await panel.locator(answer).evaluate((row) => row.scrollIntoView({ block: "start" }));
-    for (const [tab, name] of [
-      ["Apply", "store-2-answer.png"],
-      ["Profile", "store-3-profile.png"],
-      ["Jobs", "store-4-jobs.png"],
+    for (const [tab, name, height] of [
+      ["Apply", "store-2-answer.png", 0],
+      ["Profile", "store-3-profile.png", 700],
+      ["Jobs", "store-4-jobs.png", 620],
     ] as const) {
       await panel.getByRole("tab", { name: tab }).click();
       await panel.waitForTimeout(400);
       stills.set(name, await panel.screenshot());
+      if (height > 0) await still(tab.toLowerCase(), height);
     }
+    await panel.getByRole("tab", { name: "Apply" }).click();
+    await panel.setViewportSize({ width: VIEW.panel.width, height: 2200 });
+    await panel.waitForTimeout(400);
+    const box = await panel.locator(answer).boundingBox();
+    if (!box) throw new Error("The written answer is not on screen");
+    const { data } = await browser.send("Page.captureScreenshot", {
+      format: "webp",
+      quality: 86,
+      clip: { x: 0, y: box.y, width: VIEW.panel.width, height: Math.floor(box.height), scale: 2 },
+    });
+    writeFileSync(join(SITE, "panel-answer.webp"), Buffer.from(data, "base64"));
 
     const stage = await context.newPage();
     const icon = readFileSync(at("../public/icon/128.png")).toString("base64");
     await stage.setViewportSize({ width: 1280, height: 800 });
     await stage.setContent(
-      readFileSync(at("./stage.html"), "utf8").replace("ICON", `data:image/png;base64,${icon}`),
+      readFileSync(at("./stage.html"), "utf8").replaceAll("ICON", `data:image/png;base64,${icon}`),
     );
     const compose = async (
       frame: Omit<Frame, "sharp">,
@@ -175,12 +216,31 @@ it("records the demo", async () => {
     const portrait = frames.map(({ sharp }) => sharp);
     writeFileSync(join(SITE, "demo-panel.webm"), encodeVideo(portrait, frames));
     writeFileSync(join(DOCS, "demo.gif"), await encodeGif(stage, pictures, frames));
-    const poster = await compose(frames[still] as Frame, "png", false);
-    writeFileSync(join(SITE, "demo.png"), poster);
-    writeFileSync(join(DOCS, "store-1-filled.png"), poster);
+    writeFileSync(
+      join(DOCS, "store-1-filled.png"),
+      await compose(frames[filled] as Frame, "png", false),
+    );
+    const poster = await (await context.newCDPSession(stage)).send("Page.captureScreenshot", {
+      format: "webp",
+      quality: 86,
+    });
+    writeFileSync(join(SITE, "demo.webp"), Buffer.from(poster.data, "base64"));
+
+    const card = await context.newPage();
+    await card.setViewportSize({ width: 1200, height: 630 });
+    await card.goto(new URL("./card.html", import.meta.url).href);
+    await card.evaluate(
+      async (panel) => {
+        const image = document.getElementById("panel") as HTMLImageElement;
+        image.src = `data:image/webp;base64,${panel}`;
+        await Promise.all([image.decode(), document.fonts.ready]);
+      },
+      readFileSync(join(SITE, "demo-panel.webp")).toString("base64"),
+    );
+    writeFileSync(join(SITE, "card.png"), await card.screenshot());
 
     for (const [name, picture] of stills) {
-      const beside = { ...(frames[still] as Frame), panel: picture.toString("base64") };
+      const beside = { ...(frames[filled] as Frame), panel: picture.toString("base64") };
       writeFileSync(join(DOCS, name), await compose(beside, "png", false));
     }
     console.log(`${frames.length} frames, ${(clock / 1000).toFixed(1)} s`);
@@ -188,6 +248,29 @@ it("records the demo", async () => {
     await run.close();
   }
 }, 180_000);
+
+/** Puts a few made-up applications beside the filmed one, so the list looks like a real search. */
+async function saveJobs(panel: Page): Promise<void> {
+  await panel.evaluate(async (jobs) => {
+    let name: string | undefined;
+    while (!name) {
+      name = (await indexedDB.databases())[0]?.name;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    const found = name;
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open(found);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const writing = db.transaction("jobs", "readwrite");
+    for (const job of jobs) writing.objectStore("jobs").put(job);
+    await new Promise((resolve) => {
+      writing.oncomplete = resolve;
+    });
+    db.close();
+  }, SAVED_JOBS);
+}
 
 /** Playwright brings its own small ffmpeg, so nothing else has to be installed. */
 function encodeVideo(pictures: Buffer[], frames: Frame[]): Buffer {

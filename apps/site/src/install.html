@@ -1,0 +1,72 @@
+<!--
+title: Install Slayply, the free job application autofill for Chrome
+description: How to install Slayply in Chrome: download the zip, load it, pin the icon and add your Claude, OpenAI or Gemini key. Free and open source.
+name: Install
+updated: 2026-12-24
+-->
+      <article class="wide page">
+        <header class="opening">
+          <h1>Install Slayply</h1>
+          <p class="lead">
+            It isn't on the Chrome Web Store yet, so you load it yourself. Four steps, no coding, and you'll
+            only do it once.
+          </p>
+        </header>
+        <p class="actions">
+          <a class="sl-btn sl-btn-primary" href="https://github.com/devnadeemashraf/slayply/releases/latest/download/slayply-extension.zip">Download the zip</a>
+          <a id="release-link" href="https://github.com/devnadeemashraf/slayply/releases/latest">See the latest release</a>
+        </p>
+
+        <h2>Add it to Chrome</h2>
+        <ol class="steps">
+          <li>Unzip the download into a folder you'll keep. If you delete the folder, Chrome loses the extension.</li>
+          <li>Open <code>chrome://extensions</code> and switch on <strong>Developer mode</strong>, top right.</li>
+          <li>Choose <strong>Load unpacked</strong> and pick the folder. It's the one that holds <code>manifest.json</code>.</li>
+          <li>Click the puzzle piece in Chrome's toolbar, then the pin next to Slayply, so the icon stays in reach.</li>
+        </ol>
+
+        <h2>Get an AI key</h2>
+        <p>
+          Slayply runs on your own key, which is like a password that lets it ask the AI on your behalf. You
+          need one, from whichever provider you like:
+        </p>
+        <ul>
+          <li><strong>Claude:</strong> make a key in the Claude Console and add some credit.</li>
+          <li><strong>OpenAI:</strong> make a key on the OpenAI platform and add some credit. A ChatGPT subscription doesn't include one.</li>
+          <li><strong>Gemini:</strong> make a key in Google AI Studio. The free tier works with the recommended model, but Google may use what you send on it to improve its products.</li>
+        </ul>
+        <p>
+          Setup links you to the right page, saves the key in your browser and tests it. The key goes only to
+          the provider it belongs to.
+        </p>
+
+        <h2>Fill your first application</h2>
+        <ol class="steps">
+          <li>Click the Slayply icon and go through setup: your key, your resume, and the roles you're after.</li>
+          <li>Open a job application and click the icon again, or press <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>S</kbd>.</li>
+          <li>Answer what needs you, read what it wrote, and hit submit yourself.</li>
+        </ol>
+        <p><a href="supported-sites.html">See which application sites it has been tested on</a></p>
+
+        <h2>Update it</h2>
+        <p>
+          Chrome won't update it for you. Download the newer zip, swap the files in the same folder, then press
+          the reload button on <code>chrome://extensions</code>. Your data stays put. To be safe, save a backup
+          from Settings first.
+        </p>
+
+        <h2>Check the download</h2>
+        <p>
+          Downloads are unsigned. Compare the zip's SHA-256 with the value on the
+          <a href="https://github.com/devnadeemashraf/slayply/releases/latest">release page</a>, or build it
+          yourself:
+        </p>
+        <details class="build">
+          <summary>Build it from source</summary>
+          <ol class="steps">
+            <li>Clone the repository and run <code>pnpm install</code>.</li>
+            <li>Run <code>pnpm exec turbo run build --filter=@slayply/extension</code>.</li>
+            <li>Load the folder <code>apps/extension/.output/chrome-mv3</code> as above.</li>
+          </ol>
+        </details>
+      </article>

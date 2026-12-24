@@ -11,6 +11,8 @@ One click now fills in the whole application. You read it and press submit.
 - **One score.** A number from 0 to 100 for how well your profile matches the job, with the reasons.
 - **Personal questions stay yours.** They are filled only from answers you saved, and are never sent to the AI.
 - **No server.** The extension calls Claude, OpenAI or Gemini directly with your key.
+- **You always see what it is doing.** Testing a key, reading a resume and filling a form each show the step, the time and a way to stop.
+- **A panel that works like an app.** Home, Jobs, Profile and Settings have their own screens with a way back. Jobs can be searched, sorted and filtered, and each one keeps your notes.
 - **A new look and voice** for the panel and the website, in light and dark. The form is a page of a sticker album: filled fields are stickers, and dashed orange slots need you.
 
 ## Upgrading from version 1
