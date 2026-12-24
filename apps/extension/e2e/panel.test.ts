@@ -84,6 +84,8 @@ describe("from install to a submitted application", () => {
     expect(await job.evaluate(() => "submitted" in window)).toBe(false);
     await panel.getByRole("button", { name: "I hit submit" }).click();
     await panel.getByText("Marked as applied. Proud of you.").waitFor();
+    // The focus stays in the foot, on nothing that a second press would set off.
+    expect(await panel.evaluate(() => document.activeElement?.className)).toBe("foot");
     await panel.getByRole("button", { name: "Not sent yet" }).click();
     await panel.getByRole("button", { name: "I hit submit" }).click();
     await panel.getByText("Marked as applied. Proud of you.").waitFor();

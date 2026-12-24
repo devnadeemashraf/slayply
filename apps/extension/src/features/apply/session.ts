@@ -529,15 +529,14 @@ export function createSession(deps: SessionDeps) {
     },
 
     /** Takes everything off the page again. Returns how many fields were cleared. */
-    async undo(): Promise<number> {
-      if (!page) return 0;
+    async undo(): Promise<void> {
+      if (!page) return;
       const cleared = new Set(await page.undo().catch(() => []));
       set({
         rows: state.rows.map((row) =>
           cleared.has(row.field.ref) ? { ...row, status: "cleared", note: "" } : row,
         ),
       });
-      return cleared.size;
     },
 
     /** Puts back what undo took off, without asking the AI again. */

@@ -3,7 +3,7 @@ import { Button, Icon, Skeleton } from "@slayply/ui";
 import { useCallback, useEffect, useRef } from "react";
 import { useNav } from "../../panel/nav.js";
 import { ConfirmButton, Good, Problem, Screen, Working } from "../../panel/parts.js";
-import { useAction, usePanel, useStored } from "../../panel/services.js";
+import { useAction, useKeptFocus, usePanel, useStored } from "../../panel/services.js";
 import { useToast } from "../../panel/toast.js";
 import { resumeReader, useResumeReader, workOf } from "./resume-reader.js";
 
@@ -38,9 +38,16 @@ export function ResumePicker({ again }: { again: boolean }) {
   const add = (file: File | undefined) => {
     if (file) void resumeReader.add(workOf(services), file);
   };
-  if (busy) return <ReaderStatus />;
+  const picker = useKeptFocus<HTMLDivElement>(busy !== null);
+  if (busy) {
+    return (
+      <div key="busy" className="picker" ref={picker} tabIndex={-1}>
+        <ReaderStatus />
+      </div>
+    );
+  }
   return (
-    <div className="stack">
+    <div key="pick" className="stack picker" ref={picker} tabIndex={-1}>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: dropping is an extra; the button does the same */}
       <div
         ref={zone}

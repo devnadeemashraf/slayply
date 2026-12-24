@@ -57,8 +57,12 @@ if (send && matchMedia("(pointer: coarse) and (max-width: 640px)").matches) {
         await navigator.clipboard.writeText(url);
         send.querySelector("span").textContent = "Link copied";
       }
-    } catch {
-      // The person closed the share sheet.
+    } catch (error) {
+      // Closing the share sheet is a choice, not a failure.
+      if (error.name !== "AbortError") {
+        send.querySelector("span").textContent =
+          "That didn't work. Copy the link from the address bar.";
+      }
     }
   });
 }

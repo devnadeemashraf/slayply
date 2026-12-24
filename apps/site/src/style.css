@@ -412,7 +412,7 @@ h1 {
 }
 
 .stuck.peeling {
-  animation: peel var(--dur-fast) var(--ease-out) forwards;
+  animation: peel var(--dur-fast) linear forwards;
 }
 
 @keyframes peel {
@@ -1105,6 +1105,12 @@ kbd {
     max-width: 380px;
     transform-origin: 50% 0;
     --from: 8px;
+    --tilt: 1deg;
+  }
+
+  .flip .photo {
+    --from: 0px;
+    --tilt: -1deg;
   }
 
   .film .film-window {

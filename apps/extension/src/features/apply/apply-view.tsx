@@ -3,8 +3,7 @@ import { Button, Elapsed, ProgressBar, Spinner } from "@slayply/ui";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useNav } from "../../panel/nav.js";
 import { Album, More, Problem, Screen } from "../../panel/parts.js";
-import { useBusy, useShortcut } from "../../panel/services.js";
-import { useToast } from "../../panel/toast.js";
+import { useBusy, useKeptFocus, useShortcut } from "../../panel/services.js";
 import { progressOf, summaryOf } from "./progress.js";
 import { RowEditor } from "./row-editor.js";
 import { type ApplyState, needsPerson, type Row, type Session, valueText } from "./session.js";
@@ -202,6 +201,14 @@ function Rows({ state, session }: { state: ApplyState; session: Session }) {
     (next || status.current)?.focus({ preventScroll: true });
     if (first) scrollTo(first);
   });
+  // Using anything outside the list, such as the foot or another tab, is moving on.
+  useEffect(() => {
+    const movedOn = ({ target }: FocusEvent) => {
+      if (!list.current?.contains(target as Node)) answeredAt.current = 0;
+    };
+    document.addEventListener("focusin", movedOn);
+    return () => document.removeEventListener("focusin", movedOn);
+  }, []);
   const onSend = () => {
     answeredAt.current = Date.now();
   };
@@ -271,9 +278,9 @@ function Rows({ state, session }: { state: ApplyState; session: Session }) {
 function Foot({ state, session }: { state: ApplyState; session: Session }) {
   const { rows, submitted, startedAt, jobId } = state;
   const { go } = useNav();
-  const toast = useToast();
   const [undoing, undo] = useBusy();
   const [marking, mark] = useBusy();
+  const foot = useKeptFocus<HTMLElement>(submitted);
   const progress = progressOf(state);
   if (progress) {
     return (
@@ -290,7 +297,10 @@ function Foot({ state, session }: { state: ApplyState; session: Session }) {
   if (rows.length === 0) return null;
   if (submitted) {
     return (
-      <footer className="foot">
+      <footer key="sent" className="foot" ref={foot} tabIndex={-1}>
+        <Button look="quiet" busy={marking} onClick={() => void mark(session.notSubmitted)}>
+          Not sent yet
+        </Button>
         <p role="status">
           Marked as applied. Proud of you.{" "}
           {jobId && (
@@ -299,30 +309,19 @@ function Foot({ state, session }: { state: ApplyState; session: Session }) {
             </button>
           )}
         </p>
-        <Button look="quiet" busy={marking} onClick={() => void mark(session.notSubmitted)}>
-          Not sent yet
-        </Button>
       </footer>
     );
   }
   const cleared = rows.some(({ status }) => status === "cleared");
   const filled = rows.some(({ status, from }) => status === "filled" && from !== "page");
   return (
-    <footer className="foot">
+    <footer key="open" className="foot" ref={foot} tabIndex={-1}>
       {cleared ? (
         <Button busy={undoing} onClick={() => void undo(session.redo)}>
           Fill it again
         </Button>
       ) : (
-        <Button
-          disabled={!filled}
-          busy={undoing}
-          onClick={() =>
-            void undo(session.undo).then((count) =>
-              toast(`Took ${count} ${count === 1 ? "answer" : "answers"} off the page`),
-            )
-          }
-        >
+        <Button disabled={!filled} busy={undoing} onClick={() => void undo(session.undo)}>
           Take answers off
         </Button>
       )}

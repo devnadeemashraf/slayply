@@ -434,6 +434,11 @@ code {
   flex: none;
 }
 
+/* Holds the focus while its controls change. It is not a control, so it shows no ring. */
+:is(.foot, .picker):focus-visible {
+  outline: none;
+}
+
 .toasts {
   position: fixed;
   z-index: 3;

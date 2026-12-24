@@ -11,6 +11,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -191,4 +192,19 @@ export function usePanel(): Panel {
   const panel = useContext(PanelContext);
   if (!panel) throw new Error("usePanel needs a PanelProvider");
   return panel;
+}
+
+/**
+ * For a part of the screen that swaps one set of controls for another. When the control in use is
+ * swapped away, the focus moves to the part itself, never to a new button a second press would hit.
+ */
+export function useKeptFocus<T extends HTMLElement>(shown: unknown) {
+  const part = useRef<T>(null);
+  const last = useRef(shown);
+  useEffect(() => {
+    if (last.current === shown) return;
+    last.current = shown;
+    if (document.activeElement === document.body) part.current?.focus({ preventScroll: true });
+  }, [shown]);
+  return part;
 }
