@@ -14,10 +14,15 @@ test("the static site publishes the folder its build writes", () => {
   assert.match(site, /buildCommand: node apps\/site\/build\.mjs/);
 });
 
-test("the site may load only its own files and ask GitHub for the newest release", () => {
+test("the site may load only its own files, ask GitHub for its numbers and count a visit", () => {
   const policy = /name: Content-Security-Policy\n\s+value: "(.+)"/.exec(site)?.[1] ?? "";
   assert.match(policy, /^default-src 'self';/);
-  assert.deepEqual(policy.match(/https:\/\/[^\s;]+/g), ["https://api.github.com"]);
+  assert.deepEqual(policy.match(/https:\/\/[^\s;]+/g), [
+    "https://api.github.com",
+    "https://slayply.goatcounter.com",
+  ]);
+  // A server may be asked or told something, but it may never supply code.
+  assert.doesNotMatch(policy, /(?:script|style|img|frame)-src/);
   assert.doesNotMatch(policy, /unsafe|\*/);
 });
 

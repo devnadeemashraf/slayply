@@ -2,7 +2,7 @@
 
 > A free, open-source Chrome extension that fills in job applications in one click. It reads the job, scores how well the person matches it, writes answers from the person's own facts and fills the form. The person checks it and presses submit.
 
-- It runs on the person's own Claude, OpenAI or Gemini key. There is no Slayply server, account or tracking.
+- It runs on the person's own Claude, OpenAI or Gemini key. The extension has no server, account or tracking.
 - It never presses submit, never touches a captcha, and does not apply in bulk.
 - Written answers are short, open with the point and follow a set order of paragraphs. The person can ask for more or less detail.
 - Personal and legal questions are filled only from answers the person saved, and are never sent to an AI.

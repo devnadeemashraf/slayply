@@ -155,7 +155,7 @@ function render(layout, name, page) {
 /**
  * Writes the hand-written pages to dist/ inside one shared layout, with the side panel's own styles
  * and fonts beside them, so the site and the extension share one design. No bundler: the site is
- * plain HTML, CSS and three small scripts.
+ * plain HTML, CSS and four small scripts.
  */
 export function buildSite(srcDir = path.join(root, "src"), outDir = path.join(root, "dist")) {
   fs.rmSync(outDir, { recursive: true, force: true });

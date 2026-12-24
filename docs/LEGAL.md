@@ -16,7 +16,7 @@ Some websites forbid software that fills in or reads their pages. The person usi
 
 ## Privacy
 
-- Slayply has no server, accounts or analytics. The profile, resumes, saved jobs, saved answers and API key are stored only in the browser.
+- The extension has no server, accounts or analytics. The website counts visits with GoatCounter, without cookies. The profile, resumes, saved jobs, saved answers and API key are stored only in the browser.
 - The job post, the form's open questions and the profile's facts go to the AI provider the person chose, using the person's own key, which goes to that provider and no one else. That provider's terms cover what it keeps.
 - Email, phone, address, links, current pay and answers to personal and legal questions are never sent to the AI.
 - When a form does not show the job description, Slayply requests it from that job site's public data. The request contains only the job's public address.

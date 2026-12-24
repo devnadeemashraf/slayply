@@ -42,9 +42,17 @@ export async function runSiteSmoke(siteDir) {
   try {
     const page = await browser.newPage();
     const errors = [];
-    // The page asks GitHub for the newest release. CI must not depend on a live, rate-limited API.
+    // The page asks GitHub for its numbers. CI must not depend on a live, rate-limited API.
+    const assets = [
+      { name: "slayply-extension.zip", download_count: 1200 },
+      { name: "slayply-extension.zip.sha256", download_count: 50 },
+    ];
     await page.route("https://api.github.com/**", (route) =>
-      route.fulfill({ json: { tag_name: "v9.9.9" } }),
+      route.fulfill({
+        json: route.request().url().includes("/releases")
+          ? [{ tag_name: "v9.9.9", draft: false, prerelease: false, assets }]
+          : { stargazers_count: 41 },
+      }),
     );
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("requestfailed", (request) => {
@@ -60,10 +68,12 @@ export async function runSiteSmoke(siteDir) {
     // Finishing the sticker page is the one thing on the site that needs its script.
     for (const button of await page.locator("#album button").all()) await button.click();
     const album = await page.locator("#count").textContent();
+    await page.locator("#numbers").waitFor({ timeout: 10_000 });
+    const numbers = `${await page.locator("#numbers").textContent()} Next: ${await page.locator("#next-star").textContent()}. ${await page.locator("#release-link").textContent()}`;
     await page.getByRole("link", { name: "Privacy details" }).click();
     await page.waitForURL(/privacy\.html$/);
     const privacyHeading = await page.locator("h1").textContent();
-    return { heading, album, privacyHeading, errors };
+    return { heading, album, numbers, privacyHeading, errors };
   } finally {
     await browser.close();
     server.close();
@@ -75,6 +85,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     const result = await runSiteSmoke(process.argv[2] ?? DEFAULT_DIR);
     console.log(`landing page: "${result.heading}"; privacy page: "${result.privacyHeading}"`);
     if (!result.album.startsWith("All 12 in")) result.errors.push(`album: ${result.album}`);
+    const wanted =
+      "So far: 1,200 downloads and 41 stars, straight from GitHub. Next: 42. Latest release: v9.9.9";
+    if (result.numbers !== wanted) result.errors.push(`numbers: ${result.numbers}`);
     if (result.privacyHeading !== "Privacy" || result.errors.length > 0) {
       console.error(`site smoke failed: ${result.errors.join("; ") || "privacy page not reached"}`);
       process.exit(1);

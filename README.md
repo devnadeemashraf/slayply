@@ -10,6 +10,7 @@ A Chrome extension that reads a job application, writes an answer to each questi
 
 [![CI](https://github.com/devnadeemashraf/slayply/actions/workflows/ci.yml/badge.svg)](https://github.com/devnadeemashraf/slayply/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/devnadeemashraf/slayply)](https://github.com/devnadeemashraf/slayply/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/devnadeemashraf/slayply/slayply-extension.zip)](https://github.com/devnadeemashraf/slayply/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [Website](https://slayply-site.onrender.com) · [Install](#install) · [How it works](#how-it-works) · [What has been tested](#what-has-been-tested) · [Architecture](docs/ARCHITECTURE.md) · [Case study](docs/CASE_STUDY.md)
@@ -96,7 +97,7 @@ There is no Slayply server. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) has t
 | Your API key | To the AI provider it belongs to, with each request |
 | Your saved jobs | They stay in your browser |
 
-No accounts, no analytics, no tracking. Nothing is granted at install beyond the page you click. Details are on the [privacy page](https://slayply-site.onrender.com/privacy.html).
+The extension has no accounts, analytics or tracking. The website counts visits, without cookies. Nothing is granted at install beyond the page you click. Details are on the [privacy page](https://slayply-site.onrender.com/privacy.html).
 
 ## Build it yourself
 
@@ -122,6 +123,8 @@ Load `apps/extension/.output/chrome-mv3` as an unpacked extension.
 `pnpm run check` runs everything CI does except the browser tests, and `pnpm run test:e2e` runs those. [`CONTRIBUTING.md`](CONTRIBUTING.md) has the rest.
 
 ## Contributing
+
+If Slayply saved you some retyping, [star it](https://github.com/devnadeemashraf/slayply), so the next person can find it.
 
 Bug reports, forms that do not fill and ideas are all welcome: [open an issue](https://github.com/devnadeemashraf/slayply/issues/new/choose). To change the code, start with [`CONTRIBUTING.md`](CONTRIBUTING.md). Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md). Report security problems [privately](SECURITY.md).
 

@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import vm from "node:vm";
 import { buildSite, SITE_URL } from "./build.mjs";
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), "src");
@@ -79,7 +80,7 @@ test("pages load only the site's own scripts and no third-party resources", () =
     const html = read(page).replace(/<script type="application\/ld\+json">.*?<\/script>/, "");
     assert.doesNotMatch(
       html,
-      /<script(?! src="(?:release|album|page)\.js" defer><\/script>)/i,
+      /<script(?! src="(?:release|album|page|visits)\.js" defer><\/script>)/i,
       page,
     );
     for (const [tag, target] of html.matchAll(/<[^>]*?(?:href|src)="(https?:[^"]+)"/gi)) {
@@ -87,7 +88,7 @@ test("pages load only the site's own scripts and no third-party resources", () =
       assert.ok(isOwnAddress || target.startsWith(REPO_URL), `${page}: ${target}`);
     }
   }
-  for (const script of ["album.js", "page.js"]) {
+  for (const script of ["album.js", "page.js", "visits.js"]) {
     assert.doesNotMatch(read(script), /innerHTML|insertAdjacentHTML|eval\(|fetch\(/, script);
   }
 });
@@ -157,18 +158,54 @@ test("every picture reserves the room it needs", () => {
   }
 });
 
-test("the release script reads only GitHub's latest-release API and sets text, not markup", () => {
+test("the release script reads only this repository on GitHub and sets text, not markup", () => {
   const script = read("release.js");
   assert.deepEqual(
     [...script.matchAll(/https:\/\/[^\s"`]+/g)].map((m) => m[0].replace(/\$.*/, "")),
     [
-      "https://api.github.com/repos/devnadeemashraf/slayply/releases/latest",
+      "https://api.github.com/repos/devnadeemashraf/slayply",
       "https://github.com/devnadeemashraf/slayply/releases/tag/",
     ],
   );
   assert.doesNotMatch(script, /innerHTML|insertAdjacentHTML|eval\(/);
-  assert.match(script, /TAG\.test\(release\.tag_name\)/);
+  assert.match(script, /TAG\.test\(newest\?\.tag_name\)/);
   assert.match(read("index.html"), /id="release-link"/);
+});
+
+test("visits are counted only on the live site, and never for someone who asked not to be", () => {
+  const visitOn = (hostname, browser = {}, page = {}) => {
+    const sent = [];
+    const navigator = { sendBeacon: (url) => sent.push(new URL(url)), ...browser };
+    const document = {
+      title: "Privacy",
+      referrer: "https://example.com/",
+      querySelector: () => ({ href: `${SITE_URL}privacy.html` }),
+      addEventListener: (_, run) => sent.push(run),
+      ...page,
+    };
+    const location = { hostname, search: "?utm_source=x" };
+    vm.runInNewContext(read("visits.js"), {
+      navigator,
+      document,
+      location,
+      screen: { width: 1440 },
+      URL,
+      URLSearchParams,
+    });
+    return sent;
+  };
+  const host = new URL(SITE_URL).hostname;
+  const [visit, ...rest] = visitOn(host);
+  assert.equal(rest.length, 0);
+  assert.equal(visit.origin + visit.pathname, "https://slayply.goatcounter.com/count");
+  assert.equal(visit.searchParams.get("p"), "/privacy.html");
+  assert.deepEqual([...visit.searchParams.keys()], ["p", "t", "r", "q", "s", "rnd"]);
+  assert.equal(visitOn("localhost").length, 0);
+  assert.equal(visitOn(host, { doNotTrack: "1" }).length, 0);
+  assert.equal(visitOn(host, { globalPrivacyControl: true }).length, 0);
+  assert.equal(visitOn(host, { webdriver: true }).length, 0);
+  assert.equal(typeof visitOn(host, {}, { prerendering: true })[0], "function");
+  assert.doesNotMatch(read("visits.js"), /cookie =|localStorage|sessionStorage/);
 });
 
 test("privacy page states the key facts", () => {
@@ -180,6 +217,8 @@ test("privacy page states the key facts", () => {
     "Never sent to the AI",
     "never presses submit",
     "no accounts",
+    "GoatCounter",
+    "Do Not Track",
   ]) {
     assert.ok(text.includes(phrase), `missing: ${phrase}`);
   }

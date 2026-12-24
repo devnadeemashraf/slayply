@@ -9,7 +9,7 @@ Thanks for helping. Slayply handles people's resumes and fills forms in their na
 - **It does not make things up.** Do not weaken the checks in `packages/core/src/grounding.ts` or `write.ts`.
 - **Every written answer keeps its shape** and uses only typed characters. See [ADR-0026](docs/adr/0026-answers-have-a-shape.md).
 - **Personal answers and contact details never reach a prompt.**
-- **No server, accounts or analytics.**
+- **No server, accounts or analytics in the extension.** The website counts visits: see [ADR-0027](docs/adr/0027-the-site-counts-visits.md).
 
 [`docs/SPEC.md`](docs/SPEC.md) has the full list. To change one of these, open an issue first.
 

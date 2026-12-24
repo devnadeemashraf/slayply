@@ -771,6 +771,60 @@ h2 + * {
   border-radius: 12px;
 }
 
+/* The open slot for the reader's own star. Its sticker waits beside it, and lands when they go for
+   the button. */
+
+.star h2 + * {
+  margin-top: 0;
+}
+
+.star svg {
+  width: 1.3em;
+  height: 1.3em;
+  fill: currentcolor;
+  stroke: currentcolor;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+/* The slot takes the left of its column, and the waiting sticker the room beside it. */
+.place.star-slot {
+  width: min(210px, 56%);
+  height: auto;
+  margin-top: var(--space-5);
+  aspect-ratio: 3 / 4;
+  border-width: 4px;
+  border-radius: 20px;
+}
+
+.place.star-slot > b {
+  justify-items: start;
+  padding-left: 0.3em;
+  font-size: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.star-slot small {
+  min-height: 3em;
+  font-size: 1.0625rem;
+}
+
+.star-slot .stuck {
+  border-width: 9px;
+  border-radius: 20px;
+  animation: none;
+  transform: translate(54%, -12%) rotate(11deg) scale(1.04);
+  transition-duration: var(--dur-slap);
+}
+
+.star-slot .stuck svg {
+  width: 62%;
+  height: auto;
+}
+
+.star:has(.sl-btn:is(:hover, :focus-visible)) .star-slot .stuck {
+  transform: rotate(-2deg);
+}
+
 /* Questions */
 
 .asks {
@@ -1158,5 +1212,21 @@ kbd {
   .top .get {
     padding-inline: 13px;
     font-size: 0.9375rem;
+  }
+}
+
+/* The smallest phones, where the name, the menu and the button would run off the edge. */
+@media (max-width: 350px) {
+  .top nav {
+    gap: var(--space-2);
+  }
+
+  .top .name {
+    font-size: 1.5rem;
+  }
+
+  .top .get {
+    padding-inline: 9px;
+    font-size: 0.8125rem;
   }
 }

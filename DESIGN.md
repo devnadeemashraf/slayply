@@ -361,7 +361,7 @@ The signature part of the product.
 - **Number:** the field's place on the form. The row for that field shows the same slot with the same number.
 - **In the strip:** each slot is a button that takes you to its field. Arrow keys, Home and End move along the strip. Hover lifts a slot by 2px. Its accessible name is the field and its state.
 - **Elsewhere:** profile sections and setup steps use the same slots. The current setup step is a needs-you slot. Finished steps are yellow stickers.
-- **On the site:** large stickers have a flat colour above a white strip with the field's name. They land one after another when the page opens. The four open slots are buttons: a click sticks an answer in, and another peels it off.
+- **On the site:** large stickers have a flat colour above a white strip with the field's name. They land one after another when the page opens. The four open slots are buttons: a click sticks an answer in, and another peels it off. The star section has one more open slot, numbered with the next star. Its yellow sticker waits beside it and lands when someone goes for the button.
 
 ### Buttons
 

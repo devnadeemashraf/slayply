@@ -85,4 +85,4 @@ What has been proven on live forms is in the [README](../README.md#what-has-been
 
 ## Out of scope
 
-Submitting, finding or applying to jobs in bulk, creating accounts, solving captchas, accounts or sync, and analytics.
+Submitting, finding or applying to jobs in bulk, creating accounts, solving captchas, accounts or sync, and analytics in the extension.
