@@ -1,4 +1,5 @@
 import { ANSWER_LIMITS, OPTION_LABELS, type PublicAnswers } from "./context-answers.js";
+import { OWN_WORDS } from "./facts.js";
 import { LIMITS } from "./limits.js";
 import type { CompiledContext, KeyedText } from "./profile.js";
 
@@ -295,6 +296,13 @@ export function compileAnswers(answers: PublicAnswers): CompileResult {
 
   // --- Voice and rules ---
   const v = answers.voice;
+  for (const [key, title, value] of [
+    ["enjoys", "what they enjoy about the work", squash(v.enjoys)],
+    ["believes", "an opinion they hold about their work", squash(v.believes)],
+    ["knownFor", "what people come to them for", squash(v.knownFor)],
+  ] as const) {
+    if (value) add(`voice:${key}`, sentence(`${OWN_WORDS}, ${title}: ${value}`));
+  }
   const prefs: Record<string, string> = {};
   const setPref = (key: string, value: string) => {
     if (value) prefs[key] = value;
@@ -306,6 +314,12 @@ export function compileAnswers(answers: PublicAnswers): CompileResult {
   setPref("Phrases to avoid", squashAll(v.avoidPhrases).join(", "));
   setPref("Signature phrases", squashAll(v.signaturePhrases).join(", "));
   setPref("Language", squash(v.language));
+  const sample = squash(v.sample);
+  if (looksLikeContactDetails(sample)) {
+    warnings.push("Left out your writing sample: it looks like it contains contact details.");
+  } else {
+    setPref("Writing sample", sample);
+  }
   // A leading "-", "*" or "1." would be read as a list marker when the pack is exported and re-read.
   const rules = squashAll(answers.neverClaim.statements)
     .map((r) => r.replace(/^(?:[-*]|\d+[.)])\s+/, ""))

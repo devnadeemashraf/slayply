@@ -216,6 +216,10 @@ const storyEntry = z.strictObject({
 });
 
 const voiceSection = z.strictObject({
+  enjoys: text(400),
+  believes: text(400),
+  knownFor: text(400),
+  sample: text(1200),
   tone: choice(OPTION_LABELS.tone),
   formality: choice(OPTION_LABELS.formality),
   length: choice(OPTION_LABELS.length),

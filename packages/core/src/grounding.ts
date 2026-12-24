@@ -1,5 +1,5 @@
-import type { FactSheet } from "./facts.js";
-import { plain } from "./text.js";
+import { type FactSheet, resumeFacts } from "./facts.js";
+import { plain, words } from "./text.js";
 
 /** A problem found by code, worded so it can be sent back to the writer as an instruction. */
 export type Problem = {
@@ -147,6 +147,21 @@ const STOCK_PHRASES = [
   "world class",
   "best in class",
   "transformative",
+  "eager to contribute",
+  "valuable asset",
+  "perfect fit",
+  "ideal candidate",
+  "welcome the opportunity",
+  "thank you for your consideration",
+  "thank you for considering",
+  "what excites me",
+  "esteemed",
+  "pivotal",
+  "underscores",
+  "fostering",
+  "drive innovation",
+  "diverse skill set",
+  "skill set",
 ];
 const NOT_JUST =
   /\b(?:not|isnt|wasnt|arent|dont)\s+(?:just|only|merely|simply)\b[^.!?]{3,80}\b(?:but|its|it is|they|also)\b/;
@@ -231,6 +246,44 @@ export function checkDraft(draft: DraftToCheck, { sheet, jobText }: CheckContext
     });
   }
   return problems;
+}
+
+/** This many words in a row from one fact is a copy, not a coincidence. */
+const COPIED_WORDS = 8;
+const RESUME_OPENING =
+  /^(as an? |with (over |more than |nearly |around )?\w+ years|i am an? |im an? |my name is|i have (over |more than )?\w+ years|i am applying|im applying|i would like to apply)/;
+
+/**
+ * Where an answer reads like the resume over again. The reader already has the resume, so a line
+ * copied from it, or a run of "I did, I did, I did", tells them nothing new.
+ */
+export function resumeProblems(body: string, sheet: FactSheet): Problem[] {
+  const problems: string[] = [];
+  const said = ` ${words(body).join(" ")} `;
+  for (const { text } of resumeFacts(sheet)) {
+    const fact = words(text);
+    const at = fact.findIndex((_, index) => {
+      const run = fact.slice(index, index + COPIED_WORDS);
+      // A result with a figure in it has to be repeated exactly, so it is never a copy.
+      return (
+        run.length === COPIED_WORDS &&
+        !run.some((word) => /\d/.test(word)) &&
+        said.includes(` ${run.join(" ")} `)
+      );
+    });
+    if (at < 0) continue;
+    problems.push(
+      `"${fact.slice(at, at + COPIED_WORDS).join(" ")}" is copied from the resume. Tell it the way they would say it out loud, with what was at stake.`,
+    );
+  }
+  if (RESUME_OPENING.test(plain(body))) {
+    problems.push("It opens like a resume summary. Open with the point.");
+  }
+  const starts = body.split(/(?<=[.!?])\s+/).map((sentence) => /^I\b/.test(sentence));
+  if (starts.some((_, index) => index >= 3 && starts.slice(index - 3, index + 1).every(Boolean))) {
+    problems.push("Four sentences in a row start with I. Vary how they begin.");
+  }
+  return problems.map((text) => ({ kind: "style", text }));
 }
 
 const AI_RULE =

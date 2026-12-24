@@ -28,6 +28,8 @@ is true.
 
 - Every written answer is built from facts the person gave, and each answer can show those facts. An
   answer that fails its check is rewritten; one that still fails is handed back, not filled in.
+- Written answers are short, lead with the point and follow a set shape. They add to the resume with what
+  the person enjoys, believes and is known for, and never use characters nobody types.
 - When a fact is missing, Slayply asks once and remembers.
 - There is no Slayply server. The person's own AI key is used directly from their browser.
 - It never submits. There is no code in it that can.

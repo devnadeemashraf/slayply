@@ -15,6 +15,7 @@ import {
   scoreMatch,
   type Written,
   wireSchema,
+  writeAnswers,
 } from "./index.js";
 
 const answers = {
@@ -85,14 +86,14 @@ type Draft = {
   id: string;
   factIds: string[];
   options: string[];
-  answer: string;
+  paragraphs: string[];
   missing: string | null;
 };
 const draft = (id: string, extra: Partial<Draft>): Draft => ({
   id,
   factIds: ["F01"],
   options: [],
-  answer: "",
+  paragraphs: [],
   missing: null,
   ...extra,
 });
@@ -274,14 +275,18 @@ describe("personal and legal questions", () => {
 
 describe("written answers", () => {
   const WHY = field("Why Acme?", { kind: "longtext" });
-  const good =
-    "I moved billing to Postgres at Northwind, and Acme needs a backend engineer for that work.";
+  const good = [
+    "Billing is the part of Acme I want to work on.",
+    "I moved billing to Postgres at Northwind.",
+    "Acme needs a backend engineer for that work, so I'd start there.",
+  ];
+  const text = good.join("\n\n");
 
   it("accepts a draft that passes both checks", async () => {
-    const ai = scripted({ answers: [[draft("q1", { answer: good })]] });
+    const ai = scripted({ answers: [[draft("q1", { paragraphs: good })]] });
     const { written } = await run([WHY], person(), ai);
     expect(written).toEqual([
-      { ref: WHY.ref, status: "ready", answer: good, options: [], factIds: ["F01"] },
+      { ref: WHY.ref, status: "ready", answer: text, options: [], factIds: ["F01"] },
     ]);
     expect(ai.prompts.find(({ name }) => name === "answers")?.text).toContain(
       "Never claim a degree",
@@ -290,7 +295,10 @@ describe("written answers", () => {
 
   it("sends an invented number back with the reason, then accepts the fix", async () => {
     const ai = scripted({
-      answers: [[draft("q1", { answer: "I cut costs by 70%." })], [draft("q1", { answer: good })]],
+      answers: [
+        [draft("q1", { paragraphs: ["I cut costs by 70%."] })],
+        [draft("q1", { paragraphs: good })],
+      ],
     });
     const { written } = await run([WHY], person(), ai);
     expect(written[0]?.status).toBe("ready");
@@ -302,7 +310,7 @@ describe("written answers", () => {
   it("holds an answer the reviewer keeps rejecting, instead of filling it", async () => {
     const rejected = [review("q1", ["“led the team” is not in F01"])];
     const ai = scripted({
-      answers: [1, 2, 3].map(() => [draft("q1", { answer: good })]),
+      answers: [1, 2, 3].map(() => [draft("q1", { paragraphs: good })]),
       reviews: [rejected, rejected, rejected],
     });
     const { written } = await run([WHY], person(), ai);
@@ -314,11 +322,14 @@ describe("written answers", () => {
   });
 
   it.each([
-    ["the check", { answers: [[draft("q1", { answer: good })]], reviews: [new Error("limit")] }],
+    [
+      "the check",
+      { answers: [[draft("q1", { paragraphs: good })]], reviews: [new Error("limit")] },
+    ],
     [
       "a rewrite",
       {
-        answers: [[draft("q1", { answer: good })], new Error("limit")],
+        answers: [[draft("q1", { paragraphs: good })], new Error("limit")],
         reviews: [[review("q1", ["“led the team” is not in F01"])]],
       },
     ],
@@ -328,7 +339,7 @@ describe("written answers", () => {
     expect(written).toEqual([
       expect.objectContaining({
         status: "held",
-        answer: good,
+        answer: text,
         problems: expect.arrayContaining([expect.stringContaining("Read it before you use it")]),
       }),
     ]);
@@ -339,7 +350,7 @@ describe("written answers", () => {
       field(`Question ${index}`, { kind: "longtext" }),
     );
     const ai = scripted({
-      answers: [new Error("limit"), [draft("q1", { answer: good })]],
+      answers: [new Error("limit"), [draft("q1", { paragraphs: good })]],
     });
     const { written, error } = await run(many, person(), ai);
     expect(error).toEqual(new Error("limit"));
@@ -348,13 +359,77 @@ describe("written answers", () => {
 
   it("does not hold a true answer over style alone", async () => {
     const picky = [review("q1", [], ["Tighten the opening."])];
-    const again = () => [draft("q1", { answer: good })];
+    const again = () => [draft("q1", { paragraphs: good })];
     const { written } = await run(
       [WHY],
       person(),
       scripted({ answers: [again(), again(), again()], reviews: [picky, picky, picky] }),
     );
     expect(written[0]?.status).toBe("ready");
+  });
+
+  it("polishes a true answer once, and keeps it when the rewrite is worse", async () => {
+    const picky = [review("q1", [], ["Tighten the opening."])];
+    for (const worse of [
+      [draft("q1", { paragraphs: ["I cut costs by 70%."] })],
+      [draft("q1", { missing: "Why Acme?" })],
+      [],
+      new Error("limit"),
+    ]) {
+      const ai = scripted({
+        answers: [[draft("q1", { paragraphs: good })], worse],
+        reviews: [picky],
+      });
+      const { written } = await run([WHY], person(), ai);
+      expect(written).toEqual([expect.objectContaining({ status: "ready", answer: text })]);
+      expect(ai.prompts.filter(({ name }) => name === "answers")).toHaveLength(2);
+    }
+  });
+
+  it("types every answer out, whatever characters the AI used", async () => {
+    const fancy = [
+      "Billing — that\u2019s the part of Acme I want to work on…",
+      "**I moved billing** to Postgres at Northwind -- live.",
+      "• I\u2019d start with “backend” work.",
+    ];
+    const ai = scripted({ answers: [[draft("q1", { paragraphs: fancy })]] });
+    const { written } = await run([WHY], person(), ai);
+    expect(written).toMatchObject([
+      {
+        status: "ready",
+        answer: [
+          "Billing, that's the part of Acme I want to work on...",
+          "I moved billing to Postgres at Northwind, live.",
+          'I\'d start with "backend" work.',
+        ].join("\n\n"),
+      },
+    ]);
+  });
+
+  it("sends an answer back once when it has lost its shape", async () => {
+    const ai = scripted({
+      answers: [
+        [draft("q1", { paragraphs: ["I moved billing to Postgres."] })],
+        [draft("q1", { paragraphs: good })],
+      ],
+    });
+    const { written } = await run([WHY], person(), ai);
+    expect(written[0]).toMatchObject({ status: "ready", answer: text });
+    expect(ai.prompts.filter(({ name }) => name === "answers")[1]?.text).toContain(
+      "It has 1 paragraphs. Follow the format: 3.",
+    );
+  });
+
+  it("changes the answer that is there when asked for more depth", async () => {
+    const ai = scripted({ answers: [[draft("q1", { paragraphs: good })]] });
+    const job = { title: "Backend Engineer", company: "Acme", text: "Billing at Acme." };
+    await writeAnswers(
+      { fields: [WHY], sheet: person().sheet, job, depth: "deeper", current: "My own words." },
+      ai.ask,
+      () => {},
+    );
+    expect(ai.prompts[0]?.text).toContain("<current_answer>\nMy own words.\n</current_answer>");
+    expect(ai.prompts[0]?.text).toContain("asked for more depth");
   });
 
   it("asks the person when a fact is missing", async () => {
@@ -384,7 +459,7 @@ describe("written answers", () => {
     const AUTH = field("Are you authorized to work here?", YES_NO);
     const ai = scripted({
       job: new Error("provider down"),
-      answers: [[draft("q1", { answer: good })]],
+      answers: [[draft("q1", { paragraphs: good })]],
     });
     const { written, step, error } = await run([WHY, AUTH], person(), ai);
     expect(written[0]?.status).toBe("ready");

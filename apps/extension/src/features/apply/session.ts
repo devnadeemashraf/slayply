@@ -13,6 +13,7 @@ import {
   type Step,
   type Topic,
   valueFor,
+  type WriteInput,
   type Written,
   writeAnswers,
 } from "@slayply/core";
@@ -42,6 +43,9 @@ export type RowStatus =
   /** Taken off the page again by undo. */
   | "cleared"
   | "blank";
+
+/** What the person wants changed about an answer, and the text to change. */
+export type Change = Pick<WriteInput, "note" | "depth" | "current">;
 
 export type Row = {
   field: FormField;
@@ -394,7 +398,7 @@ export function createSession(deps: SessionDeps) {
     await keepJob(resumeName).catch(fail);
   }
 
-  async function writeOne(row: Row, note?: string): Promise<void> {
+  async function writeOne(row: Row, change: Change = {}): Promise<void> {
     if (!scan) return;
     const { ref } = row.field;
     if (!state.rows.some(({ status }) => status === "writing")) set({ startedAt: Date.now() });
@@ -418,7 +422,7 @@ export function createSession(deps: SessionDeps) {
             company: state.job?.company ?? "",
             text: memoryFor(scan.key).text,
           },
-          ...(note ? { note } : {}),
+          ...change,
         },
         ask,
         (result) => onWritten(result, signal, true),
@@ -523,9 +527,10 @@ export function createSession(deps: SessionDeps) {
       await writeOne(row);
     },
 
-    async rewrite(ref: string, note: string): Promise<void> {
+    /** Writes the answer again with a change: a request in words, or more or less detail. */
+    async rewrite(ref: string, change: Change): Promise<void> {
       const row = rowOf(ref);
-      if (row) await writeOne(row, note.trim());
+      if (row) await writeOne(row, change);
     },
 
     /** Takes everything off the page again. Returns how many fields were cleared. */

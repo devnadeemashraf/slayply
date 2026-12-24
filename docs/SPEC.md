@@ -10,7 +10,7 @@ You open a job application and click once. Slayply reads the job and the form, s
 
 1. **It never submits.** No code presses a submit, apply, next or sign-in button, or touches a captcha.
 2. **It acts only on a click.** Nothing is read or filled in the background or on a page you did not click it on.
-3. **It does not make things up.** An answer may claim only what your facts say. If a fact is missing, it asks you.
+3. **It does not make things up.** An answer may claim only what your facts say about you. It may give a reason or an opinion about the work, never a new event, skill or result. If a fact is missing, it asks you.
 4. **Personal and legal answers are yours.** Demographics, right to work, visa and agreements are filled only from an answer you saved, and never sent to the AI.
 5. **Contact details are never sent to the AI.** Email, phone, address and links go from your device into the form.
 6. **There is no server.** Your key and data stay in your browser. Requests go straight to the AI provider you chose.
@@ -45,9 +45,21 @@ One number from 0 to 100, for how well your profile matches the job. The AI judg
 ### Written answers
 
 - Written in the first person, in your voice, inside the form's limits.
-- Checked by code for numbers, names, limits and stock phrases, then by a second AI pass for meaning.
-- Rewritten up to twice. An answer that still makes an unsupported claim or breaks a limit is shown to you and not filled in.
-- Each answer shows the facts it rests on. You can edit it or ask for another version.
+- Short, in a set shape. The first sentence answers the question by itself; the paragraphs after it follow a fixed order:
+
+  | Question | Paragraphs |
+  | :-- | :-- |
+  | A story ("one challenge you faced...") | The short version, the problem, what you did, the outcome |
+  | A reason ("why us?") | The reason, the proof, what you would do there |
+  | Anything else open | The answer, the proof, and what it means for the job if that adds something |
+  | A cover letter | Greeting, hook, one story, link to the job, close, sign-off |
+
+- "Go deeper" gives the same answer in more detail and "Shorter" cuts it. You can also ask for a change in words.
+- Only characters a person types: no long dashes, curly quotes, bullets, markdown or emoji. Code guarantees this.
+- Adds to the resume and does not repeat it. It draws on what you say you enjoy, believe and are known for.
+- Checked by code for numbers, names, limits, shape, copied resume lines and stock phrases, then by a second AI pass for meaning.
+- Rewritten up to twice, and once for style. An answer that still makes an unsupported claim or breaks a limit is shown to you and not filled in.
+- Each answer shows the facts it rests on. You can edit it.
 - If the employer states a rule about using AI, the panel shows it in their words.
 
 ### Keeping track

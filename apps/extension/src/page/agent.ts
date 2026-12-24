@@ -318,7 +318,9 @@ async function apply(widget: Widget, { value, file }: FillCommand): Promise<bool
       document.execCommand("selectAll");
       document.execCommand("insertText", false, value.text);
       leave(widget.element);
-      return (widget.element.textContent ?? "").includes(value.text.slice(0, 20));
+      // The editor turns line breaks into its own markup, so only the letters can be compared.
+      const letters = (text: string) => text.replace(/\s+/g, "");
+      return letters(widget.element.textContent ?? "") === letters(value.text);
     }
     return false;
   }

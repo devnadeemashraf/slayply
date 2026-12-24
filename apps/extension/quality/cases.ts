@@ -39,6 +39,8 @@ export const CASES: QualityCase[] = [
         "At Northwind Payments: moved invoicing from MySQL to Postgres while it kept running. No invoice was lost or sent twice.",
         "At Northwind Payments: added checks at import. Invoice errors fell from 4% to 0.5%.",
         "Wants to work on systems where a mistake costs someone money or time.",
+        "In their own words, what they enjoy about the work: finding out why a number is wrong when everyone else has moved on.",
+        "Name: Asha Rao; Headline: Backend engineer.",
       ],
       { prefs: { "Writing tone": "direct" } },
     ),
@@ -60,6 +62,7 @@ export const CASES: QualityCase[] = [
         maxChars: 500,
       },
       { label: "How have you used Kafka in production?", expect: "missing" },
+      { label: "Cover letter", expect: "ready", uses: ["clinic", "claim", "billing"] },
     ],
   },
   {
@@ -80,6 +83,12 @@ export const CASES: QualityCase[] = [
         label: "Describe a time your analysis changed what someone did.",
         expect: "ready",
         uses: ["supplier", "deliver"],
+      },
+      {
+        label:
+          "One problem you faced, how you figured it out, how you solved it, and what you learned?",
+        expect: "ready",
+        uses: ["supplier", "shelves"],
       },
       {
         label: "What interests you about this role?",

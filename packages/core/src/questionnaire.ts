@@ -748,9 +748,45 @@ export const QUESTIONNAIRE: QuestionnaireSection[] = [
   {
     id: "voice",
     title: "How you sound",
-    intro: "So it reads like you, not like a robot.",
+    intro:
+      "So it reads like you, not like your resume again. The first four do the most, and even one helps.",
     privacy: SENT_PREFS,
     questions: [
+      {
+        path: "enjoys",
+        label: "What part of the work do you actually enjoy?",
+        help: "The bit you'd do even if nobody asked. It gives a cover letter its reason.",
+        example: "Finding out why a number is wrong",
+        control: "longtext",
+        maxChars: 400,
+        use: "fact",
+      },
+      {
+        path: "believes",
+        label: "An opinion you hold about your work",
+        help: "Something you'd say to a colleague, not on a poster.",
+        example: "If nobody can read it, it isn't finished",
+        control: "longtext",
+        maxChars: 400,
+        use: "fact",
+      },
+      {
+        path: "knownFor",
+        label: "What do people come to you for?",
+        help: "The thing they ask you, not the person next to you.",
+        example: "Explaining the scary part of the system",
+        control: "longtext",
+        maxChars: 400,
+        use: "fact",
+      },
+      {
+        path: "sample",
+        label: "A few lines you wrote yourself",
+        help: "An old message, post or letter you liked. Slayply copies the rhythm, never the content. Leave out contact details.",
+        control: "longtext",
+        maxChars: 1200,
+        use: "pref",
+      },
       {
         path: "tone",
         label: "Tone",

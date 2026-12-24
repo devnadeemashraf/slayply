@@ -127,8 +127,9 @@ it("records the demo", async () => {
     await film(1200, ICON);
     await run.clickIcon();
     await film(300, ICON, { pressed: true });
-    await panel.getByRole("button", { name: "Stop" }).waitFor();
-    while (await panel.getByRole("button", { name: "Stop" }).isVisible()) await film(300);
+    await panel.getByRole("button", { name: "Stop", exact: true }).waitFor();
+    while (await panel.getByRole("button", { name: "Stop", exact: true }).isVisible())
+      await film(300);
     await film(1800, { x: 1010, y: 520 });
     const filled = frames.length - 1;
     writeFileSync(join(SITE, "demo-panel.webp"), await sharpPanel("webp"));

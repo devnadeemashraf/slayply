@@ -14,6 +14,7 @@ Slayply fills in job applications, and leaves the submit button to you.
 
 It learns about you once, from your resume and a few questions. On a job application, click its icon. It reads the job, tells you how well you match, writes an answer to each question from your own facts, and fills the form in.
 
+- Written answers are short and lead with the point. They draw on what you enjoy and believe about your work, not only your resume. One click adds more detail.
 - Every written answer is checked against your facts and rewritten until it passes. You can see which facts it used.
 - When it does not know something, it asks you once and remembers.
 - Personal and legal questions are filled only from answers you saved, and are never sent to the AI.

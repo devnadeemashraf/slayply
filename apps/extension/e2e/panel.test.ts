@@ -30,7 +30,11 @@ describe("from install to a submitted application", () => {
     expect(await value("phone")).toContain("98765");
     expect(await value("linkedin")).toContain("linkedin.com/in/asha-example");
     expect(await value("company")).toBe("Northwind Payments");
-    expect(await value("why")).toContain("no invoice was lost or sent twice");
+    // The point first, then a paragraph for each part, in characters a person types.
+    expect(await value("why")).toMatch(
+      /^I want to help you pay clinics .*\.\n\nI've moved billing/,
+    );
+    expect(await value("hard")).toContain("wasn't an option, a missed invoice");
     expect(await value("hard")).toContain("4% to 0.5%");
     expect(await value("resume")).toContain("asha-rao.pdf");
     expect(await job.locator("input[name=auth]:checked").count()).toBe(0);
@@ -49,6 +53,17 @@ describe("from install to a submitted application", () => {
       .fill("Yes, at Northwind, to send ledger events to reporting.");
     await panel.getByRole("button", { name: "Save and write" }).click();
     await expect.poll(() => value("kafka"), { timeout: 10_000 }).toContain("ledger events");
+  });
+
+  it("goes deeper on an answer when asked, in the same shape", async () => {
+    const { panel } = run;
+    await panel
+      .getByRole("button", { name: /Why do you want to work/ })
+      .last()
+      .click();
+    await panel.getByRole("button", { name: "Go deeper" }).click();
+    await expect.poll(() => value("why"), { timeout: 10_000 }).toContain("order mattered more");
+    expect((await value("why")).split("\n\n")).toHaveLength(3);
   });
 
   it("fills and remembers the person's own answers", async () => {

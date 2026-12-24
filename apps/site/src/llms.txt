@@ -4,6 +4,7 @@
 
 - It runs on the person's own Claude, OpenAI or Gemini key. There is no Slayply server, account or tracking.
 - It never presses submit, never touches a captcha, and does not apply in bulk.
+- Written answers are short, open with the point and follow a set order of paragraphs. The person can ask for more or less detail.
 - Personal and legal questions are filled only from answers the person saved, and are never sent to an AI.
 - It is installed from a zip. It is not on the Chrome Web Store yet.
 

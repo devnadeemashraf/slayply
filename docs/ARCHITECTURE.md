@@ -73,7 +73,9 @@ It works from labels and roles, not from one hard-coded selector per site. The d
 
 ### Writing
 
-`core/write.ts` drafts, checks and rewrites. Facts carry IDs such as `F07`, and each draft must cite the ones it used. `core/grounding.ts` then compares the draft's numbers and names with the facts and the job post. A second AI call, with its own instructions, looks for claims the facts do not support. A draft gets two rewrites.
+`core/write.ts` drafts, checks and rewrites. Facts carry IDs such as `F07`, and each draft must cite the ones it used. `core/grounding.ts` then compares the draft's numbers and names with the facts and the job post. A second AI call, with its own instructions, looks for claims the facts do not support. A draft gets two rewrites, and a true one gets a single rewrite for style.
+
+`core/format.ts` picks a shape from the question and the size of its box, describes it to the writer, and checks what comes back paragraph by paragraph. `core/typed.ts` replaces every character a person would not type. Both are described in [ADR-0026](adr/0026-answers-have-a-shape.md).
 
 Text from the page is marked as untrusted in every prompt. The AI's reply can only become text in a field, or a choice from the options the page offered. It cannot cause an action.
 

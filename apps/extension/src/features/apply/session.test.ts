@@ -80,7 +80,11 @@ const PERSON: Person = {
   saved: [],
   hasResumeFile: true,
 };
-const ANSWER = "I moved billing to Postgres at Northwind, and you build billing software.";
+const ANSWER = [
+  "Billing is the part of your work I want to join.",
+  "I moved billing to Postgres at Northwind.",
+  "You build billing software, so I'd start there.",
+].join("\n\n");
 type Draft = { answer: string; missing: string | null };
 
 /** A tab, an AI and stores held in memory, with a record of everything asked of them. */
@@ -112,7 +116,8 @@ function setup(
       return schema.parse({
         answers: ids("question").map((id) => {
           const draft = drafts.shift() ?? { answer: ANSWER, missing: null };
-          return { id, factIds: ["F01"], options: [], ...draft };
+          const { answer, missing } = draft;
+          return { id, factIds: ["F01"], options: [], paragraphs: answer.split("\n\n"), missing };
         }),
       });
     }
@@ -200,7 +205,7 @@ describe("one click", () => {
   it("replaces what is on the page only when the person asks it to", async () => {
     run.page.fill.mockClear();
     await run.session.answer("0:4", ["My own answer"], false);
-    await run.session.rewrite("0:4", "Shorter");
+    await run.session.rewrite("0:4", { note: "Shorter" });
     expect(run.page.fill.mock.calls.map(([, , options]) => options)).toEqual([
       { own: true },
       { own: true },
@@ -402,7 +407,7 @@ describe("failures", () => {
       await new Promise((resolve) => signal.addEventListener("abort", resolve));
       return failing;
     });
-    const rewriting = session.rewrite("0:4", "Shorter");
+    const rewriting = session.rewrite("0:4", { note: "Shorter" });
     await vi.waitFor(() => expect(deps.connect).toHaveBeenCalledTimes(4));
     await session.start();
     await rewriting;
@@ -426,7 +431,7 @@ describe("failures", () => {
     await run.session.start();
     const before = run.row("0:4");
     run.deps.connect.mockRejectedValue(new Error("offline"));
-    await run.session.rewrite("0:4", "Shorter");
+    await run.session.rewrite("0:4", { note: "Shorter" });
     expect(run.row("0:4")).toEqual(before);
     expect(run.session.getState().error).toBe("Explained: offline");
   });
@@ -443,7 +448,7 @@ describe("stopping one answer", () => {
       (signal) =>
         new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))),
     );
-    const rewriting = run.session.rewrite("0:4", "Shorter");
+    const rewriting = run.session.rewrite("0:4", { note: "Shorter" });
     await vi.waitFor(() => expect(run.deps.connect).toHaveBeenCalledTimes(connected + 1));
     expect(run.row("0:4")?.status).toBe("writing");
     run.session.stop();

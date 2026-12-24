@@ -9,8 +9,8 @@ export function PrivacyText() {
       <p>
         <strong>To the AI provider you choose, with your own key:</strong> your resume's text when
         it is read, without your contact details. For each application: the job post, the form's
-        open questions, and the facts and preferences in your profile, which include your name, city
-        and work history.
+        open questions, and the facts and preferences in your profile, which include your name,
+        city, work history and any writing sample you added.
       </p>
       <p>
         <strong>Never sent to the AI:</strong> your email, phone, address, links, current pay, and

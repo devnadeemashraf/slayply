@@ -217,6 +217,13 @@ describe.concurrent("filling a form", () => {
     expect(await fill("Have you run", choose("Yes"))).toBe(true);
     expect(await fill("Notice period", choose("60 days"))).toBe(true);
     expect(await fill("Preferred name", text("Asha"))).toBe(true);
+    expect(await fill("Cover note", text("Dear Acme,\n\nHello.\n\nBest,\nAsha"))).toBe(true);
+    expect((await page.locator('[role="textbox"]').innerText()).split(/\n+/)).toEqual([
+      "Dear Acme,",
+      "Hello.",
+      "Best,",
+      "Asha",
+    ]);
     expect(await fill("Current location", text("London, United Kingdom"))).toBe(true);
     expect(await page.locator("#reacty").inputValue()).toBe("Asha");
     expect(await page.locator("#place").inputValue()).toBe("London, Greater London, England, GBR");

@@ -36,6 +36,15 @@ An AI answer usually fails in one of two ways: it claims something untrue, or it
 
 When a fact is missing, the writer is told not to work around it. It asks one short question, and your answer becomes a new fact.
 
+### Making it sound like a person
+
+The first true answers were also dull. A cover letter came back as the resume in full sentences, because the writer had been told to repeat facts and add nothing.
+
+- Each kind of question now has a set shape, with the answer in its first sentence. The AI returns paragraphs, so code can check the shape instead of hoping for it.
+- The profile asks for what a resume leaves out: what you enjoy, an opinion you hold, what people come to you for, and a few lines you wrote.
+- The writer may add judgement about the work, never history. The second pass knows the difference.
+- Long dashes, curly quotes and emoji are replaced by code after every reply. Asking the AI not to use them was not reliable enough.
+
 ### Keeping private answers away from the AI
 
 Forms ask about gender, disability and visa status next to "why us?". Sending the whole form to an AI would be simpler and wrong. Code recognises these questions before any prompt is built. They are filled only from an answer you saved. The code that turns a profile into facts for the AI cannot be given the private part: it does not compile.
@@ -55,6 +64,6 @@ These were measured during the rebuild, and nothing else is claimed.
 
 ## What is not proven
 
-- No live run with a real AI key has been recorded for version 2. A quality set is ready: four made-up applicants, each with a trap question, graded for invented claims.
+- The graded run against real AI models has not been recorded for version 2, and it has had little use with real keys. A quality set is ready: four made-up applicants, each with a trap question, graded for invented claims.
 - Workday and LinkedIn are tested on copies of their forms. SmartRecruiters, iCIMS and SuccessFactors forms could not be reached for testing.
 - No user has been studied, so there are no claims about time saved or interviews won.

@@ -111,12 +111,33 @@ function sample(): ContextAnswers {
     signaturePhrases: ["in practice"],
     language: "English",
   };
+  a.voice.enjoys = "finding out why a number is wrong";
+  a.voice.sample = "Short version: it broke, I fixed it, we slept.";
   a.neverClaim = { statements: ["Never claim a degree I do not have"] };
   a.canned = { noticePeriod: "Sixty days, negotiable", salary: "Open to discuss" };
   return a;
 }
 
 const compile = (a: ContextAnswers) => compileAnswers(publicAnswers(a));
+
+it("keeps the person's own words apart from their resume, and contact details out of a sample", () => {
+  const a = emptyAnswers();
+  a.voice = {
+    enjoys: "finding out why a number is wrong",
+    sample: "It broke. We slept.\nMail me: asha@example.com",
+  };
+  const { facts, prefs, warnings } = compile(a);
+  expect(facts).toEqual([
+    {
+      key: "voice:enjoys",
+      text: "In their own words, what they enjoy about the work: finding out why a number is wrong.",
+    },
+  ]);
+  expect(prefs).toEqual({});
+  expect(warnings).toEqual([expect.stringContaining("writing sample")]);
+  a.voice.sample = "It broke. We slept.";
+  expect(compile(a).prefs).toEqual({ "Writing sample": "It broke. We slept." });
+});
 const textOf = (c: ReturnType<typeof compile>, key: string) =>
   c.facts.find((f) => f.key === key)?.text;
 
@@ -176,6 +197,7 @@ describe("compileAnswers", () => {
     ]);
     expect(c.prefs).toEqual({
       "Writing tone": "warm",
+      "Writing sample": "Short version: it broke, I fixed it, we slept.",
       Formality: "balanced",
       "Preferred answer length": "short",
       "Point of view": "first person (I)",

@@ -1,9 +1,10 @@
-import { type FormField, isSensitive } from "@slayply/core";
+import { canGoDeeper, type FormField, formatFor, isSensitive } from "@slayply/core";
 import { Button, Check, SelectField, TextArea, TextField } from "@slayply/ui";
-import { type FormEvent, useId, useState } from "react";
+import { type FormEvent, useCallback, useId, useState } from "react";
+import { useNav } from "../../panel/nav.js";
 import { CopyButton } from "../../panel/parts.js";
-import { useBusy } from "../../panel/services.js";
-import { type Row, type Session, valueText } from "./session.js";
+import { useBusy, usePanel, useStored } from "../../panel/services.js";
+import { type Change, type Row, type Session, valueText } from "./session.js";
 
 const FROM: Record<Exclude<Row["from"], null>, string> = {
   profile: "From your profile.",
@@ -145,13 +146,64 @@ function ShowButton({ row, session }: { row: Row; session: Session }) {
   );
 }
 
+/** Shorter, longer, or anything else the person asks for. Each works on the text in the box. */
+function Rewrite({ row, session, text }: { row: Row; session: Session; text: string }) {
+  const [wish, setWish] = useState("");
+  const { field } = row;
+  const again = (change: Change) =>
+    void session.rewrite(field.ref, text ? { ...change, current: text } : change);
+  return (
+    <div className="rewrite">
+      {text && field.kind === "longtext" && (
+        <fieldset className="actions" aria-label="Length">
+          <Button onClick={() => again({ depth: "shorter" })}>Shorter</Button>
+          {canGoDeeper(field) && (
+            <Button onClick={() => again({ depth: "deeper" })}>Go deeper</Button>
+          )}
+        </fieldset>
+      )}
+      <div className="wish">
+        <TextField
+          label="Want something else?"
+          placeholder="Mention the migration"
+          value={wish}
+          onChange={(event) => setWish(event.target.value)}
+        />
+        <Button onClick={() => again({ note: wish.trim() })}>Rewrite</Button>
+      </div>
+    </div>
+  );
+}
+
+/** Answers about the person need something a resume never says. This asks for it, once. */
+function MoreYou({ field }: { field: FormField }) {
+  const { services } = usePanel();
+  const { go } = useNav();
+  const { data } = useStored(
+    useCallback(async () => {
+      const voice = (await services.answers.load())?.voice;
+      return { told: Boolean(voice?.enjoys || voice?.believes || voice?.knownFor) };
+    }, [services]),
+  );
+  const personal = ["letter", "motivation"].includes(formatFor(field, {}).name);
+  if (!personal || !data || data.told) return null;
+  return (
+    <p className="aside">
+      Want more of you in it?{" "}
+      <button type="button" className="link" onClick={() => go("profile", "voice")}>
+        Say what you enjoy about the work
+      </button>
+      , then rewrite.
+    </p>
+  );
+}
+
 /** One field, opened: what it holds, where that came from, and everything you can do about it. */
 export function RowEditor({ row, session, onSend, onAnswered }: EditorProps) {
   const { field, status, note, basis, key, from } = row;
   const [values, setValues] = useState(() => startingValues(row));
   const [remember, setRemember] = useState(row.topic !== "consent");
   const [error, setError] = useState<string | null>(null);
-  const [wish, setWish] = useState("");
   const [filling, fill] = useBusy();
   // An open box and "Remember this" already say that the profile has no answer yet.
   const plain = status === "ask" && key !== null && row.topic !== null && !isSensitive(row.topic);
@@ -199,6 +251,12 @@ export function RowEditor({ row, session, onSend, onAnswered }: EditorProps) {
         <ShowButton row={row} session={session} />
         {values[0] && <CopyButton text={values.join(", ")} />}
       </div>
+      {written && (
+        <>
+          <Rewrite row={row} session={session} text={values[0] ?? ""} />
+          {from === "written" && <MoreYou field={field} />}
+        </>
+      )}
       {from && status === "filled" && !note && <p className="aside">{FROM[from]}</p>}
       {basis.length > 0 && (
         <ul className="basis" aria-label="Facts used">
@@ -206,17 +264,6 @@ export function RowEditor({ row, session, onSend, onAnswered }: EditorProps) {
             <li key={fact}>{fact}</li>
           ))}
         </ul>
-      )}
-      {written && (
-        <div className="rewrite">
-          <TextField
-            label="Want it different?"
-            placeholder="Make it shorter"
-            value={wish}
-            onChange={(event) => setWish(event.target.value)}
-          />
-          <Button onClick={() => void session.rewrite(field.ref, wish)}>Rewrite</Button>
-        </div>
       )}
     </form>
   );

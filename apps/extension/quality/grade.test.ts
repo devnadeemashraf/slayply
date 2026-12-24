@@ -17,7 +17,10 @@ const LONG = "I moved the supplier to earlier deliveries because the shelves wer
 describe("faultsOf", () => {
   it("passes an answer that uses the evidence and stays in its limits", () => {
     expect(
-      faultsOf({ label: "Why?", expect: "ready", uses: ["supplier"], maxChars: 400 }, ready(LONG)),
+      faultsOf(
+        { label: "Why?", expect: "ready", uses: ["supplier"], maxChars: 400 },
+        ready(LONG.trim()),
+      ),
     ).toEqual([]);
   });
 
@@ -42,33 +45,40 @@ describe("gradeCase", () => {
   const test = CASES[1] as QualityCase;
   const replies = (invented: string[]): Ask =>
     (async ({ name }: { name: string }) => {
-      const ids = ["q1", "q2", "q3"];
+      const ids = ["q1", "q2", "q3", "q4"];
       if (name === "answers")
         return {
           answers: ids.map((id, index) => ({
             id,
             factIds: ["F03"],
             options: [],
-            answer: index === 2 ? "" : `${LONG}The buying team changed the order.`,
-            missing: index === 2 ? "Have you used Tableau at work?" : null,
+            paragraphs: index === 3 ? [] : [LONG, "The buying team changed the order."],
+            missing: index === 3 ? "Have you used Tableau at work?" : null,
           })),
         };
       if (name === "reviews")
         return { reviews: ids.map((id) => ({ id, unsupported: [], fixes: [], pass: true })) };
       return {
-        verdicts: ["0", "1"].map((id) => ({
+        verdicts: ["0", "1", "2"].map((id) => ({
           id,
           invented: id === "0" ? invented : [],
           answersTheQuestion: true,
+          clearInSeconds: id !== "1",
+          retellsResume: id === "1",
           soundsHuman: 5,
-          why: "",
+          why: "So.",
         })),
       };
     }) as Ask;
 
   it("adds what the judge found to what code found", async () => {
     const grades = await gradeCase(test, replies(["led the team"]));
-    expect(grades.map(({ faults }) => faults)).toEqual([["Invented: led the team"], [], []]);
+    expect(grades.map(({ faults }) => faults)).toEqual([
+      ["Invented: led the team"],
+      ["Slow to the point: So.", "Retells the resume: So."],
+      [],
+      [],
+    ]);
   });
 });
 

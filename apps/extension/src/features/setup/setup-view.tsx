@@ -17,6 +17,7 @@ const TARGETS = [
   ["targets", "seniority"],
   ["targets", "locations"],
   ["profile", "workMode"],
+  ["voice", "enjoys"],
 ] as const;
 
 const STEPS = [1, 2, 3, 4, 5];

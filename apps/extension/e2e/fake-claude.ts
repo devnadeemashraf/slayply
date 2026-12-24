@@ -65,24 +65,43 @@ const JOB = {
   dealbreakers: [],
 };
 
-const WHY =
-  "You are moving billing from a nightly batch to something that runs through the day, on Postgres, without letting a clinic miss a payment. I did a version of that at Northwind Payments: I moved invoicing from MySQL to Postgres while it kept running, and no invoice was lost or sent twice. I also like that a clinic would learn why a claim failed while the patient is still there. That is the kind of detail I want to spend my time on.";
-const HARD =
-  "At Northwind Payments I moved invoicing from MySQL to Postgres while it kept running. I also added checks at import, and invoice errors fell from 4% to 0.5%. No invoice was lost or sent twice.";
+const WHY = [
+  "I want to help you pay clinics through the day instead of once a night.",
+  "I've moved billing while people depended on it. At Northwind Payments that meant taking invoicing from MySQL to Postgres with customers still being billed, and nothing got lost or sent twice.",
+  "I'd start with the claims that fail. Telling a clinic why, while the patient is still in the building, is the part I'd most like to get right.",
+];
+// The curly quote and the long dash are there on purpose: the panel has to type them out.
+const HARD = [
+  "I moved our invoicing to a new database while customers were still being billed.",
+  "Northwind Payments ran invoicing on MySQL, and stopping it wasn’t an option — a missed invoice is somebody's money.",
+  "So I took it across to Postgres in the background. I also added checks at import, because bad data was the bigger risk.",
+  "Nothing was lost or sent twice, and invoice errors fell from 4% to 0.5%.",
+];
+const DEEPER =
+  "The order mattered more than the speed. Checks went in first, so anything wrong showed up before it reached a customer.";
 
-type Draft = { answer: string; missing: string | null };
+type Draft = { paragraphs: string[]; missing: string | null };
 function draft(question: string, facts: string): Draft {
-  if (/^Why/.test(question)) return { answer: WHY, missing: null };
-  if (/^Tell us about a system/.test(question)) return { answer: HARD, missing: null };
+  if (/^Why/.test(question)) {
+    const [reason = "", proof = "", point = ""] = WHY;
+    const deeper = /asked for more depth/.test(facts);
+    return {
+      paragraphs: deeper ? [reason, `${proof} ${DEEPER}`, point] : WHY,
+      missing: null,
+    };
+  }
+  if (/^Tell us about a system/.test(question)) return { paragraphs: HARD, missing: null };
   if (/^How have you used Kafka/.test(question)) {
     return /ledger/.test(facts)
       ? {
-          answer: "I used Kafka at Northwind Payments to send ledger events to the reporting team.",
+          paragraphs: [
+            "I used Kafka at Northwind Payments to send ledger events to the reporting team.",
+          ],
           missing: null,
         }
-      : { answer: "", missing: "Have you used Kafka? If so, where and what for?" };
+      : { paragraphs: [], missing: "Have you used Kafka? If so, where and what for?" };
   }
-  return { answer: "", missing: null };
+  return { paragraphs: [], missing: null };
 }
 
 export function reply(schema: Record<string, unknown>, prompt: string): unknown {

@@ -14,6 +14,7 @@ Why Slayply is built the way it is. Start a new one from the [template](0000-tem
 | [0023](0023-one-click-fills-never-submits.md) | One click fills the form, and nothing submits it | Accepted |
 | [0024](0024-call-providers-from-the-browser.md) | Call the AI provider from the browser, with no relay | Accepted |
 | [0025](0025-write-check-rewrite-or-ask.md) | Write, check, rewrite, or ask | Accepted |
+| [0026](0026-answers-have-a-shape.md) | Every written answer has a set shape, and code enforces it | Accepted |
 
 ## Replaced
 
