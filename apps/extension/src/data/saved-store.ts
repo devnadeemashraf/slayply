@@ -30,5 +30,3 @@ export function createSavedStore(dbPromise: Promise<IDBPDatabase>) {
     },
   };
 }
-
-export type SavedStore = ReturnType<typeof createSavedStore>;

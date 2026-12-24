@@ -316,7 +316,6 @@ export type ExperienceEntry = z.infer<typeof experienceEntry>;
 export type ProjectEntry = z.infer<typeof projectEntry>;
 export type EducationEntry = z.infer<typeof educationEntry>;
 export type SkillEntry = z.infer<typeof skillEntry>;
-export type StoryEntry = z.infer<typeof storyEntry>;
 
 export function emptyAnswers(): ContextAnswers {
   return {

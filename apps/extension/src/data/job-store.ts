@@ -94,5 +94,3 @@ export function createJobStore(dbPromise: Promise<IDBPDatabase>) {
     },
   };
 }
-
-export type JobStore = ReturnType<typeof createJobStore>;

@@ -67,5 +67,3 @@ export function createResumeStore(dbPromise: Promise<IDBPDatabase>) {
     },
   };
 }
-
-export type ResumeStore = ReturnType<typeof createResumeStore>;

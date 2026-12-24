@@ -66,5 +66,3 @@ export function createProfileStore(dbPromise: Promise<IDBPDatabase>) {
     },
   };
 }
-
-export type ProfileStore = ReturnType<typeof createProfileStore>;

@@ -40,4 +40,4 @@ Thumbs.db
 .claude/settings.local.json
 
 # Local design-tool state. DESIGN.md is the record.
-/.impeccable/
+.impeccable/

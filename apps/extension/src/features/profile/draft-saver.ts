@@ -72,5 +72,3 @@ export function createDraftSaver(store: AnswersStore) {
     },
   };
 }
-
-export type DraftSaver = ReturnType<typeof createDraftSaver>;
