@@ -60,13 +60,20 @@ export type ApplyState = {
   /** Why there is no form to show. */
   problem: PageProblem | "locked" | "sign-in" | "not-a-form" | null;
   lockedFrames: string[];
-  page: { url: string; title: string } | null;
+  /** What the page itself says about the job, shown until the AI has read it. */
+  page: { url: string; title: string; where: string } | null;
   job: JobInfo | null;
   match: JobMatch | null;
   rows: Row[];
   /** What the employer says about using AI, in their words. */
   aiRule: string | null;
   error: string | null;
+  /** The way past the error is in Settings. */
+  inSettings: boolean;
+  /** When this run started, for showing how long it has been. */
+  startedAt: number;
+  /** The record of this application in Jobs, once there is one. */
+  jobId: string | null;
   /** Why nothing is happening for a while, such as a pause the AI provider asked for. */
   pause: string | null;
   submitted: boolean;
@@ -78,6 +85,8 @@ export type SessionDeps = {
   /** `onWait` is told why the AI is pausing, and `null` when it carries on. */
   connect(signal: AbortSignal, onWait: (why: string | null) => void): Promise<Ask>;
   explain(error: unknown): string;
+  /** Whether Settings is where the error gets fixed. */
+  isFixedInSettings(error: unknown): boolean;
   remember(answer: Omit<SavedAnswer, "updatedAt">): Promise<void>;
   learn(fact: string): Promise<void>;
   saveJob(id: string, draft: JobDraft): Promise<void>;
@@ -104,6 +113,9 @@ const EMPTY: ApplyState = {
   rows: [],
   aiRule: null,
   error: null,
+  inSettings: false,
+  startedAt: 0,
+  jobId: null,
   pause: null,
   submitted: false,
 };
@@ -159,6 +171,9 @@ export function createSession(deps: SessionDeps) {
   const setRow = (ref: string, patch: Partial<Row>) =>
     set({ rows: state.rows.map((row) => (row.field.ref === ref ? { ...row, ...patch } : row)) });
   const rowOf = (ref: string) => state.rows.find((row) => row.field.ref === ref);
+
+  const fail = (error: unknown) =>
+    set({ error: deps.explain(error), inSettings: deps.isFixedInSettings(error) });
 
   const onWait = (pause: string | null) => set({ pause });
 
@@ -249,7 +264,8 @@ export function createSession(deps: SessionDeps) {
     const { job, match } = state;
     const title = job?.title || scan.facts.title || scan.title;
     if (!title) return;
-    await deps.saveJob(await jobId(scan.key), {
+    const id = await jobId(scan.key);
+    await deps.saveJob(id, {
       title: title.slice(0, 500),
       company: job?.company || scan.facts.company,
       location: job?.location || scan.facts.location,
@@ -277,6 +293,7 @@ export function createSession(deps: SessionDeps) {
           text: valueText(value),
         })),
     });
+    set({ jobId: id });
   }
 
   const newRow = (field: FormField): Row => ({
@@ -334,6 +351,7 @@ export function createSession(deps: SessionDeps) {
     if (found.text.length > memory.text.length) memory.text = found.text;
     set({
       phase: "working",
+      startedAt: state.phase === "reading" ? state.startedAt : Date.now(),
       problem: null,
       error: null,
       aiRule: aiRuleIn([
@@ -357,7 +375,7 @@ export function createSession(deps: SessionDeps) {
         await fillFields(later, found, loaded, signal);
       }
     } catch (error) {
-      if (!signal.aborted) set({ error: deps.explain(error) });
+      if (!signal.aborted) fail(error);
     }
     if (controller?.signal !== signal) return;
     await filling;
@@ -370,16 +388,21 @@ export function createSession(deps: SessionDeps) {
           : row,
       ),
     });
-    await keepJob(resumeName).catch((error) => set({ error: deps.explain(error) }));
+    await keepJob(resumeName).catch(fail);
   }
 
   async function writeOne(row: Row, note?: string): Promise<void> {
     if (!scan) return;
     const { ref } = row.field;
+    if (!state.rows.some(({ status }) => status === "writing")) set({ startedAt: Date.now() });
     setRow(ref, { status: "writing", note: "" });
     set({ error: null });
     if (!controller || controller.signal.aborted) controller = new AbortController();
     const { signal } = controller;
+    // Puts the row back as it was, so nothing the person had is lost. Not after a new run began.
+    const giveBack = () => {
+      if (controller?.signal === signal && rowOf(ref)?.status === "writing") setRow(ref, row);
+    };
     try {
       const { person, resumeName } = await load();
       const ask = await deps.connect(signal, onWait);
@@ -397,13 +420,15 @@ export function createSession(deps: SessionDeps) {
         ask,
         (result) => onWritten(result, signal, true),
       );
+      if (signal.aborted) {
+        giveBack();
+        return;
+      }
       await filling;
       await keepJob(resumeName);
     } catch (error) {
-      if (signal.aborted) return;
-      // Put the row back as it was, so nothing the person had is lost.
-      setRow(ref, row);
-      set({ error: deps.explain(error) });
+      giveBack();
+      if (!signal.aborted) fail(error);
     }
   }
 
@@ -419,7 +444,7 @@ export function createSession(deps: SessionDeps) {
       if (state.phase === "reading" || state.phase === "working") return;
       controller?.abort();
       controller = null;
-      set({ ...EMPTY, phase: "reading" });
+      set({ ...EMPTY, phase: "reading", startedAt: Date.now() });
       try {
         page = await deps.openPage();
         scan = await page.scan();
@@ -429,7 +454,15 @@ export function createSession(deps: SessionDeps) {
         return;
       }
       const seen = deps.memory.has(scan.key);
-      set({ page: { url: scan.url, title: scan.facts.title || scan.title } });
+      set({
+        page: {
+          url: scan.url,
+          title: scan.facts.title || scan.title,
+          where: [scan.facts.company, scan.facts.location, scan.facts.salary]
+            .filter(Boolean)
+            .join(", "),
+        },
+      });
       if (scan.isForm || ((seen || anyway) && !scan.signIn && scan.fields.length > 0)) {
         await work(scan.fields, scan);
         return;
@@ -468,7 +501,7 @@ export function createSession(deps: SessionDeps) {
         try {
           await deps.remember({ key: row.key, label: row.field.label.slice(0, 1000), values });
         } catch (error) {
-          set({ error: deps.explain(error) });
+          fail(error);
         }
       }
       return null;
@@ -481,7 +514,7 @@ export function createSession(deps: SessionDeps) {
       try {
         await deps.learn(`${row.note} ${reply.trim()}`);
       } catch (error) {
-        set({ error: deps.explain(error) });
+        fail(error);
         return;
       }
       await writeOne(row);
@@ -492,14 +525,16 @@ export function createSession(deps: SessionDeps) {
       if (row) await writeOne(row, note.trim());
     },
 
-    async undo(): Promise<void> {
-      if (!page) return;
+    /** Takes everything off the page again. Returns how many fields were cleared. */
+    async undo(): Promise<number> {
+      if (!page) return 0;
       const cleared = new Set(await page.undo().catch(() => []));
       set({
         rows: state.rows.map((row) =>
           cleared.has(row.field.ref) ? { ...row, status: "cleared", note: "" } : row,
         ),
       });
+      return cleared.size;
     },
 
     /** Puts back what undo took off, without asking the AI again. */
@@ -516,8 +551,13 @@ export function createSession(deps: SessionDeps) {
 
     async submitted(): Promise<void> {
       if (!scan) return;
-      await deps.markApplied(await jobId(scan.key));
-      set({ submitted: true });
+      try {
+        const id = await jobId(scan.key);
+        await deps.markApplied(id);
+        set({ submitted: true, jobId: id });
+      } catch (error) {
+        fail(error);
+      }
     },
   };
 }

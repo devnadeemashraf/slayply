@@ -18,6 +18,7 @@ const FOLDERS = {
   ai: ["data"],
   panel: ["data", "page"],
   "features/apply": ["data", "page", "panel"],
+  "features/home": ["ai", "data", "panel"],
   "features/jobs": ["data", "panel"],
   "features/profile": ["ai", "data", "panel"],
   "features/settings": ["ai", "data", "panel"],

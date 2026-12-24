@@ -128,6 +128,7 @@ function setup(
     })),
     connect: vi.fn(async (_signal: AbortSignal, _onWait: (why: string | null) => void) => ask),
     explain: (error: unknown) => `Explained: ${(error as Error).message}`,
+    isFixedInSettings: (error: unknown) => /key/.test((error as Error).message),
     remember: vi.fn(async () => undefined),
     learn: vi.fn(async (_fact: string) => undefined),
     saveJob: vi.fn(async (_id: string, _draft: JobDraft) => undefined),
@@ -415,5 +416,36 @@ describe("failures", () => {
     await run.session.rewrite("0:4", "Shorter");
     expect(run.row("0:4")).toEqual(before);
     expect(run.session.getState().error).toBe("Explained: offline");
+  });
+});
+
+describe("stopping one answer", () => {
+  it("puts the row back as it was when a rewrite is stopped", async () => {
+    const run = setup();
+    await run.session.start();
+    const before = run.row("0:4");
+    expect(before?.status).toBe("filled");
+    const connected = run.deps.connect.mock.calls.length;
+    run.deps.connect.mockImplementationOnce(
+      (signal) =>
+        new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))),
+    );
+    const rewriting = run.session.rewrite("0:4", "Shorter");
+    await vi.waitFor(() => expect(run.deps.connect).toHaveBeenCalledTimes(connected + 1));
+    expect(run.row("0:4")?.status).toBe("writing");
+    run.session.stop();
+    await rewriting;
+    expect(run.row("0:4")).toEqual(before);
+    expect(run.session.getState().error).toBeNull();
+  });
+
+  it("says when Settings is where the problem gets fixed", async () => {
+    const run = setup();
+    run.deps.connect.mockRejectedValue(new Error("no key"));
+    await run.session.start();
+    expect(run.session.getState()).toMatchObject({
+      error: "Explained: no key",
+      inSettings: true,
+    });
   });
 });

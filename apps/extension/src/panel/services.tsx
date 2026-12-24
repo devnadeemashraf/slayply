@@ -113,6 +113,52 @@ export function useStored<T>(load: () => Promise<T>): { data: T | null; error: s
   return state;
 }
 
+/** The keys that start Slayply, as the person's own Chrome has them. "" when none are set. */
+export function useShortcut(): string {
+  const [keys, setKeys] = useState("Alt+Shift+S");
+  useEffect(() => {
+    let live = true;
+    void chrome.commands.getAll().then((all) => {
+      const mine = all.find(({ name }) => name === "_execute_action");
+      if (live && mine) setKeys(mine.shortcut ?? "");
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return keys;
+}
+
+/** Whether the icon is on the toolbar, checked again when the person comes back to the panel. */
+export function usePinned(): boolean | null {
+  const [pinned, setPinned] = useState<boolean | null>(null);
+  useEffect(() => {
+    const check = () =>
+      void chrome.action
+        .getUserSettings()
+        .then(({ isOnToolbar }) => setPinned(isOnToolbar ?? null))
+        .catch(() => undefined);
+    check();
+    const timer = setInterval(check, 1500);
+    return () => clearInterval(timer);
+  }, []);
+  return pinned;
+}
+
+/** True while a promise started here is still running, for a button's busy state. */
+export function useBusy(): [boolean, <T>(task: () => Promise<T>) => Promise<T>] {
+  const [running, setRunning] = useState(0);
+  const run = useCallback(async <T,>(task: () => Promise<T>): Promise<T> => {
+    setRunning((count) => count + 1);
+    try {
+      return await task();
+    } finally {
+      setRunning((count) => count - 1);
+    }
+  }, []);
+  return [running > 0, run];
+}
+
 /** Runs one change at a time and keeps what went wrong, in words, next to the control. */
 export function useAction() {
   const [busy, setBusy] = useState(false);

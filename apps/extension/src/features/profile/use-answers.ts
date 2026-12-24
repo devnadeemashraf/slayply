@@ -11,6 +11,7 @@ export function useAnswers() {
   const { services } = usePanel();
   const [answers, setAnswers] = useState<ContextAnswers | null>(null);
   const [outcome, setOutcome] = useState<SaveOutcome | null>(null);
+  const [saving, setSaving] = useState(false);
   const [saver] = useState(() => createDraftSaver(services.answers));
   const latest = useRef<ContextAnswers | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -18,8 +19,11 @@ export function useAnswers() {
   const flush = useCallback(async () => {
     clearTimeout(timer.current);
     if (!latest.current) return;
-    const result = await saver.save(latest.current);
+    const saved = latest.current;
+    const result = await saver.save(saved);
     setOutcome(result);
+    // Something typed while this was being written still has its own save to come.
+    if (latest.current === saved) setSaving(false);
     if (result.status === "saved" || result.status === "partial") dataChanged();
   }, [saver]);
 
@@ -48,12 +52,20 @@ export function useAnswers() {
         latest.current = update(current);
         return latest.current;
       });
+      setSaving(true);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => void flush(), SAVE_AFTER_MS);
     },
     [flush],
   );
-  return { answers, change, flush, outcome, errors: answers ? validateAnswers(answers) : {} };
+  return {
+    answers,
+    change,
+    flush,
+    saving,
+    outcome,
+    errors: answers ? validateAnswers(answers) : {},
+  };
 }
 
 /** What to say about the last save. Quiet unless something needs doing. */

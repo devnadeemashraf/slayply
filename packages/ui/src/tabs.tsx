@@ -1,4 +1,5 @@
 import { type KeyboardEvent, type ReactNode, useRef } from "react";
+import { Icon, type IconName } from "./icon.js";
 
 /** The item an arrow key moves to, wrapping round, or null for any other key. */
 export function nextIndex(count: number, current: number, key: string): number | null {
@@ -16,7 +17,13 @@ export function Tabs<Id extends string>({
   onSelect,
 }: {
   label: string;
-  tabs: readonly { id: Id; label: string }[];
+  tabs: readonly {
+    id: Id;
+    label: string;
+    icon?: IconName;
+    /** How many things are waiting there, and the words for it. */
+    badge?: { count: number; words: string } | undefined;
+  }[];
   active: Id;
   onSelect: (id: Id) => void;
 }) {
@@ -44,7 +51,16 @@ export function Tabs<Id extends string>({
           tabIndex={tab.id === active ? 0 : -1}
           onClick={() => onSelect(tab.id)}
         >
+          {/* The count takes the icon's place, so the row never changes width. */}
+          {tab.badge && tab.badge.count > 0 ? (
+            <span className="sl-badge" aria-hidden="true">
+              {tab.badge.count}
+            </span>
+          ) : (
+            tab.icon && <Icon name={tab.icon} />
+          )}
           {tab.label}
+          {tab.badge && tab.badge.count > 0 && <span className="unseen">, {tab.badge.words}</span>}
         </button>
       ))}
     </div>

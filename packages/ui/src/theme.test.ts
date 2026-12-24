@@ -20,7 +20,6 @@ function tokensOf(selector: string): Record<string, string> {
 // [foreground, background, minimum ratio]: 4.5 for text, 3 for focus rings and control borders.
 const PAIRS: [string, string, number][] = [
   ["--shell-ink", "--shell", 4.5],
-  ["--shell-tab-ink", "--shell-tab", 4.5],
   ["--page-ink", "--page", 4.5],
   ["--page-muted", "--page", 4.5],
   ["--page-line", "--page", 3],

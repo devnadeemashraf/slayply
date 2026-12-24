@@ -12,7 +12,7 @@ describe("a free Gemini key", () => {
 
   it("is given a model its plan includes, and that model has to answer", async () => {
     const { panel, gemini } = run;
-    await panel.getByLabel("AI provider").selectOption("gemini");
+    await panel.getByRole("radio", { name: "Gemini" }).check();
     await panel.getByLabel("Gemini API key").fill("AIza-made-up-key");
     await panel.getByRole("button", { name: "Save and test" }).click();
     await panel.getByText("Key works. Gemini Helium answered.").waitFor();

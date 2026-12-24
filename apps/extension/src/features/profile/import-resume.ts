@@ -36,6 +36,7 @@ export async function keepResume(
 export async function readIntoProfile(
   services: Services,
   id: string,
+  signal: AbortSignal,
   onWait: (why: string | null) => void,
 ): Promise<ResumeMerge> {
   const resume = (await services.resumes.list()).find((entry) => entry.id === id);
@@ -53,10 +54,11 @@ export async function readIntoProfile(
   const settings = await services.settings.load();
   try {
     // No time limit of its own: a slow model is still working until it goes silent.
-    const ask = await connect(settings, new AbortController().signal, (ms) =>
+    const ask = await connect(settings, signal, (ms) =>
       onWait(ms === null ? null : explainWait(ms, settings.provider)),
     );
     const read = await readResume(resume.text, ask);
+    signal.throwIfAborted();
     const merged = mergeResume(
       (await services.answers.load()) ?? emptyAnswers(),
       read,
@@ -66,7 +68,7 @@ export async function readIntoProfile(
     await services.answers.save(merged.answers);
     return merged;
   } catch (error) {
-    throw new Error(explainFailure(error, settings.provider));
+    throw new Error(explainFailure(error, settings.provider), { cause: error });
   }
 }
 

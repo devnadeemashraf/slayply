@@ -1,40 +1,65 @@
 import type { StoredResume } from "@slayply/core";
-import { Button } from "@slayply/ui";
-import { useCallback, useRef, useState } from "react";
-import { ConfirmButton, Problem } from "../../panel/parts.js";
-import { dataChanged, useAction, usePanel, useStored } from "../../panel/services.js";
-import { describeMerge, keepResume, readIntoProfile } from "./import-resume.js";
+import { Button, Icon, Skeleton } from "@slayply/ui";
+import { useCallback, useEffect, useRef } from "react";
+import { useNav } from "../../panel/nav.js";
+import { ConfirmButton, Good, Problem, Screen, Working } from "../../panel/parts.js";
+import { useAction, usePanel, useStored } from "../../panel/services.js";
+import { useToast } from "../../panel/toast.js";
+import { resumeReader, useResumeReader, workOf } from "./resume-reader.js";
 
-/** Pick a PDF: it is saved on the device, then read into the profile. */
-export function ResumePicker({
-  children,
-  onDone,
-}: {
-  children: string;
-  onDone?: (message: string) => void;
-}) {
+/** What is happening to a resume right now, or how the last one went. */
+function ReaderStatus() {
+  const { busy, pause, found, error, inSettings } = useResumeReader();
+  const { go } = useNav();
+  if (busy) {
+    return (
+      <Working since={busy.since} note={pause} onCancel={resumeReader.cancel}>
+        {busy.stage === "saving" ? `Saving ${busy.name}` : `Reading ${busy.name}`}
+      </Working>
+    );
+  }
+  if (error) {
+    return (
+      <Problem>
+        <p>{error}</p>
+        {inSettings && <Button onClick={() => go("settings", "ai")}>Open AI settings</Button>}
+      </Problem>
+    );
+  }
+  return found ? <Good>{found}</Good> : null;
+}
+
+/** Pick or drop a PDF: it is saved on the device, then read into the profile. */
+export function ResumePicker({ children }: { children: string }) {
   const { services } = usePanel();
-  const { run, error } = useAction();
-  const [stage, setStage] = useState<"" | "Saving" | "Reading your resume">("");
-  const [pause, setPause] = useState<string | null>(null);
+  const { busy } = useResumeReader();
   const input = useRef<HTMLInputElement>(null);
-  const add = async (file: File) => {
-    await run(async () => {
-      setStage("Saving");
-      const id = await keepResume(services, file);
-      // Saved whatever happens next, so a failed reading never means picking the file again.
-      dataChanged();
-      setStage("Reading your resume");
-      onDone?.(describeMerge(await readIntoProfile(services, id, setPause)));
-    });
-    setStage("");
+  const zone = useRef<HTMLDivElement>(null);
+  const add = (file: File | undefined) => {
+    if (file) void resumeReader.add(workOf(services), file);
   };
   return (
-    <>
-      <div className="actions">
-        <Button look="primary" disabled={stage !== ""} onClick={() => input.current?.click()}>
-          {stage || children}
+    <div className="stack">
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: dropping is an extra; the button does the same */}
+      <div
+        ref={zone}
+        className="drop"
+        onDragOver={(event) => {
+          event.preventDefault();
+          zone.current?.setAttribute("data-over", "");
+        }}
+        onDragLeave={() => zone.current?.removeAttribute("data-over")}
+        onDrop={(event) => {
+          event.preventDefault();
+          zone.current?.removeAttribute("data-over");
+          add(event.dataTransfer.files[0]);
+        }}
+      >
+        <Icon name="file" size={28} />
+        <Button look="primary" busy={busy !== null} onClick={() => input.current?.click()}>
+          {children}
         </Button>
+        <p className="aside">Or drop it here. A PDF with text you can select.</p>
         <input
           ref={input}
           hidden
@@ -44,13 +69,12 @@ export function ResumePicker({
           onChange={(event) => {
             const file = event.target.files?.[0];
             event.target.value = "";
-            if (file) void add(file);
+            add(file);
           }}
         />
       </div>
-      {pause && <p role="status">{pause}</p>}
-      {error && <Problem>{error}</Problem>}
-    </>
+      <ReaderStatus />
+    </div>
   );
 }
 
@@ -58,57 +82,66 @@ function ResumeLine({
   resume,
   hasFile,
   used,
-  onDone,
 }: {
   resume: StoredResume;
   hasFile: boolean;
   used: boolean;
-  onDone: (message: string) => void;
 }) {
   const { services } = usePanel();
   const { run, busy, error } = useAction();
-  const [pause, setPause] = useState<string | null>(null);
+  const reader = useResumeReader();
+  const toast = useToast();
   const added = new Date(resume.createdAt).toLocaleDateString(undefined, { dateStyle: "medium" });
   return (
     <li className="row">
-      <p>
+      <div className="resume-line">
+        <Icon name="file" size={20} />
         <strong>{resume.name}</strong>
-      </p>
+        {used && hasFile && <span className="pill">In use</span>}
+      </div>
       <p className="aside">
-        {used && hasFile ? "Attached to forms. " : ""}Added {added}.
-        {!hasFile && " Only its text was saved, so add the PDF again to attach it."}
+        Added {added}.{!hasFile && " Only its text was saved, so add the PDF again to attach it."}
       </p>
       <div className="actions">
         {!used && (
-          <Button onClick={() => void run(() => services.settings.set({ resumeId: resume.id }))}>
+          <Button
+            busy={busy}
+            onClick={() =>
+              void run(() => services.settings.set({ resumeId: resume.id })).then(
+                (ok) => ok && toast(`Forms now get ${resume.name}`),
+              )
+            }
+          >
             Use this one
           </Button>
         )}
         <Button
           look="quiet"
-          disabled={busy}
-          onClick={() =>
-            void run(async () =>
-              onDone(describeMerge(await readIntoProfile(services, resume.id, setPause))),
-            )
-          }
+          icon="refresh"
+          disabled={reader.busy !== null}
+          onClick={() => void resumeReader.again(workOf(services), resume.id, resume.name)}
         >
-          {busy ? "Reading" : "Read it again"}
+          Read it again
         </Button>
         <ConfirmButton
           confirm="Delete it"
-          onConfirm={() => void run(() => services.resumes.remove(resume.id))}
+          busy={busy}
+          disabled={reader.busy !== null}
+          onConfirm={() =>
+            void run(() => services.resumes.remove(resume.id)).then(
+              (ok) => ok && toast("Resume deleted"),
+            )
+          }
         >
           Delete
         </ConfirmButton>
       </div>
-      {pause && <p role="status">{pause}</p>}
       {error && <Problem>{error}</Problem>}
     </li>
   );
 }
 
-export function Resumes() {
+export function ResumesScreen({ onBack }: { onBack: () => void }) {
   const { services, settings } = usePanel();
   const load = useCallback(async () => {
     const resumes = await services.resumes.list();
@@ -116,32 +149,50 @@ export function Resumes() {
     return resumes.map((resume, index) => ({ resume, hasFile: files[index] !== null }));
   }, [services]);
   const { data, error } = useStored(load);
-  const [message, setMessage] = useState("");
   const used = data?.find(({ resume }) => resume.id === settings.resumeId) ?? data?.[0];
   return (
-    <section className="block">
-      <h2>Resume</h2>
-      {data?.length === 0 && (
-        <p>Drop your resume as a PDF. It fills in your profile and gets attached to forms.</p>
-      )}
-      {error && <Problem>{error}</Problem>}
-      {data && data.length > 0 && (
-        <ul className="rows">
-          {data.map(({ resume, hasFile }) => (
-            <ResumeLine
-              key={resume.id}
-              resume={resume}
-              hasFile={hasFile}
-              used={resume.id === used?.resume.id}
-              onDone={setMessage}
-            />
-          ))}
-        </ul>
-      )}
-      <ResumePicker onDone={setMessage}>
-        {data?.length ? "Add another resume" : "Add resume"}
-      </ResumePicker>
-      {message && <p role="status">{message}</p>}
-    </section>
+    <Screen
+      title="Resume"
+      lead="It fills in your profile, and the one in use gets attached to forms."
+      onBack={onBack}
+      backTo="Profile"
+    >
+      <section className="block">
+        {error && <Problem>{error}</Problem>}
+        {!data && !error && <Skeleton rows={2} />}
+        {data && data.length > 0 && (
+          <ul className="rows">
+            {data.map(({ resume, hasFile }) => (
+              <ResumeLine
+                key={resume.id}
+                resume={resume}
+                hasFile={hasFile}
+                used={resume.id === used?.resume.id}
+              />
+            ))}
+          </ul>
+        )}
+        {data && (
+          <ResumePicker>{data.length > 0 ? "Add another resume" : "Add resume"}</ResumePicker>
+        )}
+      </section>
+    </Screen>
   );
+}
+
+/** Says how a resume went to someone who has gone to another screen meanwhile. */
+export function ResumeNews({ watching }: { watching: boolean }) {
+  const { found, error } = useResumeReader();
+  const toast = useToast();
+  const seen = useRef(watching);
+  seen.current = watching;
+  // News from before this was on screen, such as during setup, has been read there.
+  const old = useRef(found ?? error);
+  useEffect(() => {
+    if (seen.current || (found ?? error) === old.current) return;
+    old.current = null;
+    if (found) toast(`Resume read. ${found}`);
+    else if (error) toast("Your resume couldn't be read. Profile, Resume has the details.");
+  }, [found, error, toast]);
+  return null;
 }

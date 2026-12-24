@@ -47,6 +47,27 @@ const WHAT_NOW: Record<ProviderErrorKind, (name: string) => string> = {
   network: (name) => `Can't reach ${name}. Check your connection, then try again.`,
 };
 
+/** There is no key yet, or Chrome has not allowed Slayply to use it. Settings is the way out. */
+export class NeedsSettingsError extends Error {}
+
+const FIXED_IN_SETTINGS: ReadonlySet<ProviderErrorKind> = new Set([
+  "auth",
+  "plan",
+  "daily_limit",
+  "rate_limit",
+  "no_model",
+  "invalid_request",
+  "truncated",
+  "bad_reply",
+  "timeout",
+]);
+
+/** Whether the message sends the person to Settings, so a button can take them there. */
+export const isFixedInSettings = (error: unknown): boolean =>
+  error instanceof NeedsSettingsError ||
+  (error instanceof ProviderError && FIXED_IN_SETTINGS.has(error.kind)) ||
+  (error instanceof Error && error.name === "TimeoutError");
+
 function howLong(ms: number): string {
   const seconds = Math.ceil(ms / 1000);
   if (seconds < 90) return `${seconds} seconds`;

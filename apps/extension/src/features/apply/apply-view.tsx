@@ -1,7 +1,11 @@
 import type { JobMatch } from "@slayply/core";
-import { Button } from "@slayply/ui";
-import { type ReactNode, useRef, useState, useSyncExternalStore } from "react";
-import { Album, More, Problem } from "../../panel/parts.js";
+import { Button, Elapsed, ProgressBar, Spinner } from "@slayply/ui";
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useNav } from "../../panel/nav.js";
+import { Album, More, Problem, Screen } from "../../panel/parts.js";
+import { useBusy, useShortcut } from "../../panel/services.js";
+import { useToast } from "../../panel/toast.js";
+import { progressOf, summaryOf } from "./progress.js";
 import { RowEditor } from "./row-editor.js";
 import { type ApplyState, needsPerson, type Row, type Session, valueText } from "./session.js";
 import { Mark, Slots } from "./slots.js";
@@ -49,7 +53,9 @@ function MatchDetails({ match }: { match: JobMatch }) {
 
 function JobHeader({ state }: { state: ApplyState }) {
   const { job, match, page, phase } = state;
-  const where = [job?.company, job?.location, job?.salary].filter(Boolean).join(", ");
+  const where = job
+    ? [job.company, job.location, job.salary].filter(Boolean).join(", ")
+    : page?.where;
   return (
     <header className="job">
       <h1>{job?.title || page?.title || "This application"}</h1>
@@ -65,28 +71,26 @@ function JobHeader({ state }: { state: ApplyState }) {
           <MatchDetails match={match} />
         </More>
       ) : (
-        phase === "working" && <p className="aside">Reading the job and sizing up your match.</p>
+        phase === "working" && (
+          <p className="job-wait">
+            <Spinner /> Sizing up your match
+          </p>
+        )
       )}
     </header>
   );
 }
 
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
-
-function summary({ rows, phase }: ApplyState): string {
-  const filled = rows.filter(({ status }) => status === "filled").length;
-  const held = rows.filter(needsPerson).length;
-  const start = `${filled} of ${rows.length} in`;
-  if (phase === "working") return `${start}, still cooking`;
-  if (held > 0) return `${start}. ${plural(held, "needs you", "need you")}.`;
-  return filled === rows.length ? `All ${filled} in. Give it a read.` : `${start}.`;
-}
+/** Long enough for the page to take an answer, short enough not to surprise someone later. */
+const MOVE_ON_MS = 3000;
 
 function RowLine({
   row,
   number,
   open,
   onToggle,
+  onSend,
+  onAnswered,
   session,
 }: {
   row: Row;
@@ -94,6 +98,8 @@ function RowLine({
   number: number;
   open: boolean;
   onToggle: () => void;
+  onSend: () => void;
+  onAnswered: () => void;
   session: Session;
 }) {
   const said = valueText(row.value) || row.note;
@@ -107,14 +113,23 @@ function RowLine({
         onClick={onToggle}
       >
         <Mark row={row} number={number} />
-        <span className="row-label">
-          {row.field.label || "Unnamed field"}
-          {row.status === "writing" && <span className="aside"> Writing</span>}
-        </span>
-        {!open && said && <span className="row-value">{said}</span>}
+        <span className="row-label">{row.field.label || "Unnamed field"}</span>
+        {row.status === "writing" ? (
+          <span className="row-value row-writing">
+            <Spinner /> Writing it from your facts
+          </span>
+        ) : (
+          !open && said && <span className="row-value">{said}</span>
+        )}
       </button>
-      {open && (
-        <RowEditor key={`${row.status}${valueText(row.value)}`} row={row} session={session} />
+      {open && row.status !== "writing" && (
+        <RowEditor
+          key={`${row.status}${valueText(row.value)}`}
+          row={row}
+          session={session}
+          onSend={onSend}
+          onAnswered={onAnswered}
+        />
       )}
     </li>
   );
@@ -123,13 +138,42 @@ function RowLine({
 function Rows({ state, session }: { state: ApplyState; session: Session }) {
   // `undefined` means nothing was picked by hand, so the first field that needs the person is open.
   const [picked, setPicked] = useState<string | null | undefined>(undefined);
+  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(new Set());
   const list = useRef<HTMLDivElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
+  const answeredAt = useRef(0);
   const { rows } = state;
   const held = rows.filter(needsPerson);
-  const open = picked === undefined ? held[0]?.field.ref : picked;
-  const pick = (ref: string) => {
-    setPicked(ref);
-    void session.reveal(ref);
+  const first = held[0]?.field.ref;
+  const open = picked === undefined ? first : picked;
+
+  const rest = rows.filter((row) => !needsPerson(row));
+  const written = ({ from, status }: Row) => from === "written" || status === "writing";
+  const blank = ({ status }: Row) => /^(blank|cleared|refused)$/.test(status);
+  const groups = [
+    { title: "Need you", rows: held, quiet: false },
+    { title: "Written for you", rows: rest.filter(written), quiet: false },
+    {
+      title: "Already had these",
+      rows: rest.filter((row) => !written(row) && !blank(row)),
+      quiet: true,
+    },
+    {
+      title: "Left blank",
+      rows: rest.filter((row) => blank(row) && !written(row)),
+      quiet: true,
+    },
+  ];
+  const unfold = (title: string, isOpen: boolean) =>
+    setUnfolded((current) => {
+      if (current.has(title) === isOpen) return current;
+      const next = new Set(current);
+      if (isOpen) next.add(title);
+      else next.delete(title);
+      return next;
+    });
+
+  const scrollTo = (ref: string) => {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     requestAnimationFrame(() =>
       list.current
@@ -137,31 +181,41 @@ function Rows({ state, session }: { state: ApplyState; session: Session }) {
         ?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" }),
     );
   };
-  const rest = rows.filter((row) => !needsPerson(row));
-  const written = ({ from, status }: Row) => from === "written" || status === "writing";
-  const blank = ({ status }: Row) => /^(blank|cleared|refused)$/.test(status);
-  const groups = [
-    { title: "Need you", rows: held },
-    { title: "Written for you", rows: rest.filter(written) },
-    { title: "Already had these", rows: rest.filter((row) => !written(row) && !blank(row)) },
-    { title: "Left blank", rows: rest.filter((row) => blank(row) && !written(row)) },
-  ];
+  const pick = (ref: string) => {
+    const group = groups.find((one) => one.rows.some(({ field }) => field.ref === ref));
+    if (group?.quiet) unfold(group.title, true);
+    setPicked(ref);
+    void session.reveal(ref);
+    scrollTo(ref);
+  };
+  // An answered field leaves its group and takes the focus with it. Pass the focus to the next field
+  // that needs the person, unless they have already moved on to something else.
+  useEffect(() => {
+    if (document.activeElement !== document.body) return;
+    if (Date.now() - answeredAt.current > MOVE_ON_MS) return;
+    answeredAt.current = 0;
+    const next = first && list.current?.querySelector<HTMLElement>(`[id="row-${first}"] button`);
+    (next || status.current)?.focus({ preventScroll: true });
+    if (first) scrollTo(first);
+  });
+  const onSend = () => {
+    answeredAt.current = Date.now();
+  };
+  const onAnswered = () => setPicked(undefined);
+
   return (
     <>
       <div className="strip">
         <Slots rows={rows} onPick={pick} />
-        <p role="status">{summary(state)}</p>
+        <p role="status" ref={status} tabIndex={-1}>
+          {summaryOf(state)}
+        </p>
       </div>
       <div ref={list}>
         {groups
           .filter((group) => group.rows.length > 0)
-          .map((group) => (
-            <section
-              key={group.title}
-              aria-label={group.title}
-              className={group.rows === held ? "need-you" : undefined}
-            >
-              <h2>{group.title}</h2>
+          .map((group) => {
+            const lines = (
               <ul className="rows">
                 {group.rows.map((row) => (
                   <RowLine
@@ -171,21 +225,59 @@ function Rows({ state, session }: { state: ApplyState; session: Session }) {
                     session={session}
                     open={open === row.field.ref}
                     onToggle={() => setPicked(open === row.field.ref ? null : row.field.ref)}
+                    onSend={onSend}
+                    onAnswered={onAnswered}
                   />
                 ))}
               </ul>
-            </section>
-          ))}
+            );
+            const count = <span className="count">{group.rows.length}</span>;
+            return group.quiet ? (
+              <details
+                key={group.title}
+                className="fold"
+                open={unfolded.has(group.title)}
+                onToggle={(event) => unfold(group.title, event.currentTarget.open)}
+              >
+                <summary>
+                  <h2>{group.title}</h2>
+                  {count}
+                </summary>
+                {lines}
+              </details>
+            ) : (
+              <section
+                key={group.title}
+                aria-label={group.title}
+                className={group.rows === held ? "need-you" : "written"}
+              >
+                <div className="group-line">
+                  <h2>{group.title}</h2>
+                  {count}
+                </div>
+                {lines}
+              </section>
+            );
+          })}
       </div>
     </>
   );
 }
 
 function Foot({ state, session }: { state: ApplyState; session: Session }) {
-  const { phase, rows, submitted } = state;
-  if (phase === "working") {
+  const { rows, submitted, startedAt, jobId } = state;
+  const { go } = useNav();
+  const toast = useToast();
+  const [undoing, undo] = useBusy();
+  const [marking, mark] = useBusy();
+  const progress = progressOf(state);
+  if (progress) {
     return (
-      <footer className="foot">
+      <footer className="foot foot-running">
+        <ProgressBar value={progress.done} max={progress.total} label="Filling this form" />
+        <Spinner />
+        <p role="status">{progress.now}</p>
+        <Elapsed since={startedAt} />
         <Button onClick={session.stop}>Stop</Button>
       </footer>
     );
@@ -195,18 +287,36 @@ function Foot({ state, session }: { state: ApplyState; session: Session }) {
   return (
     <footer className="foot">
       {cleared ? (
-        <Button onClick={() => void session.redo()}>Fill it again</Button>
+        <Button busy={undoing} onClick={() => void undo(session.redo)}>
+          Fill it again
+        </Button>
       ) : (
-        <Button disabled={!filled} onClick={() => void session.undo()}>
+        <Button
+          disabled={!filled}
+          busy={undoing}
+          onClick={() =>
+            void undo(session.undo).then((count) =>
+              toast(`Took ${count} ${count === 1 ? "answer" : "answers"} off the page`),
+            )
+          }
+        >
           Undo
         </Button>
       )}
       {submitted ? (
-        <p role="status">Marked as applied. Proud of you.</p>
+        <p role="status">
+          Marked as applied. Proud of you.{" "}
+          {jobId && (
+            <button type="button" className="link" onClick={() => go("jobs", jobId)}>
+              See it in Jobs
+            </button>
+          )}
+        </p>
       ) : (
         <Button
           look={rows.some(needsPerson) ? undefined : "primary"}
-          onClick={() => void session.submitted()}
+          busy={marking}
+          onClick={() => void mark(session.submitted)}
         >
           I hit submit
         </Button>
@@ -218,22 +328,23 @@ function Foot({ state, session }: { state: ApplyState; session: Session }) {
 const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
 /** Why there is nothing to fill, and the one or two things that get past it. */
-function Nothing({
-  state,
-  session,
-  onSettings,
-}: {
-  state: ApplyState;
-  session: Session;
-  onSettings: () => void;
-}) {
-  const fill = <Button onClick={() => void session.start()}>Fill this page</Button>;
+function Stuck({ state, session }: { state: ApplyState; session: Session }) {
+  const { go } = useNav();
+  const keys = useShortcut();
+  const press = keys ? `, or press ${keys}` : "";
+  const fill = (
+    <Button icon="refresh" onClick={() => void session.start()}>
+      Try this page again
+    </Button>
+  );
   const show = (title: string, body: ReactNode, actions: ReactNode) => (
-    <div className="nothing">
-      <Album />
-      <h1>{title}</h1>
-      <p>{body}</p>
-      <div className="actions">{actions}</div>
+    <div className="screen">
+      <div className="nothing">
+        <Album />
+        <h1>{title}</h1>
+        <p>{body}</p>
+        <div className="actions">{actions}</div>
+      </div>
     </div>
   );
   if (state.problem === "locked") {
@@ -253,7 +364,9 @@ function Nothing({
         >
           Allow {host}
         </Button>
-        <Button onClick={() => void chrome.tabs.create({ url })}>Open the form in a tab</Button>
+        <Button icon="open" onClick={() => void chrome.tabs.create({ url })}>
+          Open the form in a tab
+        </Button>
       </>,
     );
   }
@@ -261,7 +374,7 @@ function Nothing({
     return show(
       "LinkedIn is off right now",
       "LinkedIn's terms don't allow browser extensions to fill its forms, and it can restrict accounts that use them. You can still switch it on. Your call.",
-      <Button onClick={onSettings}>Open Settings</Button>,
+      <Button onClick={() => go("settings")}>Open Settings</Button>,
     );
   }
   if (state.problem === "sign-in") {
@@ -283,73 +396,93 @@ function Nothing({
       </>,
     );
   }
-  if (state.problem === "no-access") {
-    return show(
-      "Can't see this page yet",
-      "Chrome only lets Slayply read a page after you click its icon there. Click the Slayply icon in the toolbar, or press Alt+Shift+S. Chrome's own pages are always off limits.",
-      fill,
-    );
-  }
   return show(
-    "Ready when you are",
-    "Open a job application, then click the Slayply icon in the toolbar or press Alt+Shift+S. It fills in the form and stops there. You check it, you hit submit.",
+    "Can't see this page yet",
+    `Chrome only lets Slayply read a page after you click its icon there. Click the Slayply icon in the toolbar${press}. Chrome's own pages are always off limits.`,
     fill,
+  );
+}
+
+/** The empty page of the album, while the real one is being read. */
+function Reading({ since }: { since: number }) {
+  return (
+    <Screen
+      title="Reading the room"
+      lead="Finding every field on this page."
+      head={
+        <div className="reading" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, index) => (
+            // Placeholders have no identity and never move.
+            <span key={index} className="slot" />
+          ))}
+        </div>
+      }
+      foot={
+        <>
+          <Spinner />
+          <p role="status">Reading the page</p>
+          <Elapsed since={since} />
+        </>
+      }
+    />
   );
 }
 
 export function ApplyView({
   session,
   moved,
-  onSettings,
+  home,
 }: {
   session: Session;
   /** The tab has gone to another page since the form was filled. */
   moved: boolean;
-  onSettings: () => void;
+  /** Shown when there is no application on the go. */
+  home: ReactNode;
 }) {
   const state = useSyncExternalStore(session.subscribe, session.getState);
-  const { phase, rows, error, pause, aiRule } = state;
+  const { go } = useNav();
+  const { phase, rows, error, inSettings, pause, aiRule } = state;
   if (phase === "idle") {
-    return <Nothing state={state} session={session} onSettings={onSettings} />;
+    return state.problem === null ? home : <Stuck state={state} session={session} />;
   }
-  if (phase === "reading") {
-    return (
-      <div className="nothing" role="status">
-        <h1>Reading the room</h1>
-        <p>Finding every field on this page.</p>
-      </div>
-    );
-  }
+  if (phase === "reading") return <Reading since={state.startedAt} />;
   return (
-    <>
-      <JobHeader state={state} />
-      {moved && phase === "done" && (
-        <div className="notice">
-          <p>This tab moved on to another page.</p>
-          <Button onClick={() => void session.start()}>Fill the new page</Button>
-        </div>
-      )}
-      {error && (
-        <Problem>
-          <p>{error}</p>
-          <Button onClick={() => void session.start()}>Try again</Button>
-        </Problem>
-      )}
-      {pause && (
-        <div className="notice" role="status">
-          <p>{pause}</p>
-        </div>
-      )}
-      {aiRule && (
-        <div className="notice">
-          <p>
-            Heads up, this employer has a rule about AI: <q>{aiRule}</q> Read it before you send
-            anything written for you.
-          </p>
-        </div>
-      )}
-      {rows.length > 0 && <Rows key={state.page?.url} state={state} session={session} />}
+    <div className="screen">
+      <div className="body">
+        <JobHeader state={state} />
+        {moved && phase === "done" && (
+          <div className="notice">
+            <p>This tab moved on to another page.</p>
+            <Button onClick={() => void session.start()}>Fill the new page</Button>
+          </div>
+        )}
+        {error && (
+          <Problem>
+            <p>{error}</p>
+            <div className="actions">
+              {inSettings && <Button onClick={() => go("settings", "ai")}>Open AI settings</Button>}
+              <Button icon="refresh" onClick={() => void session.start()}>
+                Try again
+              </Button>
+            </div>
+          </Problem>
+        )}
+        {pause && (
+          <div className="notice" role="status">
+            <p>{pause}</p>
+          </div>
+        )}
+        {aiRule && (
+          <div className="notice">
+            <p>
+              Heads up, this employer has a rule about AI: <q>{aiRule}</q> Read it before you send
+              anything written for you.
+            </p>
+          </div>
+        )}
+        {rows.length > 0 && <Rows key={state.page?.url} state={state} session={session} />}
+      </div>
       <Foot state={state} session={session} />
-    </>
+    </div>
   );
 }

@@ -61,6 +61,7 @@ describe("from install to a submitted application", () => {
     await panel.getByRole("button", { name: "Fill it in" }).click();
     await expect.poll(() => job.locator("input[name=auth]:checked").inputValue()).toBe("1");
     await panel.getByRole("tab", { name: "Profile" }).click();
+    await panel.getByRole("button", { name: /Go-to answers/ }).click();
     await panel
       .getByRole("tabpanel", { name: "Profile" })
       .getByText("Are you legally authorised to work in India?")
@@ -84,10 +85,13 @@ describe("from install to a submitted application", () => {
     await panel.getByRole("button", { name: "I hit submit" }).click();
     await panel.getByText("Marked as applied. Proud of you.").waitFor();
     await panel.getByRole("tab", { name: "Jobs" }).click();
-    await panel.getByRole("link", { name: "Senior Backend Engineer" }).waitFor();
     expect(await panel.getByLabel("Status of Senior Backend Engineer").inputValue()).toBe(
       "applied",
     );
+    await panel.getByRole("button", { name: /Senior Backend Engineer/ }).click();
+    await panel.getByRole("heading", { name: "Senior Backend Engineer" }).waitFor();
+    await panel.getByRole("link", { name: "Open posting" }).waitFor();
+    await panel.getByText("Kafka", { exact: true }).waitFor();
   });
 
   it("sends the key only in its header, and no contact detail to the AI", () => {

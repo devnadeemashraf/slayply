@@ -33,6 +33,8 @@ export async function finishSetup(panel: Page): Promise<void> {
   await panel.getByLabel("Target roles").fill("Backend engineer\nPlatform engineer");
   await panel.getByLabel("Target seniority").selectOption("senior");
   await panel.getByLabel("hybrid").check();
+  await panel.getByRole("button", { name: "Continue" }).click();
+  await panel.getByRole("heading", { name: "Stick it on your toolbar" }).waitFor();
   await panel.getByRole("button", { name: "Finish" }).click();
   await panel.getByRole("heading", { name: "Ready when you are" }).waitFor();
 }

@@ -11,9 +11,31 @@ body,
   flex-direction: column;
 }
 
-/* The part under the green header scrolls, and each tab keeps to its own place. */
+/* The cover holds the dividers. Under it, each page scrolls by itself between its head and foot. */
+
+.shell {
+  flex: none;
+  padding: 6px var(--space-2) 0;
+  background: var(--shell);
+  color: var(--shell-ink);
+  --focus: var(--shell-ink);
+}
+
+.name {
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  font: 400 1.75rem / 1 var(--font-loud);
+}
+
 main,
-[role="tabpanel"]:not([hidden]) {
+[role="tabpanel"]:not([hidden]),
+.pane:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.screen {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -24,26 +46,58 @@ main,
   scrollbar-width: thin;
 }
 
-.shell {
+.screen-inside {
+  animation: arrive var(--dur-base) var(--ease-out);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+.body {
+  flex: 1 0 auto;
+}
+
+.head {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-4);
+  border-radius: 0 0 18px 18px;
+}
+
+.head-line {
   display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  gap: var(--space-2);
   align-items: center;
-  gap: var(--space-1) var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background: var(--shell);
-  color: var(--shell-ink);
-  --focus: var(--shell-ink);
 }
 
-.name {
-  font: 400 1.75rem / 1 var(--font-loud);
+.head h1 {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  overflow-wrap: anywhere;
 }
 
-/* Tab words line up with the name when the header has to wrap. */
-.shell .sl-tabs {
-  margin-inline: -11px;
+.head-lead {
+  color: var(--page-ink);
+}
+
+/* A screen inside a tab: a smaller title beside its way back. */
+.screen-inside .head {
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  padding-left: var(--space-4);
+}
+
+.screen-inside .head h1 {
+  font-size: 1.375rem;
+}
+
+.screen-inside .head .sl-icon-btn {
+  margin-left: calc(-1 * var(--space-2));
 }
 
 /* Blocks and rows */
@@ -52,17 +106,19 @@ main,
 .job,
 .nothing {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-5) var(--space-4);
 }
 
 .block + .block,
-.block + .problem {
+.block + .problem,
+.problem + .block {
   border-top: 1px solid var(--line);
 }
 
-.setup > * + h2 {
-  margin-top: var(--space-3);
+.block > h2 + p {
+  margin-top: calc(-1 * var(--space-1));
 }
 
 h1 {
@@ -92,6 +148,10 @@ h3 {
   flex-wrap: wrap;
   gap: var(--space-2);
   align-items: center;
+}
+
+.block.stack {
+  gap: var(--space-4);
 }
 
 .stack > .sl-btn,
@@ -151,43 +211,10 @@ legend {
   align-items: start;
 }
 
-.section-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.section-line {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: 600 var(--fs-md) / 1.4 var(--font);
-  text-align: start;
-  cursor: pointer;
-}
-
-.section-line .slot {
-  --page-line: var(--control);
-  flex: none;
-}
-
-.section-name {
-  flex: 1;
-}
-
-.section-line:hover .section-name {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .more > summary {
   display: flex;
   gap: var(--space-2);
-  align-items: baseline;
+  align-items: center;
   padding-block: var(--space-1);
   list-style: none;
   cursor: pointer;
@@ -199,15 +226,12 @@ legend {
   text-underline-offset: 3px;
 }
 
-.more-arrow {
-  flex: none;
-  align-self: center;
-  width: 12px;
-  height: 12px;
+.more > summary > .sl-icon,
+.fold > summary::after {
   transition: transform var(--dur-fast) var(--ease-out);
 }
 
-.more[open] > summary > .more-arrow {
+.more[open] > summary > .sl-icon {
   transform: rotate(90deg);
 }
 
@@ -233,22 +257,305 @@ legend {
   list-style: square;
 }
 
+/* Lines that lead somewhere */
+
+.lines {
+  margin-inline: calc(-1 * var(--space-4));
+}
+
+.lines > li {
+  border-top: 1px solid var(--line);
+}
+
+.lines > li:first-child {
+  border-top: 0;
+}
+
+.go {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 var(--fs-md) / 1.35 var(--font);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.go:hover {
+  background: var(--surface);
+}
+
+.go:focus-visible {
+  outline-offset: -3px;
+}
+
+.go > .slot {
+  flex: none;
+  --page-line: var(--control);
+}
+
+.go > .sl-icon:last-child {
+  color: var(--ink-muted);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.go:hover > .sl-icon:last-child {
+  transform: translateX(2px);
+}
+
+.go-words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.go-title {
+  font-weight: 700;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.split {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.pill {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.keys {
+  display: inline-flex;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+kbd {
+  padding: 2px 7px;
+  border: 1px solid var(--control);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 700 var(--fs-sm) / 1.3 var(--font);
+}
+
+code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--surface-2);
+}
+
+/* What the panel says back */
+
 .notice,
-.problem {
+.problem,
+.working,
+.good {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+}
+
+.notice {
   display: grid;
   gap: var(--space-2);
   justify-items: start;
-  padding: var(--space-3) var(--space-4);
-  background: var(--surface);
+}
+
+.block :is(.problem, .notice, .working, .good),
+.good {
+  border-radius: var(--radius);
 }
 
 .problem {
   background: var(--held-soft);
 }
 
-.block .problem,
-.block .notice {
+.problem > .sl-icon {
+  color: var(--held);
+}
+
+.problem-body {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+  justify-items: start;
+  min-width: 0;
+}
+
+.working,
+.good {
+  align-items: center;
+}
+
+.working > div,
+.good > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.working .sl-elapsed {
+  color: var(--ink-muted);
+}
+
+.working .sl-btn {
+  min-height: 30px;
+}
+
+.good > .slot {
+  flex: none;
+}
+
+.toasts {
+  position: fixed;
+  z-index: 3;
+  top: 56px;
+  right: var(--space-4);
+  left: var(--space-4);
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: 10px var(--space-4);
   border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+  animation: drop-in var(--dur-base) var(--ease-out);
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.save-state {
+  display: flex;
+  flex: none;
+  gap: 5px;
+  align-items: center;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.save-state-bad {
+  color: var(--held);
+}
+
+/* A text box with a button in its corner */
+
+.with-button {
+  position: relative;
+}
+
+.with-button .sl-control {
+  padding-right: 44px;
+}
+
+.with-button > .sl-icon-btn {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+}
+
+.drop {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  padding: var(--space-5) var(--space-4);
+  border: 2px dashed var(--control);
+  border-radius: 14px;
+  text-align: center;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.drop[data-over] {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.resume-line {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.resume-line strong {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Jobs */
+
+.job-row .go {
+  padding-bottom: var(--space-1);
+}
+
+.job-row-line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: center;
+  padding: 0 var(--space-4) var(--space-3);
+}
+
+.job-row-line .sl-control {
+  min-height: 34px;
+  padding-block: 4px;
+}
+
+.score {
+  font-weight: 700;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-4);
+}
+
+.facts dt {
+  color: var(--ink-muted);
+}
+
+.facts dd {
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 /* Apply: the job */
@@ -258,8 +565,12 @@ legend {
   padding-block: var(--space-4) 0;
 }
 
-.job h1 {
-  font-size: var(--fs-xl);
+.job-wait {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  /* As tall as the match that takes its place. */
+  min-height: 30px;
 }
 
 .job .more-body {
@@ -269,28 +580,13 @@ legend {
 .job,
 .strip,
 .nothing,
-.setup-top {
+.head {
   background: var(--page);
   color: var(--page-ink);
 }
 
-:is(.job, .nothing, .setup-top) .aside {
+:is(.job, .nothing, .head) .aside {
   color: var(--page-muted);
-}
-
-.job-line {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  align-items: baseline;
-}
-
-.job-line h2 {
-  font-size: var(--fs-lg);
-}
-
-.job-line span {
-  flex: none;
 }
 
 /* Apply: the slots, one for each field, in the order of the form. */
@@ -306,6 +602,7 @@ legend {
 }
 
 .strip [role="status"] {
+  outline: none;
   font: 400 var(--fs-lg) / 1.2 var(--font-loud);
 }
 
@@ -347,6 +644,57 @@ legend {
   --tilt: 1deg;
 }
 
+/* The same strip, drawn small, where the slots are pages or not read yet */
+
+.head .slots {
+  overflow: visible;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+}
+
+.head .slots .slot {
+  width: 20px;
+  height: 25px;
+}
+
+.slots > .slot:nth-child(3n + 2) {
+  --tilt: 3deg;
+}
+
+.slots > .slot:nth-child(4n + 3) {
+  --tilt: -4deg;
+}
+
+.reading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 5px;
+}
+
+.how {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: 1.5em;
+  list-style: decimal;
+}
+
+.how li::marker {
+  font-family: var(--font-loud);
+}
+
+.how .sl-icon {
+  display: inline;
+  vertical-align: -3px;
+}
+
+.tip {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  font-weight: 600;
+}
+
 /* Apply: the fields */
 
 .need-you {
@@ -354,7 +702,7 @@ legend {
   background: var(--held-soft);
 }
 
-.need-you > h2 {
+.need-you h2 {
   color: var(--held);
 }
 
@@ -363,8 +711,60 @@ legend {
   border-color: color-mix(in srgb, var(--held) 24%, transparent);
 }
 
-section > h2:first-child:not(.block > h2) {
+.group-line,
+.fold > summary {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
   padding: var(--space-5) var(--space-4) var(--space-2);
+}
+
+.count {
+  color: var(--ink-muted);
+  font: 400 var(--fs-md) / 1 var(--font-loud);
+}
+
+.need-you .count {
+  color: var(--held);
+}
+
+/* What is done stays folded until someone wants to look. */
+.fold {
+  border-top: 1px solid var(--line);
+}
+
+.fold > summary {
+  align-items: center;
+  padding-block: var(--space-4);
+  list-style: none;
+  cursor: pointer;
+}
+
+.fold > summary:hover {
+  background: var(--surface);
+}
+
+.fold > summary:focus-visible {
+  outline-offset: -3px;
+}
+
+.fold > summary::after {
+  width: 8px;
+  height: 8px;
+  margin: 0 5px 0 auto;
+  border-right: 2.2px solid currentcolor;
+  border-bottom: 2.2px solid currentcolor;
+  content: "";
+  transform: rotate(-45deg);
+}
+
+.fold[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+.written + .fold,
+.need-you + .fold {
+  border-top: 0;
 }
 
 .row-line {
@@ -382,7 +782,7 @@ section > h2:first-child:not(.block > h2) {
   cursor: pointer;
 }
 
-[role="tabpanel"] section:not(.block) .row {
+:is(.need-you, .written, .fold) .row {
   padding-inline: var(--space-4);
 }
 
@@ -427,6 +827,12 @@ section > h2:first-child:not(.block > h2) {
 
 .row-short .mark {
   grid-row: span 1;
+}
+
+.row-writing {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
 }
 
 .row-held .row-value {
@@ -477,15 +883,35 @@ section > h2:first-child:not(.block > h2) {
   justify-content: space-between;
   gap: var(--space-3);
   align-items: center;
+  z-index: 2;
+  flex: none;
+  min-height: 62px;
   margin-top: auto;
   padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--line);
   background: var(--bg);
 }
 
+/* What is going on, how long it has been, and the way to stop it. The same height as the buttons. */
+.foot > p {
+  flex: 1;
+  font-weight: 600;
+}
+
+.foot > p + .sl-elapsed {
+  color: var(--ink-muted);
+}
+
+.foot > .sl-progress {
+  position: absolute;
+  top: -3px;
+  right: 0;
+  left: 0;
+}
+
 .nothing {
   align-content: center;
-  flex: 1;
+  flex: 1 0 auto;
 }
 
 .nothing h1 {
@@ -522,14 +948,6 @@ section > h2:first-child:not(.block > h2) {
 
 /* Setup: each finished step is a sticker. */
 
-.setup-top {
-  display: grid;
-  gap: var(--space-3);
-  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-4)) var(--space-1);
-  padding: var(--space-5) var(--space-4) var(--space-4);
-  border-radius: 0 0 18px 18px;
-}
-
 .setup-steps {
   display: flex;
   gap: 6px;
@@ -538,15 +956,6 @@ section > h2:first-child:not(.block > h2) {
 
 .setup-steps .aside {
   margin-left: var(--space-1);
-}
-
-.unseen {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* Something is being worked on. Only for people who have not asked for less motion. */

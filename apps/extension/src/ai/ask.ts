@@ -9,7 +9,7 @@ import {
   type ProviderId,
 } from "@slayply/providers";
 import { keyFor, type Settings } from "../data/settings.js";
-import { hasProviderAccess, PROVIDERS } from "./provider.js";
+import { hasProviderAccess, NeedsSettingsError, PROVIDERS } from "./provider.js";
 
 /**
  * Joins the core's questions to one model. Each question says how much thinking it deserves, unless
@@ -111,9 +111,11 @@ export async function connect(
   const { provider } = settings;
   const { name } = PROVIDERS[provider];
   const apiKey = keyFor(settings, provider);
-  if (apiKey === "") throw new Error(`Add your ${name} key in Settings first.`);
+  if (apiKey === "") throw new NeedsSettingsError(`Add your ${name} key in Settings first.`);
   if (!(await hasProviderAccess(provider))) {
-    throw new Error(`Chrome has not allowed Slayply to reach ${name}. Allow it in Settings.`);
+    throw new NeedsSettingsError(
+      `Chrome has not allowed Slayply to reach ${name}. Allow it in Settings.`,
+    );
   }
   signal.throwIfAborted();
   const { client, models, out } = connectionFor(provider, apiKey);
@@ -127,8 +129,13 @@ export async function connect(
  * Has the AI answer one small question, so a problem shows up in Settings and not in the middle of
  * an application. Starts fresh, because the person may have just fixed something with the provider.
  */
-export async function tryOut(settings: Settings, onWait?: CallOptions["onWait"]): Promise<void> {
+export async function tryOut(
+  settings: Settings,
+  signal: AbortSignal,
+  onWait?: CallOptions["onWait"],
+): Promise<void> {
   connections.delete(idOf(settings.provider, keyFor(settings, settings.provider)));
-  const ask = await connect(settings, AbortSignal.timeout(120_000), onWait);
+  const limit = AbortSignal.any([signal, AbortSignal.timeout(120_000)]);
+  const ask = await connect(settings, limit, onWait);
   await ask(TRIAL);
 }

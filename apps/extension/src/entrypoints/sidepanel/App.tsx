@@ -1,17 +1,24 @@
-import { TabPanel, Tabs } from "@slayply/ui";
-import { useCallback, useEffect, useState } from "react";
+import { type IconName, Skeleton, TabPanel, Tabs } from "@slayply/ui";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { connect } from "../../ai/ask.js";
-import { explainFailure, explainWait } from "../../ai/provider.js";
+import { explainFailure, explainWait, isFixedInSettings } from "../../ai/provider.js";
 import type { Settings } from "../../data/settings.js";
 import { ApplyView } from "../../features/apply/apply-view.js";
-import { createSession, type JobMemory } from "../../features/apply/session.js";
+import {
+  createSession,
+  type JobMemory,
+  needsPerson,
+  type Session,
+} from "../../features/apply/session.js";
 import { useTabSession } from "../../features/apply/tab-sessions.js";
+import { HomeView } from "../../features/home/home-view.js";
 import { JobsView } from "../../features/jobs/jobs-view.js";
 import { ProfileView } from "../../features/profile/profile-view.js";
 import { SettingsView } from "../../features/settings/settings-view.js";
 import { SetupView } from "../../features/setup/setup-view.js";
 import { openTab } from "../../page/tab.js";
-import { Problem } from "../../panel/parts.js";
+import { NavProvider, type TabId, useNav } from "../../panel/nav.js";
+import { Crash, Problem } from "../../panel/parts.js";
 import {
   dataChanged,
   learnFact,
@@ -20,14 +27,14 @@ import {
   type Services,
   useStored,
 } from "../../panel/services.js";
+import { ToastProvider } from "../../panel/toast.js";
 
-const TABS = [
-  { id: "apply", label: "Apply" },
-  { id: "jobs", label: "Jobs" },
-  { id: "profile", label: "Profile" },
-  { id: "settings", label: "Settings" },
-] as const;
-type TabId = (typeof TABS)[number]["id"];
+const TABS: { id: TabId; label: string; icon: IconName }[] = [
+  { id: "apply", label: "Apply", icon: "apply" },
+  { id: "jobs", label: "Jobs", icon: "jobs" },
+  { id: "profile", label: "Profile", icon: "profile" },
+  { id: "settings", label: "Settings", icon: "settings" },
+];
 
 /** Joins one tab's session to the page, the AI and the stores. */
 function sessionFor(services: Services, memory: JobMemory, tabId: number) {
@@ -44,6 +51,7 @@ function sessionFor(services: Services, memory: JobMemory, tabId: number) {
       );
     },
     explain: (error) => explainFailure(error, provider),
+    isFixedInSettings,
     async remember(answer) {
       await services.saved.put(answer);
       dataChanged();
@@ -63,24 +71,42 @@ function sessionFor(services: Services, memory: JobMemory, tabId: number) {
   });
 }
 
+const nothing = () => () => undefined;
+
+/** How many fields of the application in front still need the person. */
+function useNeeded(session: Session | null): number {
+  return useSyncExternalStore(
+    session?.subscribe ?? nothing,
+    () => session?.getState().rows.filter(needsPerson).length ?? 0,
+  );
+}
+
 function Main({ services }: { services: Services }) {
-  const [tab, setTab] = useState<TabId>("apply");
+  const { tab, go } = useNav();
   const [memory] = useState<JobMemory>(() => new Map());
   const create = useCallback(
     (tabId: number) => sessionFor(services, memory, tabId),
     [services, memory],
   );
-  const { session, moved } = useTabSession(create, () => setTab("apply"));
+  const { session, moved } = useTabSession(create, () => {
+    if (tab !== "apply") go("apply");
+  });
+  const needed = useNeeded(session);
+  const words = `${needed} ${needed === 1 ? "field needs" : "fields need"} you`;
+  const tabs = TABS.map((one) =>
+    one.id === "apply" ? { ...one, badge: { count: needed, words } } : one,
+  );
   return (
     <>
-      <header className="shell">
-        <p className="name">slayply</p>
-        <Tabs label="Slayply" tabs={TABS} active={tab} onSelect={setTab} />
-      </header>
+      <nav className="shell" aria-label="Slayply">
+        <Tabs label="Slayply" tabs={tabs} active={tab} onSelect={(id) => go(id)} />
+      </nav>
       <main>
         <TabPanel id="apply" active={tab === "apply"}>
-          {session && (
-            <ApplyView session={session} moved={moved} onSettings={() => setTab("settings")} />
+          {session ? (
+            <ApplyView session={session} moved={moved} home={<HomeView />} />
+          ) : (
+            <Skeleton />
           )}
         </TabPanel>
         <TabPanel id="jobs" active={tab === "jobs"}>
@@ -97,13 +123,13 @@ function Main({ services }: { services: Services }) {
   );
 }
 
-export function App({ services }: { services: Services }) {
+function Loaded({ services }: { services: Services }) {
   const { data: settings, error } = useStored(services.settings.load);
   useEffect(() => {
     if (settings) document.documentElement.dataset.theme = settings.theme;
   }, [settings]);
   if (error) return <Problem>{error}</Problem>;
-  if (!settings) return null;
+  if (!settings) return <Skeleton />;
   return (
     <PanelProvider services={services} settings={settings}>
       {settings.privacyAccepted && settings.setupDone ? (
@@ -119,5 +145,17 @@ export function App({ services }: { services: Services }) {
         </>
       )}
     </PanelProvider>
+  );
+}
+
+export function App({ services }: { services: Services }) {
+  return (
+    <Crash>
+      <ToastProvider>
+        <NavProvider>
+          <Loaded services={services} />
+        </NavProvider>
+      </ToastProvider>
+    </Crash>
   );
 }

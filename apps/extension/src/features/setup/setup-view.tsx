@@ -1,11 +1,12 @@
 import { QUESTIONNAIRE } from "@slayply/core";
-import { Button } from "@slayply/ui";
+import { Button, Icon, Skeleton } from "@slayply/ui";
 import { type ReactNode, useCallback, useState } from "react";
 import { hasProviderAccess } from "../../ai/provider.js";
 import { keyFor } from "../../data/settings.js";
-import { Problem } from "../../panel/parts.js";
-import { useAction, usePanel, useStored } from "../../panel/services.js";
+import { Good, Keys, Problem, Screen } from "../../panel/parts.js";
+import { useAction, usePanel, usePinned, useShortcut, useStored } from "../../panel/services.js";
 import { Question } from "../profile/question.js";
+import { useResumeReader } from "../profile/resume-reader.js";
 import { ResumePicker } from "../profile/resumes.js";
 import { saveMessage, useAnswers } from "../profile/use-answers.js";
 import { AiKey } from "../settings/ai-key.js";
@@ -18,23 +19,30 @@ const TARGETS = [
   ["profile", "workMode"],
 ] as const;
 
-/** Each finished step is a sticker in its slot. */
-const STEPS = [1, 2, 3, 4];
+const STEPS = [1, 2, 3, 4, 5];
 
+/** One step on its own page. The way on is always in view, however long the step is. */
 function Step({
   number,
   title,
+  lead,
+  onBack,
   action,
   children,
 }: {
   number: number;
   title: string;
+  lead: ReactNode;
+  onBack?: () => void;
   action: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   return (
-    <section className="block setup">
-      <div className="setup-top">
+    <Screen
+      key={number}
+      title={title}
+      lead={lead}
+      head={
         <div className="setup-steps">
           {STEPS.map((step) => (
             <span
@@ -49,28 +57,46 @@ function Step({
             Step {number} of {STEPS.length}
           </p>
         </div>
-        <h1>{title}</h1>
-      </div>
-      {children}
-      <div className="actions">{action}</div>
-    </section>
+      }
+      foot={
+        <>
+          {onBack ? (
+            <Button icon="back" onClick={onBack}>
+              Back
+            </Button>
+          ) : (
+            <span />
+          )}
+          {action}
+        </>
+      }
+    >
+      <section className="block setup">{children}</section>
+    </Screen>
   );
 }
 
-function Targets({ onDone }: { onDone: () => void }) {
+function Targets({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
   const { answers, change, flush, outcome, errors } = useAnswers();
+  const [leaving, setLeaving] = useState(false);
   const message = saveMessage(outcome);
+  const leave = (then: () => void) => {
+    setLeaving(true);
+    void flush().then(then);
+  };
   return (
     <Step
       number={4}
       title="What's the dream?"
+      lead="Slayply uses this and your profile to tell you how well you match each job."
+      onBack={() => leave(onBack)}
       action={
-        <Button look="primary" onClick={() => void flush().then(onDone)}>
-          Finish
+        <Button look="primary" busy={leaving} onClick={() => leave(onDone)}>
+          Continue
         </Button>
       }
     >
-      <p>Slayply uses this and your profile to tell you how well you match each job.</p>
+      {!answers && !message?.bad && <Skeleton rows={4} />}
       {answers && (
         <div className="stack">
           {TARGETS.map(([section, path]) => {
@@ -97,99 +123,131 @@ function Targets({ onDone }: { onDone: () => void }) {
   );
 }
 
+/** The last step: where the icon is, because the icon is the whole product. */
+function Pin({ onBack }: { onBack: () => void }) {
+  const { services } = usePanel();
+  const { run, busy, error } = useAction();
+  const pinned = usePinned();
+  const keys = useShortcut();
+  return (
+    <Step
+      number={5}
+      title="Stick it on your toolbar"
+      lead="One click on the icon is how every form gets filled, so keep it close."
+      onBack={onBack}
+      action={
+        <Button
+          look="primary"
+          busy={busy}
+          onClick={() => void run(() => services.settings.set({ setupDone: true }))}
+        >
+          Finish
+        </Button>
+      }
+    >
+      {pinned ? (
+        <Good>Pinned. You're all set.</Good>
+      ) : (
+        <ol className="how">
+          <li>Click the puzzle piece in Chrome's toolbar, top right.</li>
+          <li>
+            Find Slayply and click the pin <Icon name="pin" size={16} /> next to it.
+          </li>
+        </ol>
+      )}
+      {keys && (
+        <p>
+          Prefer the keyboard? <Keys combo={keys} /> does the same.
+        </p>
+      )}
+      {error && <Problem>{error}</Problem>}
+    </Step>
+  );
+}
+
 /** First run. It starts at the first step that is still open, for someone coming from version 1. */
 export function SetupView() {
   const { services, settings } = usePanel();
   const { run, busy, error } = useAction();
-  const [moved, setPassed] = useState<number | null>(null);
-  const [found, setFound] = useState("");
+  const reader = useResumeReader();
+  const [moved, setStep] = useState<number | null>(null);
   const load = useCallback(async () => {
-    const [connected, answers, resumes] = await Promise.all([
+    const [connected, resumes] = await Promise.all([
       hasProviderAccess(settings.provider),
-      services.answers.load(),
       services.resumes.list(),
     ]);
     const files = await Promise.all(resumes.map(({ id }) => services.resumes.file(id)));
     return {
       connected: connected && keyFor(settings, settings.provider) !== "",
       resume: files.some(Boolean),
-      targets: (answers?.targets.roles?.length ?? 0) > 0,
     };
   }, [services, settings]);
-  const { data } = useStored(load);
-  if (!data) return null;
-  const passed = moved ?? (data.connected ? (data.resume ? 3 : 2) : 1);
-  const finish = () => void run(() => services.settings.set({ setupDone: true }));
+  const { data, error: broken } = useStored(load);
+  if (broken) return <Problem>{broken}</Problem>;
+  if (!data) return <Skeleton />;
+  const step = moved ?? (data.connected ? (data.resume ? 4 : 3) : 2);
 
   if (!settings.privacyAccepted) {
     return (
       <Step
         number={1}
         title="Job apps are a lot. Slayply's got you."
+        lead="One click reads the job and its form, writes each answer from your own facts, and fills it all in. You check it and hit submit."
         action={
           <Button
             look="primary"
-            disabled={busy}
+            busy={busy}
             onClick={() => void run(services.settings.acceptPrivacy)}
           >
             Agree and continue
           </Button>
         }
       >
-        <p>
-          One click reads the job and its form, writes each answer from your own facts, and fills it
-          all in. You check it and hit submit.
-        </p>
+        {error && <Problem>{error}</Problem>}
         <h2>Where your data goes</h2>
         <PrivacyText />
-        {error && <Problem>{error}</Problem>}
       </Step>
     );
   }
-  if (passed < 2) {
+  if (step === 2) {
     return (
       <Step
         number={2}
         title="Bring your own AI"
+        lead="Slayply runs on your own key, so you pay the provider for what you use and nothing on top."
         action={
-          <Button look={data.connected ? "primary" : "quiet"} onClick={() => setPassed(2)}>
-            {data.connected ? "Continue" : "Later"}
+          <Button look={data.connected ? "primary" : "quiet"} onClick={() => setStep(3)}>
+            {data.connected ? "Continue" : "Do this later"}
           </Button>
         }
       >
-        <p>
-          Slayply runs on your own key, so you pay the provider for what you use and nothing on top.
-        </p>
-        <AiKey onConnected={() => setPassed(1)} />
+        <AiKey onConnected={() => setStep(2)} />
       </Step>
     );
   }
-  if (passed < 3) {
+  if (step === 3) {
     return (
       <Step
         number={3}
         title="Drop your resume"
+        lead="It fills in your profile, so you type less, and gets attached to forms."
+        onBack={() => setStep(2)}
         action={
-          <Button look={data.resume ? "primary" : "quiet"} onClick={() => setPassed(3)}>
-            {data.resume ? "Continue" : "Later"}
+          <Button
+            look={data.resume ? "primary" : "quiet"}
+            // What is read lands in the same answers as the next step, so one waits for the other.
+            disabled={reader.busy !== null}
+            onClick={() => setStep(4)}
+          >
+            {data.resume ? "Continue" : "Do this later"}
           </Button>
         }
       >
-        <p>
-          It fills in your profile, so you type less, and gets attached to forms. It has to be a PDF
-          with text you can select.
-        </p>
-        <ResumePicker onDone={setFound}>
-          {data.resume ? "Add another resume" : "Add resume"}
-        </ResumePicker>
-        {found && <p role="status">{found} Check it all in Profile whenever.</p>}
+        <ResumePicker>{data.resume ? "Add another resume" : "Add resume"}</ResumePicker>
+        {reader.found && <p>Check it all in Profile whenever.</p>}
       </Step>
     );
   }
-  return (
-    <>
-      <Targets onDone={finish} />
-      {error && <Problem>{error}</Problem>}
-    </>
-  );
+  if (step === 4) return <Targets onBack={() => setStep(3)} onDone={() => setStep(5)} />;
+  return <Pin onBack={() => setStep(4)} />;
 }

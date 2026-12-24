@@ -2,6 +2,7 @@ import { type FormField, isSensitive } from "@slayply/core";
 import { Button, Check, SelectField, TextArea, TextField } from "@slayply/ui";
 import { type FormEvent, useId, useState } from "react";
 import { CopyButton } from "../../panel/parts.js";
+import { useBusy } from "../../panel/services.js";
 import { type Row, type Session, valueText } from "./session.js";
 
 const FROM: Record<Exclude<Row["from"], null>, string> = {
@@ -99,12 +100,24 @@ function Answer({
   );
 }
 
+type EditorProps = {
+  row: Row;
+  session: Session;
+  /** An answer is on its way to the page. */
+  onSend: () => void;
+  /** The page has it, or it needs nothing more from the person. */
+  onAnswered: () => void;
+};
+
 /** Asks for the one fact the writer is missing, keeps it, and lets the writer finish. */
-function MissingFact({ row, session }: { row: Row; session: Session }) {
+function MissingFact({ row, session, onSend, onAnswered }: EditorProps) {
   const [reply, setReply] = useState("");
+  const [saving, save] = useBusy();
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    void session.tell(row.field.ref, reply);
+    onSend();
+    onAnswered();
+    void save(() => session.tell(row.field.ref, reply));
   };
   return (
     <form className="editor" onSubmit={submit}>
@@ -115,7 +128,7 @@ function MissingFact({ row, session }: { row: Row; session: Session }) {
         onChange={(event) => setReply(event.target.value)}
       />
       <div className="actions">
-        <Button type="submit" look="primary" disabled={reply.trim() === ""}>
+        <Button type="submit" look="primary" disabled={reply.trim() === ""} busy={saving}>
           Save and write
         </Button>
         <ShowButton row={row} session={session} />
@@ -126,24 +139,25 @@ function MissingFact({ row, session }: { row: Row; session: Session }) {
 
 function ShowButton({ row, session }: { row: Row; session: Session }) {
   return (
-    <Button look="quiet" onClick={() => void session.reveal(row.field.ref)}>
+    <Button look="quiet" icon="target" onClick={() => void session.reveal(row.field.ref)}>
       Show on page
     </Button>
   );
 }
 
 /** One field, opened: what it holds, where that came from, and everything you can do about it. */
-export function RowEditor({ row, session }: { row: Row; session: Session }) {
+export function RowEditor({ row, session, onSend, onAnswered }: EditorProps) {
   const { field, status, note, basis, key, from } = row;
   const [values, setValues] = useState(() => startingValues(row));
   const [remember, setRemember] = useState(row.topic !== "consent");
   const [error, setError] = useState<string | null>(null);
   const [wish, setWish] = useState("");
+  const [filling, fill] = useBusy();
   // An open box and "Remember this" already say that the profile has no answer yet.
   const plain = status === "ask" && key !== null && row.topic !== null && !isSensitive(row.topic);
   const written = field.kind === "longtext" || from === "written" || status === "held";
 
-  if (status === "missing") return <MissingFact row={row} session={session} />;
+  if (status === "missing") return <MissingFact {...{ row, session, onSend, onAnswered }} />;
   if (field.kind === "file") {
     return (
       <div className="editor">
@@ -155,8 +169,13 @@ export function RowEditor({ row, session }: { row: Row; session: Session }) {
     );
   }
 
-  const send = (answer: string[]) =>
-    void session.answer(field.ref, answer, remember && key !== null).then(setError);
+  const send = (answer: string[]) => {
+    onSend();
+    void fill(() => session.answer(field.ref, answer, remember && key !== null)).then((wrong) => {
+      setError(wrong);
+      if (wrong === null) onAnswered();
+    });
+  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
     send(field.kind === "check" ? ["yes"] : values);
@@ -174,7 +193,7 @@ export function RowEditor({ row, session }: { row: Row; session: Session }) {
         </Check>
       )}
       <div className="actions">
-        <Button type="submit" look="primary">
+        <Button type="submit" look="primary" busy={filling}>
           {field.kind === "check" ? "Tick it" : status === "filled" ? "Update it" : "Fill it in"}
         </Button>
         <ShowButton row={row} session={session} />
