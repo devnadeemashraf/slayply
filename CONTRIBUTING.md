@@ -7,6 +7,7 @@ Thanks for helping. Slayply handles people's resumes and fills forms in their na
 - **It never submits.** No change may press submit, next or sign-in, or touch a captcha.
 - **It acts only on a click**, and only on that tab.
 - **It does not make things up.** Do not weaken the checks in `packages/core/src/grounding.ts` or `write.ts`.
+- **Every written answer keeps its shape** and uses only typed characters. See [ADR-0026](docs/adr/0026-answers-have-a-shape.md).
 - **Personal answers and contact details never reach a prompt.**
 - **No server, accounts or analytics.**
 
@@ -44,6 +45,10 @@ If you change a prompt, run `pnpm quality` with your own key and paste the resul
 
 Most sites need no code of their own. Copy the smallest piece of the form's markup that fails into a page in `apps/extension/e2e/forms/`, with made-up text, and add a test in `agent.test.ts`. Then fix the general rule if you can. Please do not submit test applications to real employers.
 
+### Adding a dependency
+
+It needs a permissive licence (MIT, ISC, BSD, Apache-2.0). If its code ends up in the extension, add it to `BUNDLED` in `apps/extension/licences.ts`, so its licence ships too. A test fails if you forget.
+
 ## Style
 
 - Biome formats and lints: `pnpm run fmt` and `pnpm run lint`.
@@ -57,6 +62,6 @@ Most sites need no code of their own. Copy the smallest piece of the form's mark
 
 ## Problems
 
-Open an issue for bugs and ideas. For a security problem, follow [`SECURITY.md`](SECURITY.md). Never include an API key or a real application in an issue.
+[Open an issue](https://github.com/devnadeemashraf/slayply/issues/new/choose) for bugs and ideas. For a security problem, follow [`SECURITY.md`](SECURITY.md). Never include an API key or a real application in an issue.
 
-Your work is released under the [MIT licence](LICENSE).
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md). Your work is released under the [MIT licence](LICENSE).

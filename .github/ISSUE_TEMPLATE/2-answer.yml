@@ -1,0 +1,40 @@
+name: An answer was wrong or weak
+description: It made something up, missed the question, or did not sound like a person.
+title: "Answer: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not include your API key, your resume or your real answers. Change names and numbers, and keep the shape of the problem.
+  - type: input
+    id: question
+    attributes:
+      label: The question on the form
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What was wrong
+      options:
+        - It claimed something that is not in my profile
+        - It did not answer the question
+        - It repeated my resume
+        - It did not sound like a person
+        - It was held back or sent back to me for no good reason
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: answer
+    attributes:
+      label: The answer, or the part that was wrong, with personal details changed
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: AI provider, model and Slayply version
+      placeholder: Gemini, the recommended model, Slayply 2.0.0
+    validations:
+      required: true

@@ -1,6 +1,15 @@
 {
   "name": "slayply",
-  "version": "0.1.0",
+  "version": "2.0.0",
+  "description": "A Chrome extension that fills in a job application in one click, with answers written from your own facts. You press submit.",
+  "license": "MIT",
+  "author": "Nadeem Ashraf",
+  "homepage": "https://slayply-site.onrender.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devnadeemashraf/slayply.git"
+  },
+  "bugs": "https://github.com/devnadeemashraf/slayply/issues",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.30.1",

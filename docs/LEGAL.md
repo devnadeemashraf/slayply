@@ -4,7 +4,7 @@ Written by the project, not by a lawyer. Have a lawyer review it before shipping
 
 ## Licence
 
-Slayply is released under the [MIT licence](../LICENSE). Dependencies must use a permissive licence (MIT, ISC, BSD, Apache-2.0). GPL and AGPL code is not accepted. The typefaces, Lilita One and Figtree, ship under the SIL Open Font License, with its texts in `packages/ui/src/fonts/`.
+Slayply is released under the [MIT licence](../LICENSE). Dependencies must use a permissive licence (MIT, ISC, BSD, Apache-2.0). GPL and AGPL code is not accepted. The licence texts of everything built into the extension ship with it as `licences.txt`. The typefaces, Lilita One and Figtree, ship under the SIL Open Font License, with its texts in `packages/ui/src/fonts/`.
 
 ## Websites' terms
 

@@ -15,7 +15,7 @@
 3. After any change to a prompt, run `pnpm quality` with a real key. It costs money. Read the answers as well as the result.
 4. If the panel changed, run `pnpm run showcase`, look at the pictures and commit them.
 5. Load the build in your own Chrome and fill in one live form. Do not submit it.
-6. Merge to `main`, then tag the commit: `git tag v<version>` and `git push origin v<version>`. The release workflow runs the checks again and publishes the zip with its checksum.
+6. Merge to `main` (the pre-push hook sends contributors through a pull request; the maintainer can push a release with `git push --no-verify`), then tag the commit: `git tag v<version>` and `git push origin v<version>`. The release workflow runs the checks again and publishes the zip with its checksum.
 7. Download the published zip, check its SHA-256 and load it once.
 
 ## The website

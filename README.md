@@ -9,6 +9,7 @@
 A Chrome extension that reads a job application, writes an answer to each question from your own facts, and fills the form in. It runs on your own Claude, OpenAI or Gemini key.
 
 [![CI](https://github.com/devnadeemashraf/slayply/actions/workflows/ci.yml/badge.svg)](https://github.com/devnadeemashraf/slayply/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/devnadeemashraf/slayply)](https://github.com/devnadeemashraf/slayply/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [Website](https://slayply-site.onrender.com) · [Install](#install) · [How it works](#how-it-works) · [What has been tested](#what-has-been-tested) · [Architecture](docs/ARCHITECTURE.md) · [Case study](docs/CASE_STUDY.md)
@@ -30,7 +31,8 @@ Slayply learns about you once. After that, each form takes one click and a read-
 - **Learns about you.** It reads your resume and asks what roles, level, locations and ways of working you want.
 - **Scores the job.** One number says how well your profile matches, with the requirements you meet and miss.
 - **Fills the form.** Contact details, resume, drop-downs, dates and the questions you have answered before.
-- **Writes the rest.** Each open question gets an answer built from your facts, checked, and rewritten until it passes. Every answer lists the facts it used.
+- **Writes the rest.** Each open question gets a short answer built from your facts: the point in the first sentence, then the proof. It is checked and rewritten until it passes, and it lists the facts it used. **Go deeper** adds detail when you want it.
+- **Sounds like you.** Cover letters and "why us?" answers use what you say you enjoy, believe and are known for, so they add to your resume and do not repeat it. No long dashes, curly quotes or emoji.
 - **Asks when it does not know.** If a question needs something you never told it, it asks you once and remembers.
 - **Never submits.** It never presses submit and never touches a captcha.
 
@@ -81,7 +83,7 @@ There is no Slayply server. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) has t
 | LinkedIn Easy Apply | A copy of its form. Off until you switch it on, because LinkedIn's terms forbid it |
 | Other career sites | A general filler. No field failed on live Breezy and Teamtailor forms; expect gaps elsewhere |
 
-**Not yet proven:** the AI side has been tested against scripted replies only. No live run with a real key has been recorded for version 2. If you try it, please [say how it went](https://github.com/devnadeemashraf/slayply/issues/new), and never paste your key into an issue.
+**Not yet proven:** automated tests use scripted AI replies, and the graded run against real models has not been recorded for version 2. It has had little use with real keys so far. If you try it, please [say how it went](https://github.com/devnadeemashraf/slayply/issues/new/choose), and never paste your key into an issue.
 
 ## Privacy
 
@@ -119,6 +121,10 @@ Load `apps/extension/.output/chrome-mv3` as an unpacked extension.
 
 `pnpm run check` runs everything CI does except the browser tests, and `pnpm run test:e2e` runs those. [`CONTRIBUTING.md`](CONTRIBUTING.md) has the rest.
 
+## Contributing
+
+Bug reports, forms that do not fill and ideas are all welcome: [open an issue](https://github.com/devnadeemashraf/slayply/issues/new/choose). To change the code, start with [`CONTRIBUTING.md`](CONTRIBUTING.md). Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md). Report security problems [privately](SECURITY.md).
+
 ## Disclaimer
 
 Slayply is free, open-source software under the MIT licence, provided **as is**, without warranty of any kind. You use it at your own risk.
@@ -132,4 +138,4 @@ Slayply is free, open-source software under the MIT licence, provided **as is**,
 
 ## License
 
-[MIT](LICENSE) © 2026 Nadeem Ashraf
+[MIT](LICENSE) © 2026 Nadeem Ashraf. The licences of the code and typefaces it includes ship inside the extension as `licences.txt`.

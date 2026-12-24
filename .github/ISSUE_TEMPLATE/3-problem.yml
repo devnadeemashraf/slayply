@@ -1,0 +1,23 @@
+name: Something else is broken
+description: A crash, an error message, or a screen that does not work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not include your API key, your resume or your real answers.
+  - type: textarea
+    id: what
+    attributes:
+      label: What you did, what you expected, and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: The error message, word for word
+  - type: input
+    id: version
+    attributes:
+      label: Slayply version, Chrome version, operating system and AI provider
+    validations:
+      required: true

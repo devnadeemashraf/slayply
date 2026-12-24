@@ -1,0 +1,22 @@
+name: An idea
+description: Something that would make applying easier.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is hard today
+      description: The problem first. There may be more than one way to solve it.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Slayply's fixed rules
+      options:
+        - label: This does not need Slayply to press submit, get past a captcha, act without a click, or run a server.
+          required: true

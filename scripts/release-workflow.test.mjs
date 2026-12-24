@@ -42,6 +42,16 @@ test("only the publish job can write; install scripts and tests run read-only", 
   assert.doesNotMatch(publishJob, /pnpm/);
 });
 
+test("every action is pinned to a commit, so a moved tag cannot change what runs", () => {
+  const ci = fs.readFileSync(`${root}.github/workflows/ci.yml`, "utf8");
+  const uses = [...`${workflow}\n${ci}`.matchAll(/uses: (\S+)(.*)/g)];
+  assert.ok(uses.length > 0);
+  for (const [, action, note] of uses) {
+    assert.match(action, /@[0-9a-f]{40}$/, action);
+    assert.match(note, /^ # v\d/, `${action} names its version`);
+  }
+});
+
 test("release notes exist for the version the extension declares", () => {
   const { version } = JSON.parse(fs.readFileSync(`${root}apps/extension/package.json`, "utf8"));
   assert.ok(fs.existsSync(`${root}docs/RELEASE_NOTES_v${version}.md`), `v${version}`);

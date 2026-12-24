@@ -1,9 +1,15 @@
 import { defineConfig } from "wxt";
+import { licences } from "./licences";
 import { EXTENSION_KEY } from "./src/extension-id";
 import { OPTIONAL_HOSTS } from "./src/hosts";
 
 export default defineConfig({
   srcDir: "src",
+  hooks: {
+    "build:publicAssets": (_, files) => {
+      files.push({ relativeDest: "licences.txt", contents: licences() });
+    },
+  },
   manifest: {
     name: "Slayply",
     key: EXTENSION_KEY,

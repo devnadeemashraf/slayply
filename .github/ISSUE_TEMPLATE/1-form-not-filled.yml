@@ -1,7 +1,11 @@
 name: A form was not filled correctly
 description: A field was missed, filled wrongly, or refused by the page.
-labels: [form]
+title: "Form: "
+labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: Please do not include your API key, your resume or your real answers.
   - type: input
     id: site
     attributes:
@@ -18,8 +22,6 @@ body:
     id: version
     attributes:
       label: Slayply version and Chrome version
+      placeholder: Slayply 2.0.0, Chrome 150
     validations:
       required: true
-  - type: markdown
-    attributes:
-      value: Please do not include your API key, your resume or your answers.
