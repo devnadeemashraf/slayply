@@ -39,7 +39,7 @@ describe("Slots", () => {
     ["refused", { required: true }, "needs you", "slot-need"],
     ["refused", {}, "left blank", "slot-blank"],
     ["blank", {}, "left blank", "slot-blank"],
-    ["cleared", {}, "left blank", "slot-blank"],
+    ["cleared", {}, "taken off", "slot-cleared"],
   ] as const)("a field that is %s %j says %s", (status, field, words, look) => {
     const html = render(<Slots rows={[row("a", { status }, field)]} onPick={() => undefined} />);
     expect(html).toContain(`aria-label="Field a, ${words}"`);

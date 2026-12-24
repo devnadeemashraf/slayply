@@ -77,13 +77,19 @@ test("pages load only the site's own scripts and no third-party resources", () =
   for (const page of pages) {
     // Structured data is read by search engines and never run.
     const html = read(page).replace(/<script type="application\/ld\+json">.*?<\/script>/, "");
-    assert.doesNotMatch(html, /<script(?! src="(?:release|album)\.js" defer><\/script>)/i, page);
+    assert.doesNotMatch(
+      html,
+      /<script(?! src="(?:release|album|page)\.js" defer><\/script>)/i,
+      page,
+    );
     for (const [tag, target] of html.matchAll(/<[^>]*?(?:href|src)="(https?:[^"]+)"/gi)) {
       const isOwnAddress = tag.includes('rel="canonical"') && target === addressOf(page);
       assert.ok(isOwnAddress || target.startsWith(REPO_URL), `${page}: ${target}`);
     }
   }
-  assert.doesNotMatch(read("album.js"), /innerHTML|insertAdjacentHTML|eval\(|fetch\(/);
+  for (const script of ["album.js", "page.js"]) {
+    assert.doesNotMatch(read(script), /innerHTML|insertAdjacentHTML|eval\(|fetch\(/, script);
+  }
 });
 
 test("every page has its own title, description and address for search engines", () => {
@@ -210,6 +216,8 @@ test("the disclaimer covers affiliation, accuracy, costs and liability", () => {
 test("the film never plays by itself, and says its AI replies are scripted", () => {
   const html = read("index.html").replace(/\s+/g, " ");
   assert.doesNotMatch(html, /<video[^>]*\sautoplay/);
+  // Without the script the browser's own controls are the only way to play it.
+  assert.equal([...html.matchAll(/<video[^>]*\scontrols/g)].length, 2);
   assert.match(html, /replies are scripted for the film/);
 });
 

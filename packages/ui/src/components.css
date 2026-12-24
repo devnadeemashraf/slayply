@@ -612,6 +612,11 @@ legend:not(.unseen) + .sl-segments-row {
   color: var(--held);
 }
 
+/* Taken off the page again: an empty place that keeps its number. */
+.slot-cleared {
+  color: var(--page-muted);
+}
+
 .slot-blank {
   border-style: solid;
   border-width: 1px;

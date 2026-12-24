@@ -17,7 +17,7 @@ updated: 2026-12-24
               <a href="#film">Watch it work</a>
             </p>
             <p class="fine">
-              Open source, no account. It runs on your own Claude, OpenAI or Gemini key, so you pay the
+              For Chrome on a computer. Open source, no account. It runs on your own Claude, OpenAI or Gemini key, so you pay the
               AI provider for what you use and nothing on top.
             </p>
           </div>
@@ -43,8 +43,12 @@ updated: 2026-12-24
         </section>
         <figure class="wide film" id="film">
           <h2>Watch it cook</h2>
-          <video class="film-window" src="media/demo.webm" poster="media/demo.webp" width="1280" height="800" controls muted loop playsinline preload="none" aria-label="Slayply filling in a job application: contact details, resume and two written answers go in, and five questions are left for the person."></video>
-          <video class="film-panel" src="media/demo-panel.webm" poster="media/demo-panel.webp" width="760" height="1432" controls muted loop playsinline preload="none" aria-label="Slayply's panel while it fills in a job application: its slots fill up field by field, and five questions are left for the person."></video>
+          <div class="reel film-window">
+            <video src="media/demo.webm" poster="media/demo.webp" width="1280" height="800" controls muted loop playsinline preload="none" aria-label="Slayply filling in a job application: contact details, resume and two written answers go in, and five questions are left for the person."></video>
+          </div>
+          <div class="reel film-panel">
+            <video src="media/demo-panel.webm" poster="media/demo-panel.webp" width="760" height="1432" controls muted loop playsinline preload="none" aria-label="Slayply's panel while it fills in a job application: its slots fill up field by field, and five questions are left for the person."></video>
+          </div>
           <figcaption>
             The real extension on a made-up application. The AI's replies are scripted for the film.
           </figcaption>
@@ -77,8 +81,8 @@ updated: 2026-12-24
       <div class="tour" id="how">
         <section class="band sky">
           <div class="wide row-pair">
+            <h2>One click, start to finish</h2>
             <div class="words">
-              <h2>One click, start to finish</h2>
               <h3 class="does">It learns you once</h3>
               <p>
                 Drop in your resume. Slayply reads your jobs, projects, education and skills, then asks
@@ -88,7 +92,9 @@ updated: 2026-12-24
                 It only fills gaps. Anything you typed yourself stays the way you typed it.
               </p>
             </div>
-            <img class="photo" src="media/panel-profile.webp" width="760" height="1400" loading="lazy" decoding="async" alt="Slayply's Profile screen: the resume, saved answers, 13 facts to write from, and pages for who you are and what you've done." />
+            <div class="photo">
+              <img src="media/panel-profile.webp" width="760" height="1400" loading="lazy" decoding="async" alt="Slayply's Profile screen: the resume, saved answers, 13 facts to write from, and pages for who you are and what you've done." />
+            </div>
           </div>
         </section>
 
@@ -104,7 +110,9 @@ updated: 2026-12-24
               At least you know before you write a word.
             </p>
           </div>
-          <img class="photo" src="media/panel-match.webp" width="760" height="1280" loading="lazy" decoding="async" alt="A match of 81 out of 100, with the requirements the person meets, partly meets, and does not have in their profile." />
+          <div class="photo">
+            <img src="media/panel-match.webp" width="760" height="1280" loading="lazy" decoding="async" alt="A match of 81 out of 100, with the requirements the person meets, partly meets, and does not have in their profile." />
+          </div>
         </section>
 
         <section class="band sun">
@@ -120,8 +128,14 @@ updated: 2026-12-24
                 for claims your facts don't support, and for lines you could send to any company. What
                 fails gets rewritten. What still fails comes to you, not into the form.
               </p>
+              <p class="fine">
+                Straight up: the writing has been tested against scripted AI replies, not yet with a real key.
+                <a href="supported-sites.html#proof">What's proven so far</a>
+              </p>
             </div>
-            <img class="photo" src="media/panel-answer.webp" width="760" height="1686" loading="lazy" decoding="async" alt="An answer to why the person wants to work at the company, with the five facts from their resume it was written from listed underneath." />
+            <div class="photo">
+              <img src="media/panel-answer.webp" width="760" height="1686" loading="lazy" decoding="async" alt="An answer to why the person wants to work at the company, with the five facts from their resume it was written from listed underneath." />
+            </div>
           </div>
         </section>
 
@@ -137,7 +151,9 @@ updated: 2026-12-24
               from an answer you saved, and never sends them to the AI.
             </p>
           </div>
-          <img class="photo" src="media/panel-need.webp" width="760" height="1480" loading="lazy" decoding="async" alt="Ten of 15 fields are in and four need the person. The panel asks whether they have used Kafka, where and what for." />
+          <div class="photo">
+            <img src="media/panel-need.webp" width="760" height="1480" loading="lazy" decoding="async" alt="Ten of 15 fields are in and four need the person. The panel asks whether they have used Kafka, where and what for." />
+          </div>
         </section>
 
         <section class="band sky">
@@ -150,7 +166,9 @@ updated: 2026-12-24
                 exactly what you said.
               </p>
             </div>
-            <img class="photo" src="media/panel-jobs.webp" width="760" height="1240" loading="lazy" decoding="async" alt="The Jobs screen: five saved applications, each with its status and match score." />
+            <div class="photo">
+              <img src="media/panel-jobs.webp" width="760" height="1240" loading="lazy" decoding="async" alt="The Jobs screen: five saved applications, each with its status and match score." />
+            </div>
           </div>
         </section>
       </div>
@@ -305,9 +323,9 @@ updated: 2026-12-24
           <details class="ask">
             <summary>Which AI should I pick?</summary>
             <p>
-              Claude, OpenAI and Gemini all work, and Slayply picks a sensible model for you. A free Gemini
-              key gets you started, but Google may use what you send on it to improve its products, so use a
-              paid key for real applications.
+              You can use a Claude, OpenAI or Gemini key, and Slayply suggests a model for each. Go with one you
+              already have. Google may use what you send on a free Gemini key to improve its products, so use
+              a paid one for real applications.
             </p>
           </details>
         </div>

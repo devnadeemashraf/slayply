@@ -4,6 +4,7 @@ import {
   type FillValue,
   type FormField,
   type JobRead,
+  type JobStatus,
   type Person,
 } from "@slayply/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -132,7 +133,9 @@ function setup(
     remember: vi.fn(async () => undefined),
     learn: vi.fn(async (_fact: string) => undefined),
     saveJob: vi.fn(async (_id: string, _draft: JobDraft) => undefined),
-    markApplied: vi.fn(async (_id: string) => undefined),
+    setJobStatus: vi.fn(
+      async (_id: string, _status: JobStatus): Promise<JobStatus | null> => "saved",
+    ),
     memory: options.memory ?? new Map(),
   } satisfies SessionDeps;
   const session = createSession(deps);
@@ -210,10 +213,20 @@ describe("one click", () => {
   });
 
   it("marks the job as applied only when the person says so", async () => {
-    expect(run.deps.markApplied).not.toHaveBeenCalled();
+    expect(run.deps.setJobStatus).not.toHaveBeenCalled();
     await run.session.submitted();
-    expect(run.deps.markApplied).toHaveBeenCalledWith(run.deps.saveJob.mock.calls[0]?.[0]);
+    const id = run.deps.saveJob.mock.calls[0]?.[0];
+    expect(run.deps.setJobStatus).toHaveBeenCalledWith(id, "applied");
     expect(run.session.getState().submitted).toBe(true);
+  });
+
+  it("puts the job back as it was when it was not submitted after all", async () => {
+    run.deps.setJobStatus.mockResolvedValueOnce("interviewing");
+    await run.session.submitted();
+    await run.session.notSubmitted();
+    expect(run.deps.setJobStatus).toHaveBeenLastCalledWith(expect.anything(), "interviewing");
+    expect(run.session.getState().submitted).toBe(false);
+    expect(run.row("0:1")?.status).toBe("filled");
   });
 
   it("undoes on the page and puts the same values back without asking the AI", async () => {

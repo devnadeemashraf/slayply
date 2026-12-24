@@ -149,13 +149,13 @@ function render(layout, name, page) {
   };
   return layout
     .replace(/\{\{(\w+)\}\}/g, (_, key) => fill[key])
-    .replace(`<a href="${name}">`, `<a href="${name}" aria-current="page">`);
+    .replaceAll(`<a href="${name}">`, `<a href="${name}" aria-current="page">`);
 }
 
 /**
  * Writes the hand-written pages to dist/ inside one shared layout, with the side panel's own styles
  * and fonts beside them, so the site and the extension share one design. No bundler: the site is
- * plain HTML, CSS and two small scripts.
+ * plain HTML, CSS and three small scripts.
  */
 export function buildSite(srcDir = path.join(root, "src"), outDir = path.join(root, "dist")) {
   fs.rmSync(outDir, { recursive: true, force: true });

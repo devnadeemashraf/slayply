@@ -72,7 +72,7 @@ describe("from install to a submitted application", () => {
   it("undoes and refills without asking the AI again", async () => {
     const { panel } = run;
     const asked = run.claude.requests.length;
-    await panel.getByRole("button", { name: "Undo" }).click();
+    await panel.getByRole("button", { name: "Take answers off" }).click();
     await expect.poll(() => value("why")).toBe("");
     await panel.getByRole("button", { name: "Fill it again" }).click();
     await expect.poll(() => value("why")).toContain("Postgres");
@@ -82,6 +82,9 @@ describe("from install to a submitted application", () => {
   it("keeps the job, and marks it as applied when the person says so", async () => {
     const { panel, job } = run;
     expect(await job.evaluate(() => "submitted" in window)).toBe(false);
+    await panel.getByRole("button", { name: "I hit submit" }).click();
+    await panel.getByText("Marked as applied. Proud of you.").waitFor();
+    await panel.getByRole("button", { name: "Not sent yet" }).click();
     await panel.getByRole("button", { name: "I hit submit" }).click();
     await panel.getByText("Marked as applied. Proud of you.").waitFor();
     await panel.getByRole("tab", { name: "Jobs" }).click();

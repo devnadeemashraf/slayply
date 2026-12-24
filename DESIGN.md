@@ -316,7 +316,7 @@ The panel is one column. The green cover holds four tabs in one row, down to 360
 
 The site has two widths: 1180px for content and 1360px for the open spread. The spread is two equal pages with a soft fold between them. Sections are 56 to 104px apart, and coloured bands run edge to edge.
 
-At 940px and below, the top bar keeps only the name and the button. At 860px and below, the spread, states and closing sections become one column and the fold goes away. At 640px and below, the film shows the panel alone and each picture sits under its words. Tables scroll inside their own box, never the page.
+At 800px and below, the links in the top bar fold into a menu. At 860px and below, the spread, states and closing sections become one column and the fold goes away. At 640px and below, the film shows the panel alone and each picture sits under its words. Tables scroll inside their own box, never the page.
 
 ## Elevation & Depth
 
@@ -349,6 +349,7 @@ Dashed lines mean a place waiting for something. Stickers have a solid white bor
 - **In:** a sticker sitting in its slot.
 - **Needs you:** a dashed box with its number, on the orange ground.
 - **Left blank:** a thin solid box with a short dash.
+- **Taken off:** an empty dashed box that keeps its number, on the plain page.
 
 ## Components
 
@@ -386,7 +387,7 @@ Flat and solid, with bold Figtree.
 
 - **Tabs:** four dividers on the green cover, each an icon and a word. The current one is sky blue and runs into the head of its page. On Apply, the number of fields that need the person takes the icon's place. Arrow keys move between tabs.
 - **Screens inside a tab:** a list line with an arrow opens one. It slides in 12px, takes the focus, and has a back button. Escape also goes back. The list keeps its place underneath.
-- **Site:** a green bar that stays at the top, with the name, four links and one yellow button. The underline appears on hover and marks the current page.
+- **Site:** a green bar that stays at the top, with the name, four links and one yellow button. The underline appears on hover and marks the current page. At 800px and below the links fold into a menu.
 
 ### Feedback
 
@@ -396,14 +397,14 @@ Nothing the person starts is ever silent.
 - **Working line:** for anything that waits on the AI. It says what is happening in plain words, counts the seconds, and has a way to cancel.
 - **Filling a form:** the foot becomes a status bar with the current step, a progress bar, the time and Stop.
 - **Reading a page or stored data:** empty slots or grey lines the size of what is coming, so nothing jumps.
-- **Done:** a tick line beside what was done, or a short dark toast under the tabs when the thing itself is gone from the screen.
+- **Done:** a tick line beside what was done, or a short dark toast at the bottom, above the foot, when the thing itself is gone from the screen. Choosing another tab clears it.
 - **Saving by itself:** "Saving", then "Saved", next to the title.
 - **Icons:** one set, drawn as 2px strokes in `icon.tsx`. An icon never stands alone without a name for screen readers.
 
 ### Rows
 
 - **Style:** a slot, a bold label and the answer, divided by hairlines. Short answers share one line. Long answers stop at three lines until opened.
-- **Groups:** "Need you", "Written for you", "Already had these" and "Left blank", in that order. Only "Need you" has a coloured ground.
+- **Groups:** "Need you", "Written for you", "Already had these", "Taken off" and "Left blank", in that order. Only "Need you" has a coloured ground.
 
 ### Notices and problems
 
@@ -412,7 +413,7 @@ Nothing the person starts is ever silent.
 
 ### Framed media
 
-- **Style:** film and screenshots on the site get a white border (5 to 10px), 18px corners and the sticker shade. A picture may tilt 1.5 degrees. The film stays straight.
+- **Style:** film and screenshots on the site get a white border (5 to 10px), 18px corners and the sticker shade. A picture may tilt 1.5 degrees. The film stays straight, never starts by itself, and has one button that covers it: "Play the film", then "Pause" on hover or focus.
 
 ## Do's and Don'ts
 

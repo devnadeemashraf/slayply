@@ -22,11 +22,6 @@ function MatchDetails({ match }: { match: JobMatch }) {
   ];
   return (
     <>
-      {match.dealbreakers.length > 0 && (
-        <p>
-          <strong>Dealbreaker alert:</strong> {match.dealbreakers.join(", ")}
-        </p>
-      )}
       {lists
         .filter(({ needs }) => needs.length > 0)
         .map(({ title, needs }) => (
@@ -61,15 +56,22 @@ function JobHeader({ state }: { state: ApplyState }) {
       <h1>{job?.title || page?.title || "This application"}</h1>
       {where && <p>{where}</p>}
       {match ? (
-        <More
-          summary={
-            <>
-              <strong>{BANDS[match.band]}</strong> <span>{match.score} of 100</span>
-            </>
-          }
-        >
-          <MatchDetails match={match} />
-        </More>
+        <>
+          <More
+            summary={
+              <span className="match">
+                {BANDS[match.band]} <span className="match-score">{match.score} of 100</span>
+              </span>
+            }
+          >
+            <MatchDetails match={match} />
+          </More>
+          {match.dealbreakers.length > 0 && (
+            <p>
+              <strong>Dealbreaker alert:</strong> {match.dealbreakers.join(", ")}
+            </p>
+          )}
+        </>
       ) : (
         phase === "working" && (
           <p className="job-wait">
@@ -148,16 +150,18 @@ function Rows({ state, session }: { state: ApplyState; session: Session }) {
   const open = picked === undefined ? first : picked;
 
   const rest = rows.filter((row) => !needsPerson(row));
-  const written = ({ from, status }: Row) => from === "written" || status === "writing";
-  const blank = ({ status }: Row) => /^(blank|cleared|refused)$/.test(status);
+  const off = ({ status }: Row) => status === "cleared";
+  const written = (row: Row) => !off(row) && (row.from === "written" || row.status === "writing");
+  const blank = ({ status }: Row) => /^(blank|refused)$/.test(status);
   const groups = [
     { title: "Need you", rows: held, quiet: false },
     { title: "Written for you", rows: rest.filter(written), quiet: false },
     {
       title: "Already had these",
-      rows: rest.filter((row) => !written(row) && !blank(row)),
+      rows: rest.filter((row) => !written(row) && !blank(row) && !off(row)),
       quiet: true,
     },
+    { title: "Taken off", rows: rest.filter(off), quiet: true },
     {
       title: "Left blank",
       rows: rest.filter((row) => blank(row) && !written(row)),
@@ -282,6 +286,25 @@ function Foot({ state, session }: { state: ApplyState; session: Session }) {
       </footer>
     );
   }
+  // A job post that was only scored has nothing to take off or to submit.
+  if (rows.length === 0) return null;
+  if (submitted) {
+    return (
+      <footer className="foot">
+        <p role="status">
+          Marked as applied. Proud of you.{" "}
+          {jobId && (
+            <button type="button" className="link" onClick={() => go("jobs", jobId)}>
+              See it in Jobs
+            </button>
+          )}
+        </p>
+        <Button look="quiet" busy={marking} onClick={() => void mark(session.notSubmitted)}>
+          Not sent yet
+        </Button>
+      </footer>
+    );
+  }
   const cleared = rows.some(({ status }) => status === "cleared");
   const filled = rows.some(({ status, from }) => status === "filled" && from !== "page");
   return (
@@ -300,27 +323,16 @@ function Foot({ state, session }: { state: ApplyState; session: Session }) {
             )
           }
         >
-          Undo
+          Take answers off
         </Button>
       )}
-      {submitted ? (
-        <p role="status">
-          Marked as applied. Proud of you.{" "}
-          {jobId && (
-            <button type="button" className="link" onClick={() => go("jobs", jobId)}>
-              See it in Jobs
-            </button>
-          )}
-        </p>
-      ) : (
-        <Button
-          look={rows.some(needsPerson) ? undefined : "primary"}
-          busy={marking}
-          onClick={() => void mark(session.submitted)}
-        >
-          I hit submit
-        </Button>
-      )}
+      <Button
+        look={cleared || rows.some(needsPerson) ? undefined : "primary"}
+        busy={marking}
+        onClick={() => void mark(session.submitted)}
+      >
+        I hit submit
+      </Button>
     </footer>
   );
 }

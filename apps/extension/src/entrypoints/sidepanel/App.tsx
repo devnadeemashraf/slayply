@@ -27,7 +27,7 @@ import {
   type Services,
   useStored,
 } from "../../panel/services.js";
-import { ToastProvider } from "../../panel/toast.js";
+import { ToastProvider, useClearToast } from "../../panel/toast.js";
 
 const TABS: { id: TabId; label: string; icon: IconName }[] = [
   { id: "apply", label: "Apply", icon: "apply" },
@@ -64,9 +64,10 @@ function sessionFor(services: Services, memory: JobMemory, tabId: number) {
       await services.jobs.save(id, draft);
       dataChanged();
     },
-    async markApplied(id) {
-      await services.jobs.setStatus(id, "applied");
+    async setJobStatus(id, status) {
+      const before = await services.jobs.setStatus(id, status);
       dataChanged();
+      return before;
     },
   });
 }
@@ -83,6 +84,7 @@ function useNeeded(session: Session | null): number {
 
 function Main({ services }: { services: Services }) {
   const { tab, go } = useNav();
+  const clearToast = useClearToast();
   const [memory] = useState<JobMemory>(() => new Map());
   const create = useCallback(
     (tabId: number) => sessionFor(services, memory, tabId),
@@ -99,7 +101,15 @@ function Main({ services }: { services: Services }) {
   return (
     <>
       <nav className="shell" aria-label="Slayply">
-        <Tabs label="Slayply" tabs={tabs} active={tab} onSelect={(id) => go(id)} />
+        <Tabs
+          label="Slayply"
+          tabs={tabs}
+          active={tab}
+          onSelect={(id) => {
+            clearToast();
+            go(id);
+          }}
+        />
       </nav>
       <main>
         <TabPanel id="apply" active={tab === "apply"}>

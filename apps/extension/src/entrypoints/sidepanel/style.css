@@ -437,12 +437,17 @@ code {
 .toasts {
   position: fixed;
   z-index: 3;
-  top: 56px;
   right: var(--space-4);
+  bottom: var(--space-4);
   left: var(--space-4);
   display: grid;
   justify-items: center;
   pointer-events: none;
+}
+
+/* Above the foot of the screen in front, when it has one. */
+#root:has(.foot:not([hidden] *)) .toasts {
+  bottom: 74px;
 }
 
 .toast {
@@ -454,13 +459,13 @@ code {
   background: var(--ink);
   color: var(--bg);
   font-weight: 700;
-  animation: drop-in var(--dur-base) var(--ease-out);
+  animation: rise var(--dur-base) var(--ease-out);
 }
 
-@keyframes drop-in {
+@keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(8px);
   }
 }
 
@@ -563,6 +568,14 @@ code {
 .job {
   gap: var(--space-1);
   padding-block: var(--space-4) 0;
+}
+
+.match {
+  font: 400 var(--fs-lg) / 1.2 var(--font-loud);
+}
+
+.match-score {
+  color: var(--page-muted);
 }
 
 .job-wait {

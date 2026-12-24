@@ -30,7 +30,7 @@ function ReaderStatus() {
 }
 
 /** Pick or drop a PDF: it is saved on the device, then read into the profile. */
-export function ResumePicker({ children }: { children: string }) {
+export function ResumePicker({ again }: { again: boolean }) {
   const { services } = usePanel();
   const { busy } = useResumeReader();
   const input = useRef<HTMLInputElement>(null);
@@ -38,6 +38,7 @@ export function ResumePicker({ children }: { children: string }) {
   const add = (file: File | undefined) => {
     if (file) void resumeReader.add(workOf(services), file);
   };
+  if (busy) return <ReaderStatus />;
   return (
     <div className="stack">
       {/* biome-ignore lint/a11y/noStaticElementInteractions: dropping is an extra; the button does the same */}
@@ -56,8 +57,8 @@ export function ResumePicker({ children }: { children: string }) {
         }}
       >
         <Icon name="file" size={28} />
-        <Button look="primary" busy={busy !== null} onClick={() => input.current?.click()}>
-          {children}
+        <Button look={again ? undefined : "primary"} onClick={() => input.current?.click()}>
+          {again ? "Add another resume" : "Add resume"}
         </Button>
         <p className="aside">Or drop it here. A PDF with text you can select.</p>
         <input
@@ -172,9 +173,7 @@ export function ResumesScreen({ onBack }: { onBack: () => void }) {
             ))}
           </ul>
         )}
-        {data && (
-          <ResumePicker>{data.length > 0 ? "Add another resume" : "Add resume"}</ResumePicker>
-        )}
+        {data && <ResumePicker again={data.length > 0} />}
       </section>
     </Screen>
   );

@@ -5,6 +5,7 @@ import {
   type FormField,
   type JobInfo,
   type JobMatch,
+  type JobStatus,
   LIMITS,
   type Person,
   runApplication,
@@ -90,7 +91,8 @@ export type SessionDeps = {
   remember(answer: Omit<SavedAnswer, "updatedAt">): Promise<void>;
   learn(fact: string): Promise<void>;
   saveJob(id: string, draft: JobDraft): Promise<void>;
-  markApplied(id: string): Promise<void>;
+  /** Returns the status the job had before. */
+  setJobStatus(id: string, status: JobStatus): Promise<JobStatus | null>;
   /** What was read and written for each job while the panel is open. Shared between tabs. */
   memory: JobMemory;
 };
@@ -159,6 +161,7 @@ export function createSession(deps: SessionDeps) {
   let page: Page | null = null;
   let scan: TabScan | null = null;
   let controller: AbortController | null = null;
+  let statusBefore: JobStatus | null = null;
   let facts = new Map<string, string>();
   // The page can work one list at a time, so fields are filled one after another.
   let filling: Promise<unknown> = Promise.resolve();
@@ -553,8 +556,19 @@ export function createSession(deps: SessionDeps) {
       if (!scan) return;
       try {
         const id = await jobId(scan.key);
-        await deps.markApplied(id);
+        statusBefore = await deps.setJobStatus(id, "applied");
         set({ submitted: true, jobId: id });
+      } catch (error) {
+        fail(error);
+      }
+    },
+
+    /** Takes back a "submitted" pressed too early. What is on the page stays there. */
+    async notSubmitted(): Promise<void> {
+      if (!state.submitted || !state.jobId) return;
+      try {
+        await deps.setJobStatus(state.jobId, statusBefore ?? "saved");
+        set({ submitted: false });
       } catch (error) {
         fail(error);
       }

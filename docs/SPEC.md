@@ -35,7 +35,7 @@ Each field gets exactly one outcome:
 | Left blank | It is optional and there is nothing true worth adding |
 
 - An answer you give can be remembered for the next form. Right to work, sponsorship and pay are remembered for each country, because the true answer changes.
-- Undo takes everything Slayply filled off the page again.
+- "Take answers off" removes everything Slayply filled from the page again.
 - Later pages of the same application reuse the job that was already read.
 
 ### The match score

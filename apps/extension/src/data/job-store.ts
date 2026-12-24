@@ -18,13 +18,15 @@ export type JobDraft = Omit<JobRecord, "id" | "status" | "savedAt" | "updatedAt"
  * updates it. A record that no longer matches the schema is skipped when listing.
  */
 export function createJobStore(dbPromise: Promise<IDBPDatabase>) {
-  async function patch(id: string, change: Partial<JobRecord>): Promise<void> {
+  /** Returns the record as it was, or `null` if there is none to change. */
+  async function patch(id: string, change: Partial<JobRecord>): Promise<JobRecord | null> {
     const tx = (await dbPromise).transaction(JOBS_STORE, "readwrite");
     const existing = jobRecordSchema.safeParse(await tx.store.get(id));
     if (existing.success) {
       await tx.store.put({ ...existing.data, ...change, updatedAt: new Date().toISOString() });
     }
     await tx.done;
+    return existing.success ? existing.data : null;
   }
 
   return {
@@ -76,12 +78,15 @@ export function createJobStore(dbPromise: Promise<IDBPDatabase>) {
       await tx.done;
     },
 
-    async setStatus(id: string, status: JobStatus): Promise<void> {
+    /** Returns the status it had before, so a change can be taken back. */
+    async setStatus(id: string, status: JobStatus): Promise<JobStatus | null> {
       if (!JOB_STATUSES.includes(status)) throw new Error("That status is not valid.");
-      await patch(id, { status });
+      return (await patch(id, { status }))?.status ?? null;
     },
 
-    setNotes: (id: string, notes: string) => patch(id, { notes: notes.slice(0, 5000) }),
+    async setNotes(id: string, notes: string): Promise<void> {
+      await patch(id, { notes: notes.slice(0, 5000) });
+    },
 
     async remove(id: string): Promise<void> {
       const db = await dbPromise;

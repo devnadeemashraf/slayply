@@ -3,7 +3,7 @@ import { type KeyboardEvent, useRef, useState } from "react";
 import { needsPerson, type Row } from "./session.js";
 
 /** What a slot in the album can be. The shape says it; the colour only adds where it came from. */
-type SlotState = "in" | "waiting" | "writing" | "need" | "blank";
+type SlotState = "in" | "waiting" | "writing" | "need" | "blank" | "cleared";
 
 const MEANING: Record<SlotState, string> = {
   in: "filled",
@@ -11,11 +11,12 @@ const MEANING: Record<SlotState, string> = {
   writing: "being written",
   need: "needs you",
   blank: "left blank",
+  cleared: "taken off",
 };
 
 function stateOf(row: Row): SlotState {
   if (row.status === "filled") return "in";
-  if (row.status === "writing" || row.status === "waiting") return row.status;
+  if (/^(writing|waiting|cleared)$/.test(row.status)) return row.status as SlotState;
   return needsPerson(row) ? "need" : "blank";
 }
 
@@ -28,7 +29,7 @@ function Slot({ row, number }: { row: Row; number: number }) {
       {(state === "in" || state === "waiting" || state === "writing") && (
         <span className={`sticker from-${from}`}>{number}</span>
       )}
-      {state === "need" && number}
+      {(state === "need" || state === "cleared") && number}
     </span>
   );
 }

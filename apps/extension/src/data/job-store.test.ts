@@ -81,7 +81,7 @@ describe("job store (IndexedDB)", () => {
 
   it("setStatus on a missing job does nothing", async () => {
     const store = createJobStore(freshDb());
-    await expect(store.setStatus("nope", "applied")).resolves.toBeUndefined();
+    await expect(store.setStatus("nope", "applied")).resolves.toBeNull();
     expect(await store.list()).toEqual([]);
   });
 

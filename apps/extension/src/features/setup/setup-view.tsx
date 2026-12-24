@@ -243,7 +243,10 @@ export function SetupView() {
           </Button>
         }
       >
-        <ResumePicker>{data.resume ? "Add another resume" : "Add resume"}</ResumePicker>
+        <ResumePicker again={data.resume} />
+        {reader.busy && (
+          <p className="aside">This fills in the next step, so hang on, or cancel to skip it.</p>
+        )}
         {reader.found && <p>Check it all in Profile whenever.</p>}
       </Step>
     );
