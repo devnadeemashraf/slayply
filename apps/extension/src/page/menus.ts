@@ -23,11 +23,15 @@ function optionsFor(menu: HTMLElement): HTMLElement[] {
           ...root.querySelectorAll('[role="listbox"]'),
         ]);
   return lists
-    .filter((list) => !isHidden(list) && !list.closest(".iti"))
+    .filter(
+      (list) => !isHidden(list) && !list.closest('.iti,[inert],[hidden],[aria-hidden="true"]'),
+    )
     .flatMap((list) => [...list.querySelectorAll<HTMLElement>('[role="option"]')])
     .filter(
       (option) =>
         !isHidden(option) &&
+        option.getClientRects().length > 0 &&
+        !option.matches('a[href],button:not([type="button"]),[aria-hidden="true"]') &&
         option.getAttribute("aria-disabled") !== "true" &&
         textOf(option) !== "",
     );
@@ -65,8 +69,24 @@ async function close(menu: HTMLElement): Promise<void> {
 
 /** Opens the list, reads it and closes it again. Empty when options only appear while typing. */
 export async function readMenu(menu: HTMLElement): Promise<string[]> {
-  const options = (await open(menu, 500)).map(textOf);
-  await close(menu);
+  let options: string[] = [];
+  try {
+    options = (await open(menu, 650)).map(textOf);
+    // Some lists render a first batch while the remaining choices load.
+    if (options.length) {
+      let changed = Date.now();
+      await until(() => {
+        const current = optionsFor(menu).map(textOf);
+        if (current.join("\n") !== options.join("\n")) {
+          changed = Date.now();
+          options = current;
+        }
+        return Date.now() - changed >= 120 && !menu.matches('[aria-busy="true"]') ? true : null;
+      }, 800);
+    }
+  } finally {
+    await close(menu);
+  }
   // A list that is searched by typing opens on suggestions or categories, not on its options.
   if (menu.dataset.uxiWidgetType === "selectinput") return [];
   return [...new Set(options)].filter((option) => !isPlaceholder(option)).slice(0, 400);

@@ -1,4 +1,5 @@
 import { readText, rootsOf } from "./dom.js";
+import { parseJobPosting } from "./job-facts.js";
 
 /** The job as its site publishes it, for application pages that do not show the description. */
 export type RemoteJob = { text: string; jsonLd: string[]; title: string; location: string };
@@ -20,6 +21,8 @@ const parse = (html: string): Document => new DOMParser().parseFromString(html, 
 
 function htmlText(html: string): string {
   const doc = parse(html);
+  for (const node of doc.querySelectorAll("script,style,template,noscript,form,[contenteditable]"))
+    node.remove();
   for (const br of doc.querySelectorAll("br, p, li, h1, h2, h3, h4, div")) br.append("\n");
   return (doc.body.textContent ?? "")
     .replace(/[ \t]+/g, " ")
@@ -112,9 +115,66 @@ function workdayJob(url: URL): { tenant: string; site: string; path: string } | 
   return match?.[1] && match[2] && tenant ? { tenant, site: match[1], path: match[2] } : null;
 }
 
+function linkedinId(url: URL): string | null {
+  if (!/(^|\.)linkedin\.com$/.test(url.hostname)) return null;
+  const id =
+    /^\/jobs\/view\/(?:[^/]+-)?(\d+)(?:\/|$)/.exec(url.pathname)?.[1] ??
+    url.searchParams.get("currentJobId");
+  return id && /^\d+$/.test(id) ? id : null;
+}
+
+/** Only a posting section is job context. A dialog, feed or sign-in response never is. */
+function linkedinText(doc: Document, jsonLd: string[]): string {
+  const description = string(parseJobPosting(jsonLd)?.description);
+  if (description) return htmlText(description).slice(0, MAX_TEXT);
+  for (const root of rootsOf(doc)) {
+    const box = root.querySelector(
+      "#job-details, .jobs-description__content, .jobs-description, .show-more-less-html__markup",
+    );
+    if (box && !box.closest('form,[role="dialog"]'))
+      return readText(box, (el) => el.matches('form,[role="dialog"]')).slice(0, MAX_TEXT);
+    const heading = [...root.querySelectorAll('h1,h2,h3,h4,[role="heading"]')].find(
+      (el) =>
+        /^about the job$/i.test(el.textContent?.trim() ?? "") &&
+        !el.closest('form,[role="dialog"]'),
+    );
+    if (!heading) continue;
+    const parts: string[] = [];
+    let sibling = heading.nextElementSibling ?? heading.parentElement?.nextElementSibling;
+    while (
+      sibling &&
+      !sibling.matches('h1,h2,h3,[role="heading"],section,aside,form,[role="dialog"]')
+    ) {
+      parts.push(readText(sibling, (el) => el.matches('form,[role="dialog"],aside,nav')));
+      sibling = sibling.nextElementSibling;
+    }
+    if (parts.length) return parts.join("\n").slice(0, MAX_TEXT);
+  }
+  return "";
+}
+
+async function readLinkedIn(response: Response): Promise<RemoteJob> {
+  const doc = parse(await response.text());
+  const jsonLd = structuredData(doc);
+  return { text: linkedinText(doc, jsonLd), title: doc.title, location: "", jsonLd };
+}
+
 export function jobSourceFor(href: string): JobSource | null {
   const url = new URL(href);
   const { hostname, origin, pathname } = url;
+  const id = linkedinId(url);
+  if (
+    id &&
+    url.protocol === "https:" &&
+    pathname.startsWith("/jobs/") &&
+    pathname !== "/jobs/view/" + id + "/"
+  ) {
+    return {
+      url: origin + "/jobs/view/" + id + "/",
+      credentials: "same-origin",
+      read: readLinkedIn,
+    };
+  }
   if (/^jobs\.(eu\.)?lever\.co$/.test(hostname) && /\/apply\/?$/.test(pathname)) {
     return {
       url: origin + pathname.replace(/\/apply\/?$/, ""),
@@ -173,14 +233,14 @@ export function jobKey(href: string): string {
   const workday = workdayJob(url);
   if (workday) return `workday/${workday.tenant}/${workday.site}/${workday.path}`;
   if (/(^|\.)linkedin\.com$/.test(url.hostname)) {
-    const id = /\/jobs\/view\/(?:.*-)?(\d+)/.exec(url.pathname)?.[1];
-    const job = id ?? url.searchParams.get("currentJobId");
+    const job = linkedinId(url);
     if (job) return `linkedin/${job}`;
   }
   const path = url.pathname
-    .replace(/\/(apply|application|applyManually|autofillWithResume)(\/.*)?$/, "")
+    .replace(/\/(?:step|page)[/-]\d+\/?$/i, "")
+    .replace(/\/(apply|application|applyManually|autofillWithResume)\/?$/, "")
     .replace(/\/$/, "");
-  const id = ["gh_jid", "jobId", "job_id", "jid", "id"]
+  const id = ["gh_jid", "jobId", "job_id", "jid", "id", "requisitionId", "postingId", "vacancyId"]
     .map((name) => url.searchParams.get(name))
     .find(Boolean);
   return `${url.hostname}${path}${id ? `?${id}` : ""}`;
@@ -191,10 +251,18 @@ export async function readRemoteJob(source: JobSource): Promise<RemoteJob | null
   try {
     const response = await fetch(source.url, {
       credentials: source.credentials,
-      headers: source.read === readPage ? {} : { accept: "application/json" },
+      ...(source.read === readLinkedIn
+        ? { redirect: "error" as const, referrerPolicy: "no-referrer" as const }
+        : {}),
+      headers:
+        source.read === readPage || source.read === readLinkedIn
+          ? {}
+          : { accept: "application/json" },
       signal: AbortSignal.timeout(8000),
     });
-    return response.ok ? await source.read(response) : null;
+    if (!response.ok) return null;
+    const job = await source.read(response);
+    return source.read === readLinkedIn && !job.text.trim() ? null : job;
   } catch {
     // The page still works without its description; the panel says that it could not be read.
     return null;
@@ -213,16 +281,18 @@ const JOB_BOX = '#job-details, .jobs-description, [data-automation-id="jobPostin
 
 /** The words of the page itself, without its navigation and without the form. */
 export function pageText(doc: Document): string {
+  if (/(^|\.)linkedin\.com$/.test(doc.location.hostname))
+    return linkedinText(doc, structuredData(doc));
+  const description = string(parseJobPosting(structuredData(doc))?.description);
+  if (description) return htmlText(description).slice(0, MAX_TEXT);
   const box = rootsOf(doc)
     .map((root) => root.querySelector(JOB_BOX))
     .find((element) => element !== null);
   const own = box ? readText(box) : "";
-  if (own.length >= 100 || /(^|\.)linkedin\.com$/.test(doc.location.hostname))
-    return own.slice(0, MAX_TEXT);
+  if (own.length >= 100) return own.slice(0, MAX_TEXT);
   const skip = (element: Element): boolean =>
     /^(NAV|HEADER|FOOTER|ASIDE)$/.test(element.tagName) ||
     /^(navigation|banner|contentinfo|dialog)$/.test(element.getAttribute("role") ?? "");
   const body = readText(doc.body, (element) => skip(element) || element.tagName === "FORM");
-  const text = body.length >= 200 ? body : readText(doc.body, skip);
-  return text.slice(0, MAX_TEXT);
+  return body.slice(0, MAX_TEXT);
 }

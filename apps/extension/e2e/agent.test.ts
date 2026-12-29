@@ -18,6 +18,7 @@ afterAll(() => browser?.close());
 async function openForm(
   name: string,
   url = "https://jobs.example.com/acme/1",
+  posting?: string,
 ): Promise<{
   page: Page;
   scan: FrameScan;
@@ -28,7 +29,10 @@ async function openForm(
   await page.route("**/*", (route) =>
     route.fulfill({
       contentType: "text/html",
-      body: readFileSync(new URL(`./forms/${name}.html`, import.meta.url)),
+      body:
+        posting && route.request().url() === "https://www.linkedin.com/jobs/view/42/"
+          ? posting
+          : readFileSync(new URL(`./forms/${name}.html`, import.meta.url)),
     }),
   );
   await page.goto(url);
@@ -59,6 +63,88 @@ const text = (value: string): FillValue => ({ type: "text", text: value });
 const choose = (...options: string[]): FillValue => ({ type: "choose", options });
 
 describe.concurrent("reading a form", () => {
+  it("does not use an application or a rich draft as job text", async () => {
+    const { page, scan } = await openForm("no-posting");
+    expect(scan.text).not.toContain("Private draft");
+    expect(scan.text).not.toContain("Personal details");
+    expect(scan.fields.map((f) => f.help).join(" ")).not.toContain("Private draft");
+    await page.close();
+  });
+  it("keeps work history cards read-only and recognizes them without a form", async () => {
+    const { page, scan } = await openForm("work-card", "https://www.linkedin.com/jobs/view/42/");
+    expect(scan.fields).toEqual([]);
+    expect(scan.historyCard).toBe(true);
+    expect(scan.text).not.toContain("Private draft");
+    expect(await page.locator("body").getAttribute("data-edited")).toBeNull();
+    await page.close();
+  });
+  it("keeps nested editors, custom checkboxes and asynchronous options scoped to the top dialog", async () => {
+    const { page, scan, field, fill } = await openForm("popup");
+    expect(scan.fields.map((f) => f.label)).toEqual([
+      "Tools you use",
+      "Preferred stack",
+      "Why work here?",
+      "Preferred schedule",
+    ]);
+    expect(field("Tools").options).toEqual(["Go", "Rust"]);
+    expect(await fill("Tools", choose("Rust"))).toBe(true);
+    expect(field("Preferred stack").options).toEqual(["Node", "Java"]);
+    expect(await fill("Preferred schedule", choose("Evenings"))).toBe(false);
+    await page.locator("label[for=story]").evaluate((el) => {
+      el.textContent = "What did you build?";
+    });
+    expect(await fill("Why work", text("Stale answer"))).toBe(false);
+    expect(await page.locator("#story").inputValue()).toBe("");
+    await page.close();
+  });
+  it("reads structured descriptions from a separate posting without reading application data", async () => {
+    const { page, scan } = await openForm(
+      "steps",
+      "https://www.linkedin.com/jobs/view/42/apply/",
+      '<script type="application/ld+json">' +
+        JSON.stringify({
+          "@graph": [
+            {
+              "@type": "JobPosting",
+              description: "<p>" + "Maintain databases. ".repeat(16) + "</p>",
+            },
+          ],
+        }) +
+        "</script><form>Private draft</form>",
+    );
+    expect(scan.text).toContain("Maintain databases.");
+    expect(scan.text).not.toContain("Private draft");
+    await page.close();
+  });
+  it("recovers a separate posting on direct apply and refuses writes into a new step", async () => {
+    const { page, scan, fill } = await openForm(
+      "steps",
+      "https://www.linkedin.com/jobs/view/42/apply/?trackingId=test",
+      "<title>Engineer | Example | LinkedIn</title><h2>About the job</h2><div><ul><li>" +
+        "Own billing reliability. ".repeat(14) +
+        "</li></ul></div><h2>More jobs</h2><p>Other company</p>",
+    );
+    expect(scan.title).toBe("Engineer | Example | LinkedIn");
+    expect(scan.text).toContain("Own billing reliability");
+    expect(scan.text).not.toContain("Other company");
+    expect(
+      await page.evaluate(() => performance.getEntriesByType("resource").length),
+    ).toBeGreaterThan(0);
+    await page.locator("progress").evaluate((el) => el.setAttribute("value", "3"));
+    expect(await fill("Cover letter", text("Out of date"))).toBe(false);
+    await page.close();
+  });
+  it("reads complete labels and accessible rich editors on other sites", async () => {
+    const { page, field, fill } = await openForm("editors");
+    expect(field("Describe a failure").label).toBe(
+      "Describe a failure. How did you measure recovery?",
+    );
+    expect(field("How do you test").kind).toBe("longtext");
+    expect(field("Describe your approach").kind).toBe("longtext");
+    expect(await fill("How do you test", text("Check migrations."))).toBe(true);
+    expect(await page.locator("[contenteditable]").innerText()).toBe("Check migrations.");
+    await page.close();
+  });
   it("keeps Easy Apply questions and all their selectable answers inside the active modal", async () => {
     const { page, scan, field, fill } = await openForm(
       "easy-apply",

@@ -395,6 +395,12 @@ function Stuck({ state, session }: { state: ApplyState; session: Session }) {
       fill,
     );
   }
+  if (state.problem === "history")
+    return show(
+      "Work experience",
+      "These details are read-only. Use the pencil to edit a role, then fill this step.",
+      <Button onClick={() => void session.start()}>Fill this step</Button>,
+    );
   if (state.problem === "not-a-form") {
     return show(
       "No form here",
@@ -441,12 +447,9 @@ function Reading({ since }: { since: number }) {
 
 export function ApplyView({
   session,
-  moved,
   home,
 }: {
   session: Session;
-  /** The tab has gone to another page since the form was filled. */
-  moved: boolean;
   /** Shown when there is no application on the go. */
   home: ReactNode;
 }) {
@@ -461,10 +464,12 @@ export function ApplyView({
     <div className="screen">
       <div className="body">
         <JobHeader state={state} />
-        {moved && phase === "done" && (
+        {phase === "done" && !state.submitted && (
           <div className="notice">
-            <p>This tab moved on to another page.</p>
-            <Button onClick={() => void session.start()}>Fill the new page</Button>
+            {state.moved && <p>The page changed. Check the current step before filling.</p>}
+            <Button icon="refresh" onClick={() => void session.start()}>
+              Fill this step
+            </Button>
           </div>
         )}
         {error && (

@@ -42,6 +42,7 @@ function DataScreen({ onBack }: { onBack: () => void }) {
       setIncoming(null);
       const result = await importBackup(services.db, await chosen.text());
       if (!result.ok) throw new Error(result.message);
+      await chrome.storage.session.clear();
       setDone(`Restored ${result.resumes} resumes and ${result.jobs} jobs.`);
     });
   };
@@ -107,7 +108,12 @@ function DataScreen({ onBack }: { onBack: () => void }) {
             disabled={busy}
             onConfirm={() =>
               void wiping
-                .run(() => wipeLocalData(services.db, services.settings))
+                .run(async () => {
+                  await Promise.all([
+                    wipeLocalData(services.db, services.settings),
+                    chrome.storage.session.clear(),
+                  ]);
+                })
                 .then((ok) => {
                   if (!ok) return;
                   go("settings");

@@ -4,6 +4,7 @@ import { connect } from "../../ai/ask.js";
 import { explainFailure, explainWait, isFixedInSettings } from "../../ai/provider.js";
 import type { Settings } from "../../data/settings.js";
 import { ApplyView } from "../../features/apply/apply-view.js";
+import { postingKey } from "../../features/apply/click.js";
 import {
   createSession,
   type JobMemory,
@@ -41,6 +42,11 @@ function sessionFor(services: Services, memory: JobMemory, tabId: number) {
   let provider: Settings["provider"] = "anthropic";
   return createSession({
     memory,
+    async restorePosting() {
+      const key = postingKey(tabId);
+      return (await chrome.storage.session.get(key))[key];
+    },
+    savePosting: (posting) => chrome.storage.session.set({ [postingKey(tabId)]: posting }),
     openPage: async () => openTab(tabId, await services.settings.load()),
     loadPerson: () => loadPerson(services),
     async connect(signal, onWait) {
@@ -90,7 +96,7 @@ function Main({ services }: { services: Services }) {
     (tabId: number) => sessionFor(services, memory, tabId),
     [services, memory],
   );
-  const { session, moved } = useTabSession(create, () => {
+  const session = useTabSession(create, () => {
     if (tab !== "apply") go("apply");
   });
   const needed = useNeeded(session);
@@ -113,11 +119,7 @@ function Main({ services }: { services: Services }) {
       </nav>
       <main>
         <TabPanel id="apply" active={tab === "apply"}>
-          {session ? (
-            <ApplyView session={session} moved={moved} home={<HomeView />} />
-          ) : (
-            <Skeleton />
-          )}
+          {session ? <ApplyView session={session} home={<HomeView />} /> : <Skeleton />}
         </TabPanel>
         <TabPanel id="jobs" active={tab === "jobs"}>
           <JobsView />

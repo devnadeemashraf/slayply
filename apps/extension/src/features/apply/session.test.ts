@@ -329,6 +329,83 @@ describe("answers that need the person", () => {
 });
 
 describe("the page", () => {
+  it("ignores an invalid posting snapshot when reopening the panel", async () => {
+    const run = setup();
+    const session = createSession({
+      ...run.deps,
+      restorePosting: async () => ({ key: scan().key, text: 42, posting: {} }),
+    });
+    await session.start();
+    expect(run.asked).toContain("job");
+  });
+  it("routes requests for the posting away from candidate facts even if a partial posting was found", async () => {
+    const letter = field("0:8", "Cover letter", { kind: "longtext" });
+    const run = setup({
+      scans: [scan({ fields: [letter] })],
+      drafts: [
+        {
+          answer: "",
+          missing: "Could you share the job description so I can tailor the cover letter?",
+        },
+      ],
+    });
+    await run.session.start();
+    expect(run.row(letter.ref)?.needsPosting).toBe(true);
+    await run.session.tell(letter.ref, "Updated posting");
+    expect(run.deps.learn).not.toHaveBeenCalled();
+    expect(run.deps.saveJob.mock.calls.at(-1)?.[1].jd).toBe("Updated posting");
+  });
+  it("asks for unreadable questions and classifies a supplied personal label before calling the writer", async () => {
+    const unknown = field("0:8", "Unlabelled field", { missingLabel: true });
+    const run = setup({ scans: [scan({ fields: [unknown] })] });
+    await run.session.start();
+    expect(run.row(unknown.ref)).toMatchObject({ status: "missing", needsQuestion: true });
+    await run.session.tell(unknown.ref, "Nationality");
+    expect(run.row(unknown.ref)).toMatchObject({ topic: "nationality", status: "ask" });
+    expect(run.asked).not.toContain("answers");
+    expect(run.deps.learn).not.toHaveBeenCalled();
+  });
+  it("keeps the first posting through later steps and never fills a different step during follow-up", async () => {
+    const first = scan({ key: "linkedin/42", step: "2", fields: [NAME] });
+    const next = scan({
+      key: "linkedin/42",
+      step: "3",
+      text: "Form instructions. ".repeat(100),
+      fields: [EMAIL],
+    });
+    const run = setup({ scans: [first, next, next] });
+    await run.session.start();
+    expect(run.row(EMAIL.ref)).toBeUndefined();
+    await run.session.start();
+    expect(run.row(EMAIL.ref)?.status).toBe("filled");
+    expect(run.asked.filter((name) => name === "job")).toHaveLength(1);
+    expect(run.deps.saveJob.mock.calls.at(-1)?.[1].jd).toBe(first.text);
+    expect(run.page.scan).toHaveBeenLastCalledWith({ fieldsOnly: true });
+  });
+  it("uses a pasted posting only for this job and never teaches it as a candidate fact", async () => {
+    const letter = field("0:8", "Cover letter", { kind: "longtext" });
+    const run = setup({ scans: [scan({ key: "linkedin/42", text: "", fields: [letter] })] });
+    await run.session.start();
+    expect(run.asked).toEqual([]);
+    expect(run.row(letter.ref)).toMatchObject({ status: "missing", needsPosting: true });
+    await run.session.tell(letter.ref, scan().text);
+    expect(run.deps.learn).not.toHaveBeenCalled();
+    expect(run.row(letter.ref)?.status).toBe("filled");
+    expect(run.deps.saveJob.mock.calls.at(-1)?.[1].jd).toBe(scan().text);
+  });
+  it("retains a posting read before the form opens without spending an AI call", async () => {
+    const memory: JobMemory = new Map();
+    const post = setup({
+      memory,
+      scans: [scan({ key: "linkedin/42", isForm: false, fields: [] })],
+    });
+    await post.session.start();
+    expect(post.asked).toEqual([]);
+    const run = setup({ memory, scans: [scan({ key: "linkedin/42", text: "", fields: [WHY] })] });
+    await run.session.start();
+    expect(run.asked).toContain("job");
+    expect(run.deps.saveJob.mock.calls[0]?.[1].jd).toBe(scan().text);
+  });
   it("fills questions that appear after an earlier answer", async () => {
     const more = field("0:9", "First name");
     const run = setup({ scans: [scan(), scan({ fields: [...FORM, more] })] });

@@ -41,6 +41,14 @@ describe("jobSourceFor", () => {
 });
 
 describe("jobKey", () => {
+  it("keeps the job identifier when it follows an apply path", () => {
+    expect(jobKey("https://careers.example/apply/123/step/1")).not.toBe(
+      jobKey("https://careers.example/apply/456/step/1"),
+    );
+    expect(jobKey("https://careers.example/apply/123/step/1")).toBe(
+      jobKey("https://careers.example/apply/123/step/2"),
+    );
+  });
   it.each([
     ["https://jobs.lever.co/acme/9f", "https://jobs.lever.co/acme/9f/apply"],
     [

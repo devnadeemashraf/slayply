@@ -53,7 +53,7 @@ function nearbyText(widget: Widget, others: readonly Element[]): string {
   const start = widget.type === "options" || widget.type === "date" ? [widget.element] : [];
   for (const parent of [...start, ...ancestors(widget.element, 7)]) {
     const crowded = others.some((element) => parent.contains(element) && !parts.includes(element));
-    if (crowded) {
+    if (crowded || parent.matches('form, [role="dialog"],dialog,.jobs-easy-apply-modal')) {
       const before: string[] = [];
       for (
         let el = below.previousElementSibling;
@@ -61,6 +61,7 @@ function nearbyText(widget: Widget, others: readonly Element[]): string {
         el = el.previousElementSibling
       ) {
         if (others.some((element) => el?.contains(element))) break;
+        if (el.matches('header,progress,[role="progressbar"],[role="alert"]')) break;
         const text = meaningful(readText(el, own));
         if (text) before.unshift(text);
       }
@@ -77,7 +78,9 @@ function nearbyText(widget: Widget, others: readonly Element[]): string {
 function containerOf(widget: Widget, others: readonly Element[]): Element {
   const parts = partsOf(widget);
   let best: Element = widget.element;
-  const modal = widget.element.closest(".jobs-easy-apply-modal, .jobs-easy-apply-content");
+  const modal = widget.element.closest(
+    '.jobs-easy-apply-modal, .jobs-easy-apply-content, [role="dialog"], dialog, form',
+  );
   for (const parent of ancestors(widget.element, 7)) {
     if (
       parent === modal ||
@@ -91,6 +94,7 @@ function containerOf(widget: Widget, others: readonly Element[]): Element {
 
 export type Description = {
   label: string;
+  missingLabel?: boolean;
   help: string;
   required: boolean;
   maxChars: number | null;
@@ -117,6 +121,11 @@ export function describe(widget: Widget, others: readonly Element[]): Descriptio
             .join(" "),
     () => element.getAttribute("aria-label") ?? "",
     () => nearbyText(widget, others),
+    () =>
+      byIds(element, element.getAttribute("aria-describedby"))
+        .filter((el) => !isError(el))
+        .map((el) => meaningful(readText(el)))
+        .join(" "),
     () => (element as HTMLInputElement).placeholder ?? "",
   ];
   let full = "";
@@ -133,11 +142,14 @@ export function describe(widget: Widget, others: readonly Element[]): Descriptio
     .filter((el) => !isError(el) && !/placeholder/.test(el.id))
     .map((el) => readText(el))
     .join("\n");
-  // Easy Apply wraps a single question over several lines in the same label.
+  // Keep explicit multiline prompts intact. Nearby prose can include separate instructions.
   const lines = full.split("\n").filter(Boolean);
-  const [first = "", ...rest] = element.closest(".jobs-easy-apply-modal, .jobs-easy-apply-content")
-    ? [lines.join(" ")]
-    : lines;
+  const [first = "", ...rest] =
+    element.closest(".jobs-easy-apply-modal, .jobs-easy-apply-content") ||
+    ((widget.type === "rich" || element.matches("textarea")) &&
+      (element.hasAttribute("aria-labelledby") || (element as HTMLTextAreaElement).labels?.length))
+      ? [lines.join(" ")]
+      : lines;
   const extra = [...rest, described, everything.replace(full, "")]
     .join("\n")
     .split("\n")
@@ -175,7 +187,8 @@ export function describe(widget: Widget, others: readonly Element[]): Descriptio
   );
 
   return {
-    label: label || input.name || element.id,
+    label: label || "Unlabelled field",
+    ...(!label ? { missingLabel: true } : {}),
     help: extra.slice(0, 1500),
     required,
     maxChars: limits.length > 0 ? Math.min(...limits) : null,

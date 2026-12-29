@@ -5,11 +5,12 @@ import {
   type FormField,
   isPlaceholder,
   matchOption,
+  MIN_JOB_TEXT,
   type PageScan,
   plain,
 } from "@slayply/core";
 import { ancestors, key, press, rootsOf, typeInto, until, wait } from "./dom.js";
-import { jobSourceFor, pageText, readRemoteJob, structuredData } from "./job-source.js";
+import { jobKey, jobSourceFor, pageText, readRemoteJob, structuredData } from "./job-source.js";
 import { describe, kindOf, partsOf } from "./labels.js";
 import { chooseInMenu, chosenIn, clearMenu, menuCanSearch, readMenu } from "./menus.js";
 import { formArea, type Stage, stageOf } from "./stage.js";
@@ -25,6 +26,8 @@ export type FrameScan = Omit<PageScan, "lockedFrames"> & {
   frames: string[];
   location: string;
   stage: Stage;
+  step?: string;
+  historyCard?: boolean;
 };
 export type FillFile = { name: string; type: string; base64: string };
 export type FillCommand = {
@@ -37,7 +40,8 @@ export type FillCommand = {
 /** `kept`: the person filled the field in meanwhile, so it was left alone. */
 export type FillResult = { ref: string; ok: boolean; kept?: true };
 
-type Known = { widget: Widget; label: string; kind: FieldKind };
+export type ScanOptions = { fieldsOnly?: boolean; reuseKey?: string };
+type Known = { step: string; widget: Widget; label: string; kind: FieldKind };
 
 const known = new Map<string, Known>();
 const refs = new WeakMap<Element, string>();
@@ -135,15 +139,35 @@ function isTheirs(widget: Widget, ref: string): boolean {
   );
 }
 
+/** Distinguish re-rendered controls from another modal or another page of the wizard. */
+function stepOf(area: Document | Element | null): string {
+  const progress = area?.querySelector('progress,[role="progressbar"],[aria-current="step"]');
+  const stage =
+    progress?.getAttribute("value") ??
+    progress?.getAttribute("aria-valuenow") ??
+    progress?.textContent?.trim() ??
+    "";
+  return [jobKey(location.href), area instanceof Element ? refFor(area) : "", stage].join("|");
+}
+
 function look(): { widget: Widget; ref: string; description: ReturnType<typeof describe> }[] {
   const area = formArea(document);
+  const step = stepOf(area);
   const widgets = area ? findWidgets(area) : [];
   const elements = widgets.flatMap(partsOf);
   return widgets.map((widget) => {
     const anchor = partsOf(widget)[0] ?? widget.element;
     const description = describe(widget, elements);
-    const ref = refFor(anchor);
-    known.set(ref, { widget, label: description.label, kind: kindOf(widget) });
+    let ref = refFor(anchor);
+    const prior = known.get(ref);
+    if (
+      prior &&
+      (prior.step !== step || prior.label !== description.label || prior.kind !== kindOf(widget))
+    ) {
+      refs.delete(anchor);
+      ref = refFor(anchor);
+    }
+    known.set(ref, { step, widget, label: description.label, kind: kindOf(widget) });
     return { widget, ref, description };
   });
 }
@@ -151,11 +175,15 @@ function look(): { widget: Widget; ref: string; description: ReturnType<typeof d
 /** Long enough for a form that is still being drawn, short enough for a page that has none. */
 const FORM_WAIT_MS = 2500;
 
-async function scan(): Promise<FrameScan> {
+async function scan(options: ScanOptions = {}): Promise<FrameScan> {
+  const url = location.href;
+  const skipJob = options.fieldsOnly || options.reuseKey === jobKey(url);
   await until(() => {
     const area = formArea(document);
     return area && findWidgets(area).length > 0 ? true : null;
   }, FORM_WAIT_MS);
+  const area = formArea(document);
+  const step = stepOf(area);
   const fields: FormField[] = [];
   for (const { widget, ref, description } of look()) {
     const filled = hasValue(widget);
@@ -177,14 +205,24 @@ async function scan(): Promise<FrameScan> {
     });
   }
 
-  const source = jobSourceFor(location.href);
+  const own = skipJob ? "" : pageText(document);
+  const source =
+    skipJob || (jobKey(url).startsWith("linkedin/") && own.trim().length >= MIN_JOB_TEXT)
+      ? null
+      : jobSourceFor(url);
   const remote = source ? await readRemoteJob(source) : null;
-  const own = pageText(document);
+  if (jobKey(url) !== jobKey(location.href) || stepOf(formArea(document)) !== step)
+    throw new Error("Application changed during scan");
   return {
-    url: location.href,
+    url,
+    step,
+    historyCard:
+      area instanceof Element &&
+      fields.length === 0 &&
+      !!area.querySelector('button[aria-label*="work experience" i]'),
     title: remote?.title || document.title,
-    text: remote && remote.text.length > 200 ? remote.text : own,
-    jsonLd: [...structuredData(document), ...(remote?.jsonLd ?? [])],
+    text: remote && remote.text.length >= MIN_JOB_TEXT ? remote.text : own,
+    jsonLd: skipJob ? [] : [...(remote?.jsonLd ?? []), ...structuredData(document)],
     siteName:
       document.querySelector<HTMLMetaElement>('meta[property="og:site_name"]')?.content.trim() ??
       "",
@@ -202,12 +240,23 @@ async function scan(): Promise<FrameScan> {
 /** The live widget behind a ref, found again by its question when the page has redrawn itself. */
 function resolve(ref: string): Widget | null {
   const entry = known.get(ref);
-  if (!entry) return null;
+  if (!entry || stepOf(formArea(document)) !== entry.step) return null;
   if (partsOf(entry.widget)[0]?.isConnected) {
     const area = formArea(document);
     if (!area) return null;
     if (area !== document && !rootsOf(area).some((root) => root.contains(entry.widget.element)))
       return null;
+    const anchor = partsOf(entry.widget)[0];
+    if (anchor && (refs.get(anchor) !== ref || anchor.closest("[hidden],[inert]"))) return null;
+    if (
+      anchor?.matches(
+        'textarea, input:not([type="checkbox"],[type="radio"],[type="file"]),[contenteditable]',
+      )
+    ) {
+      const others = findWidgets(area).flatMap(partsOf);
+      if (!others.includes(anchor) || describe(entry.widget, others).label !== entry.label)
+        return null;
+    }
     return entry.widget;
   }
   const again = look().filter(
@@ -215,6 +264,7 @@ function resolve(ref: string): Widget | null {
   );
   const only = again.length === 1 ? again[0] : undefined;
   if (!only) return null;
+  refs.set(partsOf(only.widget)[0] ?? only.widget.element, ref);
   known.set(ref, { ...entry, widget: only.widget });
   return only.widget;
 }
@@ -356,7 +406,9 @@ async function apply(widget: Widget, { value, file }: FillCommand): Promise<bool
     }
     widget.element.dispatchEvent(new Event("input", { bubbles: true }));
     leave(widget.element);
-    return true;
+    await wait(30);
+    const selected = [...widget.element.selectedOptions].map((option) => option.text.trim());
+    return wanted.every((name) => name !== null && selected.includes(name));
   }
   if (widget.type === "options") {
     const labels = widget.options.map(({ label }) => label);

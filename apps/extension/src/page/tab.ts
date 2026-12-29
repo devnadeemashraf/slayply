@@ -1,5 +1,5 @@
 import { type FillValue, type FormField, isApplicationForm } from "@slayply/core";
-import type { FillFile, FillResult, FrameScan } from "./agent.js";
+import type { FillFile, FillResult, FrameScan, ScanOptions } from "./agent.js";
 import { type JobFacts, jobFacts } from "./job-facts.js";
 import { jobKey } from "./job-source.js";
 
@@ -13,6 +13,8 @@ export type TabScan = {
   text: string;
   facts: JobFacts;
   fields: FormField[];
+  step?: string;
+  historyCard?: boolean;
   isForm: boolean;
   /** The site wants the person to sign in before it shows the form. */
   signIn: boolean;
@@ -29,7 +31,7 @@ export type FillOptions = {
 };
 
 export type Page = {
-  scan(): Promise<TabScan>;
+  scan(options?: ScanOptions): Promise<TabScan>;
   fill(ref: string, value: FillValue, options: FillOptions): Promise<FillOutcome>;
   undo(): Promise<string[]>;
   reveal(ref: string): Promise<void>;
@@ -72,6 +74,8 @@ export function joinFrames(frames: readonly FrameResult[]): TabScan {
   const open = new Set(withRefs.map(({ url }) => url));
   return {
     key: jobKey(main.url),
+    ...(main.step ? { step: main.frameId + ":" + main.step } : {}),
+    ...(main.historyCard ? { historyCard: true } : {}),
     url: top.url,
     title: main.title || top.title,
     text: longest.text,
@@ -97,12 +101,12 @@ export function openTab(tabId: number, options: { linkedin: boolean }): Page {
   };
 
   return {
-    async scan() {
+    async scan(scanOptions: ScanOptions = {}) {
       const { url } = await chrome.tabs.get(tabId);
       // Chrome only tells an extension the address of a tab it may read.
       if (!url || !/^https?:/.test(url)) throw new PageError("no-access");
       if (isLinkedIn(url) && !options.linkedin) throw new PageError("linkedin");
-      const target = { tabId, allFrames: true };
+      const target = isLinkedIn(url) ? { tabId, frameIds: [0] } : { tabId, allFrames: true };
       try {
         await chrome.scripting.executeScript({ target, files: ["/page-agent.js"] });
       } catch {
@@ -111,7 +115,8 @@ export function openTab(tabId: number, options: { linkedin: boolean }): Page {
       }
       const results = await chrome.scripting.executeScript({
         target,
-        func: () => globalThis.slayplyAgent?.scan() ?? null,
+        func: (opts) => globalThis.slayplyAgent?.scan(opts) ?? null,
+        args: [scanOptions],
       });
       return joinFrames(
         results.flatMap(({ frameId, result }) =>

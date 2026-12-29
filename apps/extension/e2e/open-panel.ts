@@ -16,7 +16,7 @@ export type Panel = {
   claude: ReturnType<typeof fakeClaude>;
   gemini: ReturnType<typeof fakeGemini>;
   /** What a click on the toolbar icon does, which automation cannot perform itself. */
-  clickIcon(): Promise<void>;
+  clickIcon(url?: string): Promise<void>;
   close(): Promise<void>;
 };
 
@@ -33,6 +33,7 @@ export async function openPanel(options: { delayMs?: number } = {}): Promise<Pan
   manifest.host_permissions = [
     "http://127.0.0.1/*",
     "https://jobs.example.com/*",
+    "https://www.linkedin.com/*",
     "https://api.anthropic.com/*",
     "https://generativelanguage.googleapis.com/*",
   ];
@@ -74,14 +75,14 @@ export async function openPanel(options: { delayMs?: number } = {}): Promise<Pan
     job,
     claude,
     gemini,
-    async clickIcon() {
+    async clickIcon(target = JOB_URL) {
       await panel.evaluate(async (url) => {
         const [tab] = await chrome.tabs.query({ url });
         if (tab?.id === undefined) throw new Error("The job tab is not open");
         await chrome.storage.session.set({
           "slayply:click": { tabId: tab.id, windowId: tab.windowId, at: Date.now() },
         });
-      }, JOB_URL);
+      }, target);
     },
     async close() {
       await context.close();

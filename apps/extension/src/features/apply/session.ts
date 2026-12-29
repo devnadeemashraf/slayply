@@ -7,11 +7,13 @@ import {
   type JobMatch,
   type JobStatus,
   LIMITS,
+  MIN_JOB_TEXT,
   type Person,
   runApplication,
   type SavedAnswer,
   type Step,
   type Topic,
+  topicOf,
   valueFor,
   type WriteInput,
   type Written,
@@ -26,6 +28,7 @@ import {
   type PageProblem,
   type TabScan,
 } from "../../page/tab.js";
+import { postingSchema } from "./posting.js";
 
 export type RowStatus =
   /** Not decided yet. */
@@ -58,12 +61,15 @@ export type Row = {
   key: string | null;
   /** The facts a written answer rests on, in the person's words. */
   basis: string[];
+  needsPosting?: boolean;
+  needsQuestion?: boolean;
 };
 
 export type ApplyState = {
+  moved?: boolean;
   phase: "idle" | "reading" | "working" | "done";
   /** Why there is no form to show. */
-  problem: PageProblem | "locked" | "sign-in" | "not-a-form" | null;
+  problem: PageProblem | "history" | "locked" | "sign-in" | "not-a-form" | null;
   lockedFrames: string[];
   /** What the page itself says about the job, shown until the AI has read it. */
   page: { url: string; title: string; where: string } | null;
@@ -99,18 +105,24 @@ export type SessionDeps = {
   setJobStatus(id: string, status: JobStatus): Promise<JobStatus | null>;
   /** What was read and written for each job while the panel is open. Shared between tabs. */
   memory: JobMemory;
+  restorePosting?(): Promise<unknown>;
+  savePosting?(posting: PostingSnapshot): Promise<void>;
 };
 
 type Remembered = {
-  job?: { info: JobInfo; match: JobMatch };
+  job?: { info: JobInfo; match: JobMatch } | undefined;
   /** The fullest description seen, because later pages of a form often leave it out. */
   text: string;
+  started?: boolean | undefined;
+  posting?: Pick<TabScan, "title" | "facts">;
   written: Map<string, Extract<Written, { status: "ready" }>>;
 };
+export type PostingSnapshot = Omit<Remembered, "written"> & { key: string };
 export type JobMemory = Map<string, Remembered>;
 
 const EMPTY: ApplyState = {
   phase: "idle",
+  moved: false,
   problem: null,
   lockedFrames: [],
   page: null,
@@ -133,8 +145,8 @@ const OUTCOME_NOTE: Record<FillOutcome, string> = {
 };
 type PutOptions = { file?: FillFile | null; signal?: AbortSignal; own?: boolean };
 
-const questionKey = ({ kind, label, options }: FormField): string =>
-  [kind, label, ...options].join("\n");
+const questionKey = ({ kind, label, help, maxChars, options }: FormField): string =>
+  [kind, label, help, maxChars, ...options].join("\n");
 
 /** The words of a value, for showing, copying and saving. */
 export function valueText(value: FillValue | null): string {
@@ -201,6 +213,13 @@ export function createSession(deps: SessionDeps) {
     return fresh;
   }
 
+  async function savePosting(key: string) {
+    const memory = deps.memory.get(key);
+    if (!memory?.posting || !deps.savePosting) return;
+    const { written: _, ...snapshot } = memory;
+    await deps.savePosting({ key, ...snapshot }).catch(() => undefined);
+  }
+
   /** Puts a value on the page and records whether the page took it. */
   function put(
     ref: string,
@@ -249,7 +268,11 @@ export function createSession(deps: SessionDeps) {
     const row = rowOf(result.ref);
     if (!row) return;
     if (result.status === "missing") {
+      const needsPosting =
+        !row.field.options.length &&
+        /\b(?:job description|job posting|job ad|role description|JD)\b/i.test(result.ask);
       setRow(result.ref, {
+        needsPosting,
         status: row.field.options.length ? "ask" : "missing",
         note: result.ask,
         value: null,
@@ -276,6 +299,7 @@ export function createSession(deps: SessionDeps) {
     const title = job?.title || scan.facts.title || scan.title;
     if (!title) return;
     const id = await jobId(scan.key);
+    await savePosting(scan.key);
     await deps.saveJob(id, {
       title: title.slice(0, 500),
       company: job?.company || scan.facts.company,
@@ -327,6 +351,30 @@ export function createSession(deps: SessionDeps) {
     const memory = memoryFor(found.key);
     const reused = new Set<string>();
     for (const field of fields) {
+      if (field.missingLabel && !field.filled && topicOf(field) === "question") {
+        reused.add(field.ref);
+        setRow(field.ref, {
+          status: "missing",
+          needsQuestion: true,
+          note: "What does this field ask?",
+        });
+        continue;
+      }
+      if (
+        !field.filled &&
+        field.kind !== "file" &&
+        topicOf(field) === "coverLetter" &&
+        !memory.text.trim()
+      ) {
+        reused.add(field.ref);
+        setRow(field.ref, {
+          topic: "coverLetter",
+          status: "missing",
+          needsPosting: true,
+          note: "Paste the job description to tailor your cover letter.",
+        });
+        continue;
+      }
       const known = memory.written.get(questionKey(field));
       if (!known || field.filled) continue;
       reused.add(field.ref);
@@ -336,7 +384,7 @@ export function createSession(deps: SessionDeps) {
       {
         pageTitle: found.title,
         jobText: memory.text,
-        known: found.facts,
+        known: memory.job?.info ?? found.facts,
         fields: fields.filter(({ ref }) => !reused.has(ref)),
         person: loaded.person,
         ...(memory.job ? { job: memory.job } : {}),
@@ -359,7 +407,8 @@ export function createSession(deps: SessionDeps) {
     controller = new AbortController();
     const { signal } = controller;
     const memory = memoryFor(found.key);
-    if (found.text.length > memory.text.length) memory.text = found.text;
+    memory.started = true;
+    if (!memory.posting && found.text.length > memory.text.length) memory.text = found.text;
     set({
       phase: "working",
       startedAt: state.phase === "reading" ? state.startedAt : Date.now(),
@@ -380,7 +429,15 @@ export function createSession(deps: SessionDeps) {
       // An answer can reveal more questions ("If yes, …"), so look again until nothing is new.
       for (let pass = 0; pass < 2 && fields.length > 0 && !signal.aborted && page; pass++) {
         const known = new Set(state.rows.map(({ field }) => field.ref));
-        const later = (await page.scan()).fields.filter(({ ref }) => !known.has(ref));
+        const check = await page.scan({ fieldsOnly: true });
+        if (
+          check.key !== found.key ||
+          check.step !== found.step ||
+          check.signIn ||
+          !check.fields.some((f) => known.has(f.ref))
+        )
+          break;
+        const later = check.fields.filter(({ ref }) => !known.has(ref));
         if (later.length === 0 || signal.aborted) break;
         set({ rows: [...state.rows, ...later.map(newRow)] });
         await fillFields(later, found, loaded, signal);
@@ -422,14 +479,14 @@ export function createSession(deps: SessionDeps) {
           fields: [row.field],
           sheet: person.sheet,
           job: {
-            title: state.job?.title || scan.title,
-            company: state.job?.company ?? "",
+            title: state.job?.title || scan.facts.title || scan.title,
+            company: state.job?.company || scan.facts.company,
             text: memoryFor(scan.key).text,
           },
           ...change,
         },
         ask,
-        (result) => onWritten(result, signal, true),
+        (result) => onWritten(result, signal, row.status !== "missing"),
       );
       if (signal.aborted) {
         giveBack();
@@ -461,13 +518,32 @@ export function createSession(deps: SessionDeps) {
       set({ ...EMPTY, phase: "reading", startedAt: Date.now() });
       try {
         page = await deps.openPage();
-        scan = await page.scan();
+        const saved = !scan
+          ? postingSchema.safeParse(await deps.restorePosting?.().catch(() => undefined)).data
+          : undefined;
+        if (saved && !deps.memory.has(saved.key))
+          deps.memory.set(saved.key, { ...saved, written: new Map() });
+        const last = scan?.key ?? saved?.key;
+        const reuseKey = last && deps.memory.get(last)?.posting ? last : undefined;
+        scan = await page.scan(reuseKey ? { reuseKey } : {});
       } catch (error) {
         const problem = error instanceof PageError ? error.problem : "no-access";
         set({ phase: "idle", problem });
         return;
       }
-      const seen = deps.memory.has(scan.key);
+      const previous = deps.memory.get(scan.key);
+      const seen = !!previous?.started;
+      if (previous?.posting) {
+        scan = { ...scan, ...previous.posting, text: previous.text };
+      } else if (
+        !scan.signIn &&
+        scan.text.trim().length >= MIN_JOB_TEXT &&
+        (scan.isForm || scan.key.startsWith("linkedin/"))
+      ) {
+        const memory = memoryFor(scan.key);
+        memory.text = scan.text;
+        memory.posting = { title: scan.title, facts: scan.facts };
+      }
       set({
         page: {
           url: scan.url,
@@ -481,7 +557,8 @@ export function createSession(deps: SessionDeps) {
         await work(scan.fields, scan);
         return;
       }
-      const problem = scan.signIn ? "sign-in" : "not-a-form";
+      await savePosting(scan.key);
+      const problem = scan.signIn ? "sign-in" : scan.historyCard ? "history" : "not-a-form";
       set({
         phase: "idle",
         problem: scan.lockedFrames.length > 0 ? "locked" : problem,
@@ -492,6 +569,10 @@ export function createSession(deps: SessionDeps) {
     /** Scores a job page that has no form on it. */
     async score(): Promise<void> {
       if (scan && state.phase === "idle") await work([], scan);
+    },
+
+    pageChanged(): void {
+      if (state.page) set({ moved: true });
     },
 
     stop(): void {
@@ -521,13 +602,35 @@ export function createSession(deps: SessionDeps) {
       return null;
     },
 
-    /** Saves the missing fact to the profile, then writes the answer with it. */
+    /** Only applicant facts belong in the profile. Keep questions and job descriptions separate. */
     async tell(ref: string, reply: string): Promise<void> {
       const row = rowOf(ref);
       if (!row || reply.trim() === "") return;
       try {
-        await deps.learn(`${row.note} ${reply.trim()}`);
+        if (row.needsQuestion) {
+          if (!scan || !controller || controller.signal.aborted) return;
+          const found = scan;
+          const { signal } = controller;
+          const loaded = await load();
+          if (signal.aborted) return;
+          const field = { ...row.field, missingLabel: false, label: reply.trim(), help: "" };
+          setRow(ref, { field, status: "waiting", note: "", needsQuestion: false });
+          await fillFields([field], found, loaded, signal);
+          if (!signal.aborted) await keepJob(loaded.resumeName);
+          return;
+        }
+        if (row.needsPosting && scan) {
+          const memory = memoryFor(scan.key);
+          memory.text = reply.slice(0, LIMITS.jdChars);
+          delete memory.job;
+          memory.written.clear();
+          set({ job: null, match: null });
+          memory.posting = { title: scan.title, facts: scan.facts };
+          setRow(ref, { needsPosting: false });
+          await savePosting(scan.key);
+        } else if (!row.needsPosting) await deps.learn(`${row.note} ${reply.trim()}`);
       } catch (error) {
+        if (row.needsQuestion && rowOf(ref)?.status === "writing") setRow(ref, row);
         fail(error);
         return;
       }

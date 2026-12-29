@@ -42,6 +42,12 @@ function usable(element: Element): boolean {
     element.closest('[inert], [aria-disabled="true"]')
   )
     return false;
+  if (
+    element.matches("button") &&
+    (element as HTMLButtonElement).type !== "button" &&
+    (element as HTMLButtonElement).form
+  )
+    return false;
   if (CAPTCHA.test(`${input.name} ${element.id} ${element.className}`)) return false;
   if (element.closest('[role="search"], [role="listbox"], [role="menu"]')) return false;
   const drawnByWrapper = /^(radio|checkbox|file)$/.test(type);
@@ -170,7 +176,7 @@ export function findWidgets(area: Document | Element): Widget[] {
     for (const group of root.querySelectorAll('[role="group"], [role="radiogroup"]')) {
       const buttons = [
         ...group.querySelectorAll<HTMLElement>(
-          'button[aria-pressed], [role="radio"]:not(input):not(:has(input))',
+          'button[aria-pressed], :is([role="radio"],[role="checkbox"]):not(input):not(:has(input))',
         ),
       ].filter(
         (button) =>
@@ -179,13 +185,15 @@ export function findWidgets(area: Document | Element): Widget[] {
           !button.matches('button:not([type="button"]), a[href]'),
       );
       if (buttons.length < 2 || isHidden(group)) continue;
+      const many = buttons.every((button) => button.matches('[role="checkbox"]'));
+      if (!many && buttons.some((button) => button.matches('[role="checkbox"]'))) continue;
       for (const button of buttons) taken.add(button);
       for (const mirror of group.querySelectorAll('input[type="checkbox"]'))
         if (isHidden(mirror)) taken.add(mirror);
       widgets.push({
         type: "options",
         element: group,
-        many: false,
+        many,
         options: buttons.map((element) => ({
           element,
           label:

@@ -82,6 +82,8 @@ const DEEPER =
 
 type Draft = { paragraphs: string[]; missing: string | null };
 function draft(question: string, facts: string): Draft {
+  if (/^Cover letter/.test(question) && facts.includes("reliable invoices"))
+    return { paragraphs: WHY, missing: null };
   if (/^Why/.test(question)) {
     const [reason = "", proof = "", point = ""] = WHY;
     const deeper = /asked for more depth/.test(facts);

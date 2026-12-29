@@ -20,6 +20,8 @@ export type FormField = {
   ref: string;
   kind: FieldKind;
   label: string;
+  /** No human-readable question. Never write from a generated DOM id. */
+  missingLabel?: boolean;
   help: string;
   /** The choices as shown. Empty for a list that only appears while typing (`search`). */
   options: string[];

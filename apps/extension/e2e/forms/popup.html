@@ -1,0 +1,23 @@
+<!doctype html>
+<label>Unrelated<input></label>
+<div role="dialog" aria-modal="true">
+<label>Outer<input></label>
+<div role="dialog" aria-modal="true">
+<div role="group" aria-label="Tools you use">
+<button type="button" role="checkbox" aria-checked="false">Go</button>
+<button type="button" role="checkbox" aria-checked="false" onclick="this.setAttribute('aria-checked','true')">Rust</button>
+</div>
+<div><button type="button" aria-label="Preferred stack" aria-haspopup="listbox" aria-expanded="false" aria-controls="stack">Select</button>
+<div id="stack" role="listbox" hidden><div role="option">Node</div></div></div>
+<label for="story">Why work here?</label><textarea id="story"></textarea>
+<label>Preferred schedule<select onchange="this.selectedIndex=0"><option value="">Select</option><option>Evenings</option></select></label>
+</div>
+</div>
+<script>
+const menu=document.querySelector("[aria-controls]");
+menu.onclick=()=>{
+ stack.hidden=!stack.hidden;
+ menu.setAttribute("aria-expanded",String(!stack.hidden));
+ if(!stack.hidden)setTimeout(()=>stack.innerHTML='<div role="option">Node</div><div role="option">Java</div>',60);
+};
+</script>

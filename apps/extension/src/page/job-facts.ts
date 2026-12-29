@@ -36,7 +36,7 @@ function findJobPosting(node: unknown, depth = 0): Record<string, unknown> | nul
   return findJobPosting(record["@graph"], depth + 1);
 }
 
-function parseJobPosting(blocks: readonly string[]): Record<string, unknown> | null {
+export function parseJobPosting(blocks: readonly string[]): Record<string, unknown> | null {
   for (const block of blocks) {
     try {
       const found = findJobPosting(JSON.parse(block));
@@ -84,6 +84,8 @@ function salaryFromText(text: string): string {
 
 /** "Backend Engineer at Acme" is clear. "Acme - Backend Engineer" is not, so the AI settles it. */
 function splitTitle(pageTitle: string): { title: string; company: string } {
+  const linkedin = /^(?:\(\d+\) )?([^|]+)\s*\|\s*([^|]+)\s*\|\s*LinkedIn$/i.exec(pageTitle);
+  if (linkedin) return { title: clean(linkedin[1]), company: clean(linkedin[2]) };
   const at = /^(?:job application for )?(.{2,100}?)\s+(?:at|@)\s+(.{2,60}?)(?:\s+[|–—-]\s+.*)?$/i;
   const match = at.exec(pageTitle);
   return match ? { title: clean(match[1]), company: clean(match[2]) } : { title: "", company: "" };

@@ -36,7 +36,8 @@ Each field gets exactly one outcome:
 
 - An answer you give can be remembered for the next form. Right to work, sponsorship and pay are remembered for each country, because the true answer changes.
 - "Take answers off" removes everything Slayply filled from the page again.
-- Later pages of the same application reuse the job that was already read.
+- Later pages of the same application reuse the job that was already read. The applicant advances the page and clicks **Fill this step**. A follow-up scan only handles questions revealed on the same step.
+- When the question cannot be read, let the person supply its wording and run the same topic and privacy checks. A supplied job description belongs to this job only. Never teach either input as a candidate fact.
 
 ### Reviewing a salary
 
@@ -75,7 +76,7 @@ Each application is saved with its answers and a status: saved, applied, intervi
 ## Sites
 
 - **Greenhouse, Ashby, Lever, Workable, Gem, Workday, SmartRecruiters:** the job description is also read from the site's public data when the form does not show it.
-- **LinkedIn Easy Apply:** a separate switch, off by default, with a warning that LinkedIn's terms forbid it. Read only the active application modal for fields. Keep each question's choices together and preserve prefilled selections. Use a unique international phone prefix locally for the calling code. Leave read-only work history cards and page navigation to the applicant.
+- **LinkedIn Easy Apply:** a separate switch, off by default, with a warning that LinkedIn's terms forbid it. Read only the active application modal for fields. Keep each question's choices together and preserve prefilled selections. Use a unique international phone prefix locally for the calling code. Leave read-only work history cards and page navigation to the applicant. When the description is missing, try the matching posting on the same site by numeric job ID.
 - When facts cannot resolve a choice, show the available options for the applicant to pick. Never invent a preference.
 - **Everywhere else:** a general filler that works from labels and standard controls.
 

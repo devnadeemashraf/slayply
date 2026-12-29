@@ -15,9 +15,11 @@ const APPLICATION_URLS = [
 
 function easyApply(doc: Document): Element | null {
   for (const root of rootsOf(doc)) {
-    for (const dialog of root.querySelectorAll(
-      '[role="dialog"], dialog[open], .jobs-easy-apply-modal, .artdeco-modal:has(.jobs-easy-apply-content)',
-    )) {
+    for (const dialog of [
+      ...root.querySelectorAll(
+        '[role="dialog"], dialog[open], .jobs-easy-apply-modal, .artdeco-modal:has(.jobs-easy-apply-content)',
+      ),
+    ].reverse()) {
       if (
         isHidden(dialog) ||
         !dialog.getClientRects().length ||
@@ -33,7 +35,16 @@ function easyApply(doc: Document): Element | null {
         dialog.querySelector(".jobs-easy-apply-content") ||
         /\bapply to\b/i.test(title)
       )
-        return dialog;
+        return (
+          [...dialog.querySelectorAll('[role="dialog"], dialog[open]')]
+            .reverse()
+            .find(
+              (el) =>
+                el.getClientRects().length &&
+                !isHidden(el) &&
+                !el.closest('[hidden],[inert],[aria-hidden="true"]'),
+            ) ?? dialog
+        );
     }
   }
   return null;
@@ -41,7 +52,16 @@ function easyApply(doc: Document): Element | null {
 
 /** The part of the page that may be read as a form. On LinkedIn, only an open Easy Apply window. */
 export function formArea(doc: Document): Document | Element | null {
-  return LINKEDIN.test(doc.location.hostname) ? easyApply(doc) : doc;
+  if (LINKEDIN.test(doc.location.hostname)) return easyApply(doc);
+  const modal = [...doc.querySelectorAll('dialog[open],[role="dialog"][aria-modal="true"]')]
+    .reverse()
+    .find(
+      (el) =>
+        el.getClientRects().length &&
+        !isHidden(el) &&
+        !el.closest('[hidden],[inert],[aria-hidden="true"]'),
+    );
+  return modal ?? doc;
 }
 
 export function stageOf(doc: Document): Stage {
@@ -54,5 +74,8 @@ export function stageOf(doc: Document): Stage {
     return "sign-in";
   }
   const { href } = doc.location;
-  return area !== doc || APPLICATION_URLS.some((url) => url.test(href)) ? "form" : "unknown";
+  return (area !== doc && LINKEDIN.test(doc.location.hostname)) ||
+    APPLICATION_URLS.some((url) => url.test(href))
+    ? "form"
+    : "unknown";
 }

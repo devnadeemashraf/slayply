@@ -67,6 +67,8 @@ sequenceDiagram
 
 It works from labels and roles, not from one hard-coded selector per site. The differences between sites are kept in three places: `widgets.ts` and `menus.ts` for controls that behave unusually, `job-source.ts` for a site's public job data, and `stage.ts` for telling a form from a sign-in page.
 
+The [application pipeline audit](APPLICATION_PIPELINE.md) covers the multi-step reader and its limits. A field-only rescan bypasses job retrieval. The session checks the job key, frame, active dialog and available step marker before treating a new field as a conditional follow-up. The user starts each new step manually. A posting snapshot restores job context after a panel restart, while field references and drafts stay in the running session.
+
 ### Deciding
 
 `core/plan.ts` gives every field one outcome before any AI is asked. `core/topics.ts` names what a field asks for: an identity detail, a repeated question such as notice period, a sensitive one, or an open question. Only open questions are written by the AI. The order matters for safety: a personal question is recognised here and never reaches a prompt.
@@ -116,6 +118,7 @@ The page can only operate one drop-down at a time, so fields are filled in order
 | :-- | :-- |
 | Profile, questionnaire, resumes, saved jobs, saved answers | IndexedDB, in the extension's own origin |
 | Settings and API keys | `chrome.storage.local` |
+| Latest posting, job facts and match per application tab | Validated in `chrome.storage.session`, removed on tab close, data wipe or browser exit |
 | The latest click | `chrome.storage.session`, gone when the browser closes |
 
 Everything read from storage, a backup file, an AI reply or a page is checked with a Zod schema first. If saved data does not match, loading stops and nothing is overwritten.

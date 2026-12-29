@@ -1,7 +1,7 @@
 /** Small DOM helpers shared by the reader and the filler. No state, no knowledge of any site. */
 
 export const CONTROLS =
-  'input, textarea, select, [contenteditable="true"][role="textbox"], button[aria-haspopup="listbox"], [role="combobox"]:not(input)';
+  'input, textarea, select, [contenteditable="true"], [contenteditable="plaintext-only"], [contenteditable=""], button[aria-haspopup="listbox"], [role="combobox"]:not(input)';
 
 const SKIP_TEXT = new Set([
   "SCRIPT",
@@ -48,7 +48,12 @@ export function readText(root: Element, skip?: (element: Element) => boolean): s
       return;
     }
     if (!(node instanceof Element)) return;
-    if (SKIP_TEXT.has(node.tagName.toUpperCase()) || skip?.(node)) return;
+    if (
+      SKIP_TEXT.has(node.tagName.toUpperCase()) ||
+      node.hasAttribute("contenteditable") ||
+      skip?.(node)
+    )
+      return;
     if (/^(listbox|option|alert|status|tooltip)$/.test(node.getAttribute("role") ?? "")) return;
     if (isHidden(node)) return;
     // LinkedIn repeats visible labels for screen readers. Keep standalone accessible labels.

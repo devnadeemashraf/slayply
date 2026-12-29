@@ -49,6 +49,8 @@ It is not on the Chrome Web Store yet.
 
 Then open a job application and click the icon, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>. Read the [disclaimer](#disclaimer) first.
 
+For a multi-step form, advance it yourself and click **Fill this step** in the panel. Slayply keeps the job description for the same application. If a question is missing, use **Show on page** and paste the question into the panel. See the [application pipeline audit](docs/APPLICATION_PIPELINE.md) for supported controls and limits.
+
 ## Connect local Codex
 
 Choose **Codex** during setup or in **Settings → AI**. Copy the setup prompt and paste it into Codex on the same computer. It includes the [complete Node script](apps/extension/src/ai/slayply-codex.mjs). You need Node 24.21+ and a signed-in Codex CLI on your PATH with support for isolated dynamic tools. Tested with CLI 0.180.0-alpha.5.1. The app-server protocol is experimental.
@@ -90,7 +92,7 @@ There is no Slayply server. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) has t
 | Workable | The same, except the resume box |
 | Workday | A copy of its form. The real one needs an account |
 | SmartRecruiters | Job descriptions read live. Its form is behind a bot check, so filling is untested |
-| LinkedIn Easy Apply | Sample modals with contact fields, radio groups and long questions. Off by default because LinkedIn's terms forbid it |
+| LinkedIn Easy Apply | Local Codex on four live drafts, covering one cover letter and three contact pages. No submissions. Multi-step transitions tested on sample forms. Off by default because LinkedIn's terms forbid it |
 | Other career sites | A general filler. No field failed on live Breezy and Teamtailor forms; expect gaps elsewhere |
 
 **AI testing.** A signed-in Codex CLI read a fictional resume and filled a sample application in Chromium. It wrote two answers and left a question about missing experience for the applicant. The regular automated suite uses scripted replies. The graded run against real models has not been recorded for version 2. If you try it, please [say how it went](https://github.com/devnadeemashraf/slayply/issues/new/choose), and never paste your key into an issue.

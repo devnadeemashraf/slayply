@@ -1,4 +1,4 @@
-import { CLICK_KEY, type Click } from "../features/apply/click.js";
+import { CLICK_KEY, type Click, postingKey } from "../features/apply/click.js";
 
 /**
  * A click on the toolbar icon is what lets Slayply read the page (`activeTab`), so it is handled
@@ -7,6 +7,9 @@ import { CLICK_KEY, type Click } from "../features/apply/click.js";
 export default defineBackground(() => {
   void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false });
 
+  chrome.tabs.onRemoved.addListener(
+    (tabId) => void chrome.storage.session.remove(postingKey(tabId)),
+  );
   chrome.action.onClicked.addListener((tab) => {
     if (tab.id === undefined) return;
     // Opening the panel must come first: Chrome allows it only directly inside the click.

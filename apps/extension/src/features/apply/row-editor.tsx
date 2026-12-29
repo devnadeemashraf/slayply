@@ -125,13 +125,25 @@ function MissingFact({ row, session, onSend, onAnswered }: EditorProps) {
     <form className="editor" onSubmit={submit}>
       <TextArea
         label={row.note}
-        hint="Tell it once. It joins your facts, then the answer gets written."
+        hint={
+          row.needsQuestion
+            ? "Use Show on page to find it. Paste only the question here."
+            : row.needsPosting
+              ? "Used for this job only. Your profile stays unchanged."
+              : "Tell it once. It joins your facts, then the answer gets written."
+        }
         value={reply}
         onChange={(event) => setReply(event.target.value)}
       />
       <div className="actions">
         <Button type="submit" look="primary" disabled={reply.trim() === ""} busy={saving}>
-          Save and write
+          {row.needsQuestion
+            ? "Use question"
+            : row.needsPosting
+              ? row.topic === "coverLetter"
+                ? "Write cover letter"
+                : "Write answer"
+              : "Save and write"}
         </Button>
         <ShowButton row={row} session={session} />
       </div>
@@ -216,7 +228,8 @@ export function RowEditor({ row, session, onSend, onAnswered }: EditorProps) {
     status === "ask" &&
     ["text", "number", "longtext"].includes(field.kind);
 
-  if (status === "missing") return <MissingFact {...{ row, session, onSend, onAnswered }} />;
+  if (status === "missing")
+    return <MissingFact key={row.note} {...{ row, session, onSend, onAnswered }} />;
   if (field.kind === "file") {
     return (
       <div className="editor">
