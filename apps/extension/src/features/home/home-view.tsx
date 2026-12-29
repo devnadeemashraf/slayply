@@ -2,7 +2,7 @@ import { emptyAnswers } from "@slayply/core";
 import { Icon, Skeleton } from "@slayply/ui";
 import { useCallback } from "react";
 import { hasProviderAccess, PROVIDERS } from "../../ai/provider.js";
-import { keyFor } from "../../data/settings.js";
+import { hasCredentials } from "../../data/settings.js";
 import { useNav } from "../../panel/nav.js";
 import { Album, Go, Keys, Problem, Screen } from "../../panel/parts.js";
 import { usePanel, usePinned, useShortcut, useStored } from "../../panel/services.js";
@@ -32,7 +32,7 @@ export function HomeView() {
     ]);
     const resume = resumes.find(({ id }) => id === settings.resumeId) ?? resumes[0];
     return {
-      connected: connected && keyFor(settings, settings.provider) !== "",
+      connected: connected && hasCredentials(settings),
       resume: resume?.name ?? null,
       roles: (answers ?? emptyAnswers()).targets.roles ?? [],
       jobs: jobs.slice(0, 3),
@@ -42,9 +42,16 @@ export function HomeView() {
   const { name } = PROVIDERS[settings.provider];
   const checks = data && [
     {
-      title: `${name} key`,
+      title: settings.provider === "codex" ? "Local Codex" : `${name} key`,
       done: data.connected,
-      value: data.connected ? "Connected" : "Add your key, so answers get written",
+      value:
+        settings.provider === "codex"
+          ? data.connected
+            ? "Set up on this computer"
+            : "Allow access in Settings"
+          : data.connected
+            ? "Connected"
+            : "Add your key, so answers get written",
       open: () => go("settings", "ai"),
     },
     {

@@ -7,10 +7,10 @@ export function PrivacyText() {
         Slayply account or server, and no tracking.
       </p>
       <p>
-        <strong>To the AI provider you choose, with your own key:</strong> your resume's text when
-        it is read, without your contact details. For each application: the job post, the form's
-        open questions, and the facts and preferences in your profile, which include your name,
-        city, work history and any writing sample you added.
+        <strong>To the AI provider you choose, with your key or through local Codex:</strong> your
+        resume's text when it is read, without your contact details. For each application: the job
+        post, the form's open questions, and the facts and preferences in your profile, which
+        include your name, city, work history and any writing sample you added.
       </p>
       <p>
         <strong>Never sent to the AI:</strong> your email, phone, address, links, current pay, and
@@ -23,8 +23,9 @@ export function PrivacyText() {
         submit.
       </p>
       <p>
-        Your provider's own terms cover what it keeps. Google may use what is sent with a free
-        Gemini key to improve its products, so use a paid key for real applications.
+        The local Codex connection sends requests to your Codex provider. Your provider's own terms
+        cover what it keeps. Google may use what is sent with a free Gemini key to improve its
+        products, so use a paid key for real applications.
       </p>
     </div>
   );

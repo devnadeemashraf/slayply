@@ -31,7 +31,7 @@ is true.
 - Written answers are short, lead with the point and follow a set shape. They add to the resume with what
   the person enjoys, believes and is known for, and never use characters nobody types.
 - When a fact is missing, Slayply asks once and remembers.
-- There is no Slayply server. The person's own AI key is used directly from their browser.
+- There is no Slayply server. Requests use the person's own key or a local Codex connection.
 - It never submits. There is no code in it that can.
 
 ## Operating Context
@@ -49,7 +49,7 @@ run is long enough to need visible progress.
 - Personal and legal questions (demographics, visa, agreements) are filled only from answers the
   person saved, and are never sent to the AI. Contact details are never sent to the AI.
 - Captchas and the submit button are always the person's.
-- Bring your own key: Claude, OpenAI or Gemini.
+- Use a Claude, OpenAI or Gemini key or connect local Codex.
 - Everything is stored in the browser, with export, import and delete.
 
 ## Brand Commitments

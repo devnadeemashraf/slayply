@@ -31,6 +31,7 @@ export async function openPanel(options: { delayMs?: number } = {}): Promise<Pan
   cpSync(BUILD, extension, { recursive: true });
   const manifest = JSON.parse(readFileSync(join(extension, "manifest.json"), "utf8"));
   manifest.host_permissions = [
+    "http://127.0.0.1/*",
     "https://jobs.example.com/*",
     "https://api.anthropic.com/*",
     "https://generativelanguage.googleapis.com/*",

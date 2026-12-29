@@ -228,3 +228,9 @@ describe("settings store", () => {
     expect(await store.load()).toEqual(EMPTY_SETTINGS);
   });
 });
+it("remembers a local Codex model without a provider key", async () => {
+  const store = createSettingsStore(memoryArea());
+  const choice = { provider: "codex", model: "test-model", effort: "low" } as const;
+  await store.setAi(choice);
+  expect(await store.load()).toMatchObject(choice);
+});

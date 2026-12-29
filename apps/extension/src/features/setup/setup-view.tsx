@@ -2,7 +2,7 @@ import { QUESTIONNAIRE } from "@slayply/core";
 import { Button, Icon, Skeleton } from "@slayply/ui";
 import { type ReactNode, useCallback, useState } from "react";
 import { hasProviderAccess } from "../../ai/provider.js";
-import { keyFor } from "../../data/settings.js";
+import { hasCredentials } from "../../data/settings.js";
 import { Good, Keys, Problem, Screen } from "../../panel/parts.js";
 import { useAction, usePanel, usePinned, useShortcut, useStored } from "../../panel/services.js";
 import { Question } from "../profile/question.js";
@@ -179,7 +179,7 @@ export function SetupView() {
     ]);
     const files = await Promise.all(resumes.map(({ id }) => services.resumes.file(id)));
     return {
-      connected: connected && keyFor(settings, settings.provider) !== "",
+      connected: connected && hasCredentials(settings),
       resume: files.some(Boolean),
     };
   }, [services, settings]);
@@ -215,7 +215,7 @@ export function SetupView() {
       <Step
         number={2}
         title="Bring your own AI"
-        lead="Slayply runs on your own key, so you pay the provider for what you use and nothing on top."
+        lead="Use an API key or connect to Codex on this computer. Your provider’s rates apply."
         action={
           <Button look={data.connected ? "primary" : "quiet"} onClick={() => setStep(3)}>
             {data.connected ? "Continue" : "Do this later"}

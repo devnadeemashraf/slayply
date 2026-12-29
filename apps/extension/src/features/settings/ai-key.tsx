@@ -1,7 +1,7 @@
 import { type ModelInfo, PROVIDER_IDS } from "@slayply/providers";
 import { Button, IconButton, Segments, SelectField, Skeleton, TextField } from "@slayply/ui";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { listModels, tryOut } from "../../ai/ask.js";
+import { listModels, testCodexModel, tryOut } from "../../ai/ask.js";
 import {
   askProviderAccess,
   explainFailure,
@@ -12,6 +12,7 @@ import {
 import { keyFor } from "../../data/settings.js";
 import { ConfirmButton, Good, Problem, Working } from "../../panel/parts.js";
 import { dataChanged, useAction, usePanel } from "../../panel/services.js";
+import { CodexSetup } from "./codex-setup.js";
 
 const EFFORTS = [
   { value: "", label: "Auto" },
@@ -27,6 +28,7 @@ type Check = { words: string; since: number; stop: AbortController };
 export function AiKey({ onConnected }: { onConnected?: () => void }) {
   const { services, settings } = usePanel();
   const { run, busy, error } = useAction();
+  const [errorProvider, setErrorProvider] = useState(settings.provider);
   const effort = useAction();
   const [provider, setProvider] = useState(settings.provider);
   const [input, setInput] = useState("");
@@ -39,6 +41,7 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
   const [answered, setAnswered] = useState("");
   const running = useRef<AbortController | null>(null);
   const { name, keyUrl, keyLooks } = PROVIDERS[provider];
+  const local = provider === "codex";
   const saved = keyFor(settings, provider);
 
   useEffect(() => {
@@ -62,6 +65,7 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
   const checking = useCallback(
     (words: string, task: (say: (words: string) => void, stop: AbortSignal) => Promise<void>) =>
       run(async () => {
+        setErrorProvider(provider);
         const stop = new AbortController();
         running.current = stop;
         const since = Date.now();
@@ -77,7 +81,7 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
           setPause(null);
         }
       }),
-    [run],
+    [run, provider],
   );
 
   /** Asks the model in use one small question and shows which model answered. */
@@ -98,6 +102,21 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
     }
   }
 
+  async function testCodex(model: string, say: (words: string) => void, signal: AbortSignal) {
+    try {
+      say("Finding your Codex models");
+      const answer = await testCodexModel(model, settings.effort, signal, (list) => {
+        setFound(list);
+        say("Asking Codex to say hi");
+      });
+      await services.settings.setAi({ provider: "codex", model, effort: settings.effort });
+      onConnected?.();
+      setAnswered(answer);
+    } catch (error) {
+      throw new Error(explainFailure(error, "codex"));
+    }
+  }
+
   const connect = (event: FormEvent) => {
     event.preventDefault();
     // Asked first: Chrome shows the question only directly inside the click.
@@ -106,6 +125,8 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
       if (!(await access))
         throw new Error(`Chrome has to allow ${name} first. Hit the button again and say yes.`);
       setAllowed(true);
+      if (provider === "codex")
+        return testCodex(settings.provider === provider ? settings.model : "", say, signal);
       const key = input.trim() || saved;
       if (key === "") throw new Error(`Paste your ${name} key first.`);
       if (input.trim()) {
@@ -141,23 +162,30 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
       })
       .then(dataChanged);
 
-  const working = saved !== "" && allowed && settings.provider === provider;
+  const working = (local || saved !== "") && allowed && settings.provider === provider;
   const asksForKey = saved === "" || changing;
   return (
     <form className="stack" onSubmit={connect}>
       <Segments
         label="AI provider"
         disabled={busy}
-        options={PROVIDER_IDS.map((id) => ({ value: id, label: PROVIDERS[id].name }))}
+        options={[...PROVIDER_IDS, "codex" as const].map((id) => ({
+          value: id,
+          label: PROVIDERS[id].name,
+        }))}
         value={provider}
         onChange={(id) => {
           setProvider(id);
+          setShown(false);
+          setFound(null);
           setAnswered("");
           setInput("");
           setChanging(false);
         }}
       />
-      {asksForKey ? (
+      {local ? (
+        <CodexSetup />
+      ) : asksForKey ? (
         <div className="with-button">
           <TextField
             label={`${name} API key`}
@@ -195,15 +223,21 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
         </Working>
       ) : (
         <>
-          {error && <Problem>{error}</Problem>}
+          {error && errorProvider === provider && <Problem>{error}</Problem>}
           {working && answered && !busy && (
             <Good>
-              <strong>Key works.</strong> {answered} answered.
+              <strong>{local ? "Connected." : "Key works."}</strong> {answered} answered.
             </Good>
           )}
           <div className="actions">
             <Button type="submit" look={working && !changing ? "plain" : "primary"} busy={busy}>
-              {asksForKey ? "Save and test" : allowed ? "Test" : `Allow ${name}`}
+              {local
+                ? "Connect and test"
+                : asksForKey
+                  ? "Save and test"
+                  : allowed
+                    ? "Test"
+                    : `Allow ${name}`}
             </Button>
             {changing && (
               <Button
@@ -216,7 +250,7 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
                 Keep the old one
               </Button>
             )}
-            {saved && !changing && (
+            {provider !== "codex" && saved && !changing && (
               <>
                 <Button look="quiet" onClick={() => setChanging(true)}>
                   Change key
@@ -225,6 +259,7 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
                   confirm="Remove it"
                   onConfirm={() => {
                     setAnswered("");
+                    setErrorProvider(provider);
                     void run(() => services.settings.clearKey(provider));
                   }}
                 >
@@ -235,17 +270,24 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
           </div>
         </>
       )}
-      {working && found === null && !check && <Skeleton rows={2} label="Loading models" />}
-      {working && found && found.length > 0 && (
+      {working && !local && found === null && !check && (
+        <Skeleton rows={2} label="Loading models" />
+      )}
+      {(working || local) && found && found.length > 0 && (
         <>
           <SelectField
             label="Model"
-            hint="Recommended picks a good one that your plan includes."
+            hint={
+              local
+                ? "Recommended uses the default model in Codex."
+                : "Recommended picks a good one that your plan includes."
+            }
             disabled={busy}
-            value={settings.model}
+            value={settings.provider === provider ? settings.model : ""}
             onChange={(event) => {
               const model = event.target.value;
               void checking("Switching model", async (say, signal) => {
+                if (local) return testCodex(model, say, signal);
                 await choose({ model });
                 await test(say, signal);
               });
@@ -258,14 +300,21 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
               </option>
             ))}
           </SelectField>
-          <Segments
-            label="Thinking effort"
-            options={EFFORTS}
-            value={settings.effort}
-            onChange={(value) => void effort.run(() => choose({ effort: value }))}
-          />
-          <p className="aside">Auto lets each question decide. Higher is slower and costs more.</p>
-          {effort.error && <Problem>{effort.error}</Problem>}
+          {working && (
+            <>
+              <Segments
+                disabled={busy}
+                label="Thinking effort"
+                options={EFFORTS}
+                value={settings.effort}
+                onChange={(value) => void effort.run(() => choose({ effort: value }))}
+              />
+              <p className="aside">
+                Auto lets each question decide. Higher is slower and costs more.
+              </p>
+              {effort.error && <Problem>{effort.error}</Problem>}
+            </>
+          )}
         </>
       )}
     </form>

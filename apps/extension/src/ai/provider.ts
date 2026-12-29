@@ -1,7 +1,9 @@
-import type { ProviderErrorKind, ProviderId } from "@slayply/providers";
+import type { ProviderErrorKind } from "@slayply/providers";
 import { ProviderError, providerOrigin } from "@slayply/providers";
 
-export const PROVIDERS: Record<ProviderId, { name: string; keyUrl: string; keyLooks: string }> = {
+import type { AiProvider } from "../data/settings.js";
+export const PROVIDERS: Record<AiProvider, { name: string; keyUrl?: string; keyLooks?: string }> = {
+  codex: { name: "Codex" },
   anthropic: {
     name: "Claude",
     keyUrl: "https://platform.claude.com/settings/keys",
@@ -11,14 +13,16 @@ export const PROVIDERS: Record<ProviderId, { name: string; keyUrl: string; keyLo
   gemini: { name: "Gemini", keyUrl: "https://aistudio.google.com/apikey", keyLooks: "AI" },
 };
 
-const origins = (provider: ProviderId) => ({ origins: [`${providerOrigin(provider)}/*`] });
+const origins = (provider: AiProvider) => ({
+  origins: [provider === "codex" ? "http://127.0.0.1/*" : `${providerOrigin(provider)}/*`],
+});
 
-/** Chrome must allow the panel to reach the provider. Asked for when a key is added. */
-export const hasProviderAccess = (provider: ProviderId): Promise<boolean> =>
+/** Chrome must allow the panel to reach the provider. Asked for when connecting. */
+export const hasProviderAccess = (provider: AiProvider): Promise<boolean> =>
   chrome.permissions.contains(origins(provider));
 
 /** Call this first inside a click: Chrome refuses the question after anything has been awaited. */
-export const askProviderAccess = (provider: ProviderId): Promise<boolean> =>
+export const askProviderAccess = (provider: AiProvider): Promise<boolean> =>
   chrome.permissions.request(origins(provider));
 
 const WHAT_NOW: Record<ProviderErrorKind, (name: string) => string> = {
@@ -76,14 +80,26 @@ function howLong(ms: number): string {
 }
 
 /** Shown while Slayply waits until it may ask again. */
-export const explainWait = (ms: number, provider: ProviderId): string =>
+export const explainWait = (ms: number, provider: AiProvider): string =>
   `${PROVIDERS[provider].name} limits how fast Slayply can ask. It picks up again by itself after a pause of ${howLong(ms)}.`;
 
 /** One sentence or two: what went wrong and what to do. Never contains provider text or a key. */
-export function explainFailure(error: unknown, provider: ProviderId): string {
+export function explainFailure(error: unknown, provider: AiProvider): string {
   const { name } = PROVIDERS[provider];
   if (error instanceof ProviderError) {
     const { kind, retryAfterMs } = error;
+    if (provider === "codex") {
+      const fixes: Partial<Record<ProviderErrorKind, string>> = {
+        bad_reply: "Codex sent an unreadable reply. Test another model in Settings.",
+        network: "Can't reach Codex. Run the setup prompt in Codex and keep it running.",
+        auth: "Sign in to Codex on this computer, then try again.",
+        no_access: "Codex blocked this connection. Run the setup prompt again.",
+        invalid_request: "Update the Codex CLI to a version with isolated tools, then try again.",
+        no_model: "Codex can't use that model. Pick another in Settings.",
+        upstream: "Codex couldn't finish. Check the local connection and try again.",
+      };
+      if (fixes[kind]) return fixes[kind];
+    }
     return kind === "rate_limit" && retryAfterMs
       ? `${name} is limiting how fast you can ask. Try again in ${howLong(retryAfterMs)}, or pick another model in Settings.`
       : WHAT_NOW[kind](name);

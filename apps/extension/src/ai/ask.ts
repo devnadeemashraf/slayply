@@ -6,16 +6,18 @@ import {
   type ProviderClient,
   ProviderError,
   type ProviderErrorKind,
-  type ProviderId,
 } from "@slayply/providers";
-import { keyFor, type Settings } from "../data/settings.js";
+import { type AiProvider, keyFor, type Settings } from "../data/settings.js";
+import { createCodexClient } from "./codex.js";
 import { hasProviderAccess, NeedsSettingsError, PROVIDERS } from "./provider.js";
+
+type Client = Omit<ProviderClient, "id">;
 
 /**
  * Joins the core's questions to one model. Each question says how much thinking it deserves, unless
  * the person chose an effort. A reply of the wrong shape gets one more try, told what was wrong.
  */
-export function createAsk(client: ProviderClient, options: CallOptions): Ask {
+export function createAsk(client: Client, options: CallOptions): Ask {
   return async ({ name, schema, system, prompt, effort }) => {
     const request = { system, prompt, schemaName: name, schema: wireSchema(schema) };
     const call = { ...options, effort: options.effort ?? effort };
@@ -40,7 +42,7 @@ const MAX_MODELS = 4;
  * is shared between questions, so a model that was ruled out is not tried again.
  */
 export function createRecommendedAsk(
-  client: ProviderClient,
+  client: Client,
   models: readonly ModelInfo[],
   out: Set<string>,
   options: Omit<CallOptions, "model">,
@@ -61,19 +63,19 @@ export function createRecommendedAsk(
 }
 
 type Connection = {
-  client: ProviderClient;
+  client: Client;
   models: () => Promise<ModelInfo[]>;
   /** Models the person's plan turned out not to cover. */
   out: Set<string>;
 };
 const connections = new Map<string, Connection>();
-const idOf = (provider: ProviderId, apiKey: string) => `${provider} ${apiKey}`;
+const idOf = (provider: AiProvider, apiKey: string) => `${provider} ${apiKey}`;
 
 /** One connection for each key while the panel is open, because it learns as it goes. */
-function connectionFor(provider: ProviderId, apiKey: string): Connection {
+function connectionFor(provider: AiProvider, apiKey: string): Connection {
   const known = connections.get(idOf(provider, apiKey));
   if (known) return known;
-  const client = createProviderClient(provider);
+  const client = provider === "codex" ? createCodexClient() : createProviderClient(provider);
   let listing: Promise<ModelInfo[]> | undefined;
   const connection: Connection = {
     client,
@@ -91,8 +93,34 @@ function connectionFor(provider: ProviderId, apiKey: string): Connection {
   return connection;
 }
 
+/** A fresh catalog and a trial must succeed before switching away from the current provider. */
+export async function testCodexModel(
+  model: string,
+  effort: Settings["effort"],
+  signal: AbortSignal,
+  showModels: (models: ModelInfo[]) => void,
+) {
+  const limit = AbortSignal.any([signal, AbortSignal.timeout(120_000)]);
+  connections.delete(idOf("codex", ""));
+  const { client } = connectionFor("codex", "");
+  const list = await client.listModels("", limit);
+  limit.throwIfAborted();
+  showModels(list);
+  const selected = model ? list.find((item) => item.id === model) : list[0];
+  if (!selected) throw new ProviderError("no_model");
+  const trial = await createAsk(client, {
+    apiKey: "",
+    model: selected.id,
+    effort: effort || undefined,
+    signal: limit,
+  })(TRIAL);
+  limit.throwIfAborted();
+  if (!trial.ready) throw new ProviderError("bad_reply");
+  return selected.displayName;
+}
+
 /** The models a key can use. The first one is what "Recommended" means right now. */
-export async function listModels(provider: ProviderId, apiKey: string): Promise<ModelInfo[]> {
+export async function listModels(provider: AiProvider, apiKey: string): Promise<ModelInfo[]> {
   const { models, out } = connectionFor(provider, apiKey);
   const all = await models();
   return [...all.filter(({ id }) => !out.has(id)), ...all.filter(({ id }) => out.has(id))];
@@ -111,7 +139,8 @@ export async function connect(
   const { provider } = settings;
   const { name } = PROVIDERS[provider];
   const apiKey = keyFor(settings, provider);
-  if (apiKey === "") throw new NeedsSettingsError(`Add your ${name} key in Settings first.`);
+  if (provider !== "codex" && apiKey === "")
+    throw new NeedsSettingsError(`Add your ${name} key in Settings first.`);
   if (!(await hasProviderAccess(provider))) {
     throw new NeedsSettingsError(
       `Chrome has not allowed Slayply to reach ${name}. Allow it in Settings.`,

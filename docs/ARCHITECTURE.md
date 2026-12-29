@@ -1,6 +1,6 @@
 # Architecture
 
-Slayply is a Chrome extension with no server. This page explains how a click becomes a filled form. What it must do is in [SPEC.md](SPEC.md), and why it is built this way is in the [decision records](adr/README.md).
+Slayply is a Chrome extension with no hosted backend. This page explains how a click becomes a filled form. What it must do is in [SPEC.md](SPEC.md), and why it is built this way is in the [decision records](adr/README.md).
 
 ## The parts
 
@@ -87,6 +87,12 @@ Text from the page is marked as untrusted in every prompt. The AI's reply can on
 - **Thinking models.** Hidden thinking uses up the reply's length and can take minutes. There is no total time limit, only a limit on silence. A reply that thinking has cut short is asked for again with less thinking.
 - **Rejected settings.** If a model refuses the effort setting or the schema, the client leaves it out, and remembers that once it has worked.
 - **Which model.** "Recommended" is a good everyday model that a free key can use where the provider has one. If the person's plan does not cover it, `ai/ask.ts` moves on to the next one. **Save and test** has the model answer a small question, because a key that can list models may still not be allowed to use them.
+
+### Local Codex
+
+The extension's `ai/codex.ts` implements the same JSON and model-list operations without a provider key. On a click Chrome can grant optional HTTP access to 127.0.0.1. Requests use only port 47321, omit cookies and reject redirects. The setup prompt includes `ai/slayply-codex.mjs` as text. The user runs this adapter locally with Node, outside the extension.
+
+The adapter checks Host and the pinned extension Origin and accepts only POST /models and /ask. It speaks JSON-RPC over standard input and output to one Codex app-server process per request. It lists visible models with the default first. Before sending a question it checks that Codex enforces isolated dynamic tools. Each turn is ephemeral with no tools or environments, uses the chosen model and effort, and supplies the core's JSON schema. Only a completed turn's final message goes back through the usual validation. Disconnecting stops the child. Codex handles its own sign-in and provider traffic.
 
 ### Showing progress
 

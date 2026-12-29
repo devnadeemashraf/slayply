@@ -6,7 +6,7 @@
 
 **One click fills in the job application. You press submit.**
 
-A Chrome extension that reads a job application, writes an answer to each question from your own facts, and fills the form in. It runs on your own Claude, OpenAI or Gemini key.
+A Chrome extension that reads a job application, writes an answer to each question from your own facts, and fills the form in. It runs on your own Claude, OpenAI or Gemini key, or through Codex on your computer.
 
 [![CI](https://github.com/devnadeemashraf/slayply/actions/workflows/ci.yml/badge.svg)](https://github.com/devnadeemashraf/slayply/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/devnadeemashraf/slayply)](https://github.com/devnadeemashraf/slayply/releases/latest)
@@ -44,9 +44,17 @@ It is not on the Chrome Web Store yet.
 1. Download [slayply-extension.zip](https://github.com/devnadeemashraf/slayply/releases/latest/download/slayply-extension.zip) and unzip it.
 2. Open `chrome://extensions` and switch on **Developer mode**.
 3. Choose **Load unpacked** and pick the folder.
-4. Click the Slayply icon. It asks for your AI key, your resume and the roles you want.
+4. Click the Slayply icon. It asks for your AI connection, your resume and the roles you want.
 
 Then open a job application and click the icon, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>. Read the [disclaimer](#disclaimer) first.
+
+## Connect local Codex
+
+Choose **Codex** during setup or in **Settings → AI**. Copy the setup prompt and paste it into Codex on the same computer. It includes the [complete Node script](apps/extension/src/ai/slayply-codex.mjs). You need Node 24.21+ and a signed-in Codex CLI on your PATH with support for isolated dynamic tools. Tested with CLI 0.180.0-alpha.5.1. The app-server protocol is experimental.
+
+Keep the script running, click **Connect and test**, and allow Chrome to reach 127.0.0.1. Slayply asks a small question before saving the connection. Choose a model from Codex or keep its default. Auto picks the thinking effort per question. Your Codex provider receives the same filtered questions as a key-based provider and its usage limits apply. This is not offline inference.
+
+To restart, run `node slayply-codex.mjs` in the folder Codex created. Stop that process when finished. Use a trusted computer. The adapter listens only on 127.0.0.1:47321 and checks the extension origin, but other local programs can impersonate a browser or occupy the port. Never expose or forward it.
 
 ## How it works
 
@@ -62,7 +70,7 @@ flowchart LR
         Store --> Core
     end
 
-    Core <-- "job, questions, facts<br/>+ your own key" --> AI["Claude, OpenAI<br/>or Gemini"]
+    Core <-- "job, questions, facts" --> AI["Claude, OpenAI,<br/>Gemini or Codex"]
 ```
 
 1. **Read.** The click gives Slayply access to that one tab. It finds the fields, their labels and the job description.
@@ -90,7 +98,7 @@ There is no Slayply server. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) has t
 
 | What | Where it goes |
 | :-- | :-- |
-| The job post, the form's open questions, and your profile's facts | To the AI provider you chose, with your own key |
+| The job post, the form's open questions, and your profile's facts | To the AI provider you chose, using your key or local Codex |
 | Your email, phone, address and links | Into the form, never to the AI |
 | Your answers to personal and legal questions | Into the form, never to the AI |
 | Your resume | The file goes into the form. Its text, without contact details, goes to your AI provider |

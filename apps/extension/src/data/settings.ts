@@ -10,11 +10,12 @@ const MODEL_PATTERN = /^[\w.:-]{1,64}$/;
 /** Raised when what leaves the device changes, so an older agreement is not taken as a new one. */
 const PRIVACY_VERSION = 2;
 
+export type AiProvider = ProviderId | "codex";
 export type Settings = {
   anthropicKey: string;
   openaiKey: string;
   geminiKey: string;
-  provider: ProviderId;
+  provider: AiProvider;
   /** Model id, or "" for the provider's recommended one. */
   model: string;
   /** Reasoning effort, or "" to let each question decide. */
@@ -44,8 +45,11 @@ const KEY_FIELDS = {
   gemini: "geminiKey",
 } as const satisfies Record<ProviderId, keyof Settings>;
 
-export const keyFor = (settings: Settings, provider: ProviderId): string =>
-  settings[KEY_FIELDS[provider]];
+export const keyFor = (settings: Settings, provider: AiProvider): string =>
+  provider === "codex" ? "" : settings[KEY_FIELDS[provider]];
+
+export const hasCredentials = (settings: Settings) =>
+  settings.provider === "codex" || keyFor(settings, settings.provider) !== "";
 
 const text = (value: unknown): string => (typeof value === "string" ? value : "");
 
@@ -56,7 +60,10 @@ function parseSettings(raw: unknown): Settings {
     anthropicKey: text(record.anthropicKey),
     openaiKey: text(record.openaiKey),
     geminiKey: text(record.geminiKey),
-    provider: provider === "openai" || provider === "gemini" ? provider : "anthropic",
+    provider:
+      provider === "codex" || provider === "openai" || provider === "gemini"
+        ? provider
+        : "anthropic",
     model: MODEL_PATTERN.test(text(record.model)) ? text(record.model) : "",
     effort: effort === "low" || effort === "medium" || effort === "high" ? effort : "",
     privacyAccepted: record.privacyVersion === PRIVACY_VERSION,

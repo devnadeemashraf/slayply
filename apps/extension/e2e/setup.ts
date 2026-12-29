@@ -27,6 +27,10 @@ export async function finishSetup(panel: Page): Promise<void> {
   await panel.getByRole("button", { name: "Save and test" }).click();
   await panel.getByText("Key works.").waitFor();
   await panel.getByRole("button", { name: "Continue" }).click();
+  await finishProfile(panel);
+}
+
+export async function finishProfile(panel: Page): Promise<void> {
   await panel.getByLabel("Resume PDF").setInputFiles(RESUME_FILE);
   await panel.getByText("Added 1 job, 1 education entry and 2 skills.").waitFor();
   await panel.getByRole("button", { name: "Continue" }).click();

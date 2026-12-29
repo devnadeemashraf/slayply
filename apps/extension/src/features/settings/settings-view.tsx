@@ -2,7 +2,7 @@ import { Button, Icon, Segments, Switch, THEMES, type Theme } from "@slayply/ui"
 import { useRef, useState } from "react";
 import { PROVIDERS } from "../../ai/provider.js";
 import { exportBackup, importBackup, serializeBackup, wipeLocalData } from "../../data/backup.js";
-import { keyFor } from "../../data/settings.js";
+import { hasCredentials } from "../../data/settings.js";
 import { ISSUES_URL, RELEASES_URL, SITE_URL, SOURCE_URL } from "../../links.js";
 import { useNav } from "../../panel/nav.js";
 import { ConfirmButton, Go, Good, Keys, Problem, Screen } from "../../panel/parts.js";
@@ -144,7 +144,7 @@ function SettingsRoot() {
   const toast = useToast();
   const keys = useShortcut();
   const { name } = PROVIDERS[settings.provider];
-  const connected = keyFor(settings, settings.provider) !== "";
+  const connected = hasCredentials(settings);
   return (
     <Screen title="Settings">
       {error && <Problem>{error}</Problem>}
@@ -243,7 +243,7 @@ export function SettingsView() {
       {screen === "ai" && (
         <Screen
           title="AI"
-          lead="Your own key. You pay the provider for what you use, and nothing on top."
+          lead="Use an API key or connect to Codex on this computer. Your provider’s rates apply."
           onBack={back}
           backTo="Settings"
         >
