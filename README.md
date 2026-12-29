@@ -32,6 +32,7 @@ Slayply learns about you once. After that, each form takes one click and a read-
 - **Learns about you.** It reads your resume and asks what roles, level, locations and ways of working you want.
 - **Scores the job.** One number says how well your profile matches, with the requirements you meet and miss.
 - **Fills the form.** Contact details, resume, drop-downs, dates and the questions you have answered before.
+- **Suggests a salary for review.** For a minimum salary question, check the amount and its source under **Need you**. Edit it or click **Approve and fill** for that job only. The estimate uses a matching pay range and relevant experience. You decide what you can accept.
 - **Writes the rest.** Each open question gets a short answer built from your facts: the point in the first sentence, then the proof. It is checked and rewritten until it passes, and it lists the facts it used. **Go deeper** adds detail when you want it.
 - **Sounds like you.** Cover letters and "why us?" answers use what you say you enjoy, believe and are known for, so they add to your resume and do not repeat it. No long dashes, curly quotes or emoji.
 - **Asks when it does not know.** If a question needs something you never told it, it asks you once and remembers.

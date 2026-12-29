@@ -17,6 +17,7 @@ export * from "./profile.js";
 export * from "./questionnaire.js";
 export * from "./resume.js";
 export * from "./resume-read.js";
+export * from "./salary.js";
 export * from "./saved-answers.js";
 export * from "./text.js";
 export * from "./topics.js";

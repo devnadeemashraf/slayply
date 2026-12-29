@@ -4,6 +4,7 @@ import { type FormEvent, useCallback, useId, useState } from "react";
 import { useNav } from "../../panel/nav.js";
 import { CopyButton } from "../../panel/parts.js";
 import { useBusy, usePanel, useStored } from "../../panel/services.js";
+import { SalaryReview } from "./salary-review.js";
 import { type Change, type Row, type Session, valueText } from "./session.js";
 
 const FROM: Record<Exclude<Row["from"], null>, string> = {
@@ -202,12 +203,18 @@ function MoreYou({ field }: { field: FormField }) {
 export function RowEditor({ row, session, onSend, onAnswered }: EditorProps) {
   const { field, status, note, basis, key, from } = row;
   const [values, setValues] = useState(() => startingValues(row));
-  const [remember, setRemember] = useState(row.topic !== "consent");
+  const [remember, setRemember] = useState(row.topic !== "consent" && row.topic !== "salary");
   const [error, setError] = useState<string | null>(null);
   const [filling, fill] = useBusy();
   // An open box and "Remember this" already say that the profile has no answer yet.
   const plain = status === "ask" && key !== null && row.topic !== null && !isSensitive(row.topic);
-  const written = field.kind === "longtext" || from === "written" || status === "held";
+  const written =
+    row.topic !== "salary" &&
+    (field.kind === "longtext" || from === "written" || status === "held");
+  const review =
+    row.topic === "salary" &&
+    status === "ask" &&
+    ["text", "number", "longtext"].includes(field.kind);
 
   if (status === "missing") return <MissingFact {...{ row, session, onSend, onAnswered }} />;
   if (field.kind === "file") {
@@ -232,10 +239,12 @@ export function RowEditor({ row, session, onSend, onAnswered }: EditorProps) {
     event.preventDefault();
     send(field.kind === "check" ? ["yes"] : values);
   };
-  return (
+  const manual = (
     <form className="editor" onSubmit={submit}>
       {field.help && <p className="aside">{field.help}</p>}
-      {note && !plain && <p className={status === "held" ? "held-note" : "aside"}>{note}</p>}
+      {note && !plain && !review && (
+        <p className={status === "held" ? "held-note" : "aside"}>{note}</p>
+      )}
       {field.kind !== "check" && (
         <Answer field={field} values={values} onChange={setValues} error={error} />
       )}
@@ -266,5 +275,18 @@ export function RowEditor({ row, session, onSend, onAnswered }: EditorProps) {
         </ul>
       )}
     </form>
+  );
+  return review ? (
+    <SalaryReview
+      field={field}
+      session={session}
+      send={send}
+      busy={filling}
+      error={error}
+      manual={manual}
+      show={<ShowButton row={row} session={session} />}
+    />
+  ) : (
+    manual
   );
 }

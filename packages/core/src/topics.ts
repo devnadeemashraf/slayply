@@ -103,6 +103,10 @@ const LABEL_RULES: Rule[] = [
   ],
   [
     "salary",
+    /\b(minimum|min|lowest|acceptable|desired|expected|target|current|previous|last|past|starting|required) (?:\w+ ){0,3}(salary|compensation|pay|ctc)\b|\b(salary|compensation|pay) (would you|are you|do you|history|requested|desired|expected|minimum)\b|^(salary|annual salary|monthly salary)\b/,
+  ],
+  [
+    "salary",
     /\b(salary|compensation|pay) (expectation\w*|requirement\w*|range|target)\b|\b(expected|desired|target) (annual |base |total )?(salary|compensation|pay|ctc)\b|\bwhat are your (salary|compensation)\b/,
   ],
   ["noticePeriod", /\bnotice period\b/],

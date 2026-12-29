@@ -71,6 +71,14 @@ It works from labels and roles, not from one hard-coded selector per site. The d
 
 `core/plan.ts` gives every field one outcome before any AI is asked. `core/topics.ts` names what a field asks for: an identity detail, a repeated question such as notice period, a sensitive one, or an open question. Only open questions are written by the AI. The order matters for safety: a personal question is recognised here and never reaches a prompt.
 
+### Suggesting pay
+
+`core/salary.ts` calculates a review-only amount on the device. `planField` routes a minimum, numeric or unit-specific pay request to the applicant before looking up saved answers. The editor reads structured profile entries and saved jobs locally. Approval uses the ordinary fill queue with the page's typing protection enabled.
+
+The first choice is an explicit range from the job page. Otherwise use the median endpoints of at least three comparable postings from other companies saved in the last 180 days, matching title, country and currency. For GBP questions about supported roles in the UK or with no known country, the final range source is a dated snapshot of nine [National Careers Service profiles](https://nationalcareers.service.gov.uk/explore-careers). Each result links to the relevant profile. Check the linked starter and experienced figures before extending the snapshot beyond 29 December 2027.
+
+The experience adjustment is a Slayply heuristic. Each completed year in related roles moves the suggestion 10% of the way from the lower end towards the upper end, capped at the midpoint. Overlapping months count once. Use a higher profile minimum, or the minimum alone when no range is available. Divide an annual estimate by 12 for a monthly request and round up. Only the applicant can decide their actual minimum.
+
 ### Writing
 
 `core/write.ts` drafts, checks and rewrites. Facts carry IDs such as `F07`, and each draft must cite the ones it used. `core/grounding.ts` then compares the draft's numbers and names with the facts and the job post. A second AI call, with its own instructions, looks for claims the facts do not support. A draft gets two rewrites, and a true one gets a single rewrite for style.

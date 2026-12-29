@@ -441,6 +441,9 @@ export function createSession(deps: SessionDeps) {
 
   return {
     getState: () => state,
+    /** Only pay read directly from the page can be called a posted range. */
+    salaryJob: () =>
+      scan && { ...scan.facts, title: scan.facts.title || state.job?.title || scan.title },
     subscribe(listener: () => void): () => void {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -502,7 +505,7 @@ export function createSession(deps: SessionDeps) {
           ? `Keep it under ${maxChars} characters.`
           : "Enter an answer first.";
       }
-      await put(ref, value, "you", { own: true });
+      await put(ref, value, "you", { own: row.topic !== "salary" });
       setRow(ref, { basis: [] });
       if (remember && row.key) {
         try {
@@ -530,7 +533,7 @@ export function createSession(deps: SessionDeps) {
     /** Writes the answer again with a change: a request in words, or more or less detail. */
     async rewrite(ref: string, change: Change): Promise<void> {
       const row = rowOf(ref);
-      if (row) await writeOne(row, change);
+      if (row && row.topic !== "salary") await writeOne(row, change);
     },
 
     /** Takes everything off the page again. Returns how many fields were cleared. */

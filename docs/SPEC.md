@@ -38,6 +38,12 @@ Each field gets exactly one outcome:
 - "Take answers off" removes everything Slayply filled from the page again.
 - Later pages of the same application reuse the job that was already read.
 
+### Reviewing a salary
+
+- Minimum salary questions and requests for specific currencies, periods or numeric amounts require review. A generic salary expectation can still use a saved answer or profile range.
+- Show one editable suggestion, its currency and period, and the basis for the amount. Only **Approve and fill** enters the suggestion, as digits for this application. A suggestion is never remembered for another job.
+- Use a comparable pay range and related experience, respecting a higher minimum in the same currency from the profile. Calculate locally. Never estimate current or past pay, convert currencies or invent market data. When the evidence is missing or units conflict, ask for a manual answer.
+
 ### The match score
 
 One number from 0 to 100, for how well your profile matches the job. The AI judges each requirement and must cite a fact; code adds the score up. Requirements carry 70 points, role 12, location 10 and seniority 8. A target you never set is left out. A job that hits one of your dealbreakers cannot score above 30. Answers never get a score.

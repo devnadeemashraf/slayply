@@ -3,6 +3,7 @@ import { type ContextAnswers, OPTION_LABELS } from "./context-answers.js";
 import { countryIn } from "./countries.js";
 import type { FactSheet } from "./facts.js";
 import type { FillValue, FormField } from "./form.js";
+import { requiresSalaryReview } from "./salary.js";
 import { type SavedAnswer, savedKey } from "./saved-answers.js";
 import {
   type IdentityTopic,
@@ -214,6 +215,9 @@ export function planField(
     return value ? { ...base, action: "fill", value, from: "saved" } : { ...base, action: "write" };
   }
 
+  if (topic === "salary" && requiresSalaryReview(field)) {
+    return { ...base, action: "ask", key: null, why: "Review the amount before filling it in." };
+  }
   const perCountry = topic === "workAuthorized" || topic === "sponsorship" || topic === "salary";
   const named = countryIn(field.label);
   if (perCountry && named === null && place.country === null && !countryIsFinal) {
