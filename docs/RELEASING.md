@@ -38,4 +38,6 @@ Version 1 of the extension calls a small server. It runs from the `v1-relay` bra
 
 ## Chrome Web Store
 
+See the [update roadmap](UPDATE_PLAN.md) for the migration, automatic update tests and rollback plan.
+
 Upload the zip from the GitHub release and paste the text from [STORE_LISTING.md](STORE_LISTING.md). The manifest carries a public key, which keeps the extension's ID the same for everyone who installs from the zip. The store may give it a different ID, and saved data does not move between IDs. People who switch should export from Settings first and import afterwards.
