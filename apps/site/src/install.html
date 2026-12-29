@@ -2,7 +2,7 @@
 title: Install Slayply, the free job application autofill for Chrome
 description: How to install Slayply in Chrome: download the zip, load it, pin the icon and connect your AI. Free and open source.
 name: Install
-updated: 2026-12-24
+updated: 2026-12-29
 -->
       <article class="wide page">
         <header class="opening">
@@ -30,10 +30,16 @@ updated: 2026-12-24
         </ol>
 
         <h2>Connect your AI</h2>
-        <p>To use Codex on this computer, choose Codex in setup. Paste the setup prompt into Codex
-          and keep the local connection running. You need Node.js 24.21 or later and a signed-in
-          Codex CLI with isolated tool support. Click Connect and test, allow access to 127.0.0.1
-          and choose a model. Your Codex provider receives the requests and its limits apply.</p>
+        <p>
+          Slayply 2.1.0 adds a local Codex connection. You need Node.js 24.21 or later and a
+          signed-in Codex CLI with isolated tool support. Your Codex provider receives the requests
+          and its usage limits apply.
+        </p>
+        <ol class="steps">
+          <li>Choose <strong>Codex</strong> during setup or in Settings under AI.</li>
+          <li>Copy the setup prompt and paste it into Codex on this computer. Keep the local connection running.</li>
+          <li>Click <strong>Connect and test</strong> and allow Chrome to reach 127.0.0.1. Keep the recommended model or choose another.</li>
+        </ol>
         <p>You can also use a key from one of these providers.</p>
         <ul>
           <li><strong>Claude:</strong> make a key in the Claude Console and add some credit.</li>

@@ -92,7 +92,7 @@ There is no Slayply server. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) has t
 | LinkedIn Easy Apply | A copy of its form. Off until you switch it on, because LinkedIn's terms forbid it |
 | Other career sites | A general filler. No field failed on live Breezy and Teamtailor forms; expect gaps elsewhere |
 
-**Not yet proven:** automated tests use scripted AI replies, and the graded run against real models has not been recorded for version 2. It has had little use with real keys so far. If you try it, please [say how it went](https://github.com/devnadeemashraf/slayply/issues/new/choose), and never paste your key into an issue.
+**AI testing.** A signed-in Codex CLI read a fictional resume and filled a sample application in Chromium. It wrote two answers and left a question about missing experience for the applicant. The regular automated suite uses scripted replies. The graded run against real models has not been recorded for version 2. If you try it, please [say how it went](https://github.com/devnadeemashraf/slayply/issues/new/choose), and never paste your key into an issue.
 
 ## Privacy
 
