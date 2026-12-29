@@ -184,7 +184,7 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
         }}
       />
       {local ? (
-        <CodexSetup />
+        !working && <CodexSetup />
       ) : asksForKey ? (
         <div className="with-button">
           <TextField
@@ -316,6 +316,14 @@ export function AiKey({ onConnected }: { onConnected?: () => void }) {
             </>
           )}
         </>
+      )}
+      {local && working && (
+        <details>
+          <summary>Codex setup instructions</summary>
+          <div className="stack">
+            <CodexSetup />
+          </div>
+        </details>
       )}
     </form>
   );

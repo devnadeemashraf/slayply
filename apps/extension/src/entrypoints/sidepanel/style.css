@@ -977,6 +977,14 @@ code {
 
 /* Setup: each finished step is a sticker. */
 
+/* Reserve the footer's actual height when a connection reveals more fields. */
+.screen:has(> .body > .setup) > .body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scroll-padding-block: var(--space-3);
+}
+
 .setup-steps {
   display: flex;
   gap: 6px;
