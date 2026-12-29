@@ -7,6 +7,7 @@ import { requiresSalaryReview } from "./salary.js";
 import { type SavedAnswer, savedKey } from "./saved-answers.js";
 import {
   type IdentityTopic,
+  isDialCode,
   isIdentity,
   isRepeated,
   isSensitive,
@@ -199,6 +200,26 @@ export function planField(
   const base = { field, topic };
   if (field.filled) return { ...base, action: "skip", why: "Already filled in." };
 
+  if (topic === "phone" && isDialCode(field)) {
+    const phone = person.answers?.private.phone?.replace(/[\s().-]/g, "").replace(/^00/, "+");
+    const matches = field.options.filter((option) => {
+      const code = /\+\d{1,4}\b/.exec(option)?.[0];
+      return code && phone?.startsWith(code);
+    });
+    if (matches.length === 1)
+      return {
+        ...base,
+        action: "fill",
+        value: { type: "choose", options: matches },
+        from: "profile",
+      };
+    return {
+      ...base,
+      action: "ask",
+      key: null,
+      why: "Choose the calling code for your phone number.",
+    };
+  }
   if (field.kind === "file") {
     if (topic === "resume" && person.hasResumeFile) {
       return { ...base, action: "fill", value: { type: "file" }, from: "profile" };

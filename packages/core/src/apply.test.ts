@@ -8,6 +8,7 @@ import {
   type JobRead,
   jobReadSchema,
   type Person,
+  planField,
   runApplication,
   type SavedAnswer,
   type Step,
@@ -64,6 +65,21 @@ const field = (label: string, extra: Partial<FormField> = {}): FormField => ({
   hint: "",
   filled: false,
   ...extra,
+});
+it("matches a unique international phone prefix locally and asks on ambiguity", () => {
+  const code = (options: string[]) =>
+    planField(
+      field("Phone country code", { kind: "choice", options }),
+      person(),
+      { country: "Germany", company: "" },
+      true,
+    );
+  expect(code(["Germany (+49)", "India (+91)"])).toMatchObject({
+    topic: "phone",
+    action: "fill",
+    value: { type: "choose", options: ["India (+91)"] },
+  });
+  expect(code(["First (+91)", "Second (+91)"])).toMatchObject({ topic: "phone", action: "ask" });
 });
 const YES_NO = { kind: "choice" as const, options: ["Yes", "No"] };
 
@@ -439,6 +455,15 @@ describe("written answers", () => {
       scripted({ answers: [[draft("q1", { missing: "Have you used Acme?", factIds: [] })]] }),
     );
     expect(written).toEqual([{ ref: WHY.ref, status: "missing", ask: "Have you used Acme?" }]);
+  });
+
+  it("shows the writer every option in a long fixed list", async () => {
+    const options = [...Array.from({ length: 90 }, (_, i) => "Database " + i), "PostgreSQL"];
+    const pick = field("Which database do you know?", { kind: "choice", options });
+    const ai = scripted({ answers: [[draft("q1", { options: ["PostgreSQL"] })]] });
+    await run([pick], person(), ai);
+    const request = ai.prompts.find((item) => item.name === "answers");
+    expect(options.every((option) => request?.text.includes("- " + option))).toBe(true);
   });
 
   it("only picks listed options that a fact supports", async () => {

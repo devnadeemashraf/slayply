@@ -59,6 +59,50 @@ const text = (value: string): FillValue => ({ type: "text", text: value });
 const choose = (...options: string[]): FillValue => ({ type: "choose", options });
 
 describe.concurrent("reading a form", () => {
+  it("keeps Easy Apply questions and all their selectable answers inside the active modal", async () => {
+    const { page, scan, field, fill } = await openForm(
+      "easy-apply",
+      "https://www.linkedin.com/jobs/view/123",
+    );
+    expect(scan.fields.map((f) => f.label)).toEqual([
+      "How do you approach a difficulty?",
+      "What job do you prefer?",
+      "Work style",
+      "Phone country code",
+      "Email address",
+      "Describe your agent. How did you recover from errors?",
+      "Describe an incident",
+      "Design a registry",
+    ]);
+    expect(scan.text).not.toContain("Private example");
+    expect(field("How do").options).toEqual([
+      "Think it through",
+      "Take a break",
+      "Try different solutions",
+    ]);
+    expect(field("What job").options).toEqual(["Flexible", "Stable"]);
+    expect(field("Work style").options).toEqual(["Solo", "Together"]);
+    expect(field("Phone country")).toMatchObject({
+      filled: false,
+      options: ["France (+33)", "India (+91)"],
+    });
+    expect(field("Email address").filled).toBe(true);
+    expect(field("Design").filled).toBe(true);
+    expect(await fill("How do", choose("Try different solutions"))).toBe(true);
+    expect(await fill("What job", choose("Stable"))).toBe(true);
+    expect(await fill("Work style", choose("Together"))).toBe(true);
+    expect(await fill("Phone country", choose("India (+91)"))).toBe(true);
+    expect(await fill("Describe your", text("I used retries."))).toBe(true);
+    expect(await page.locator("input:checked").count()).toBe(2);
+    expect(await page.locator("#agent").inputValue()).toBe("I used retries.");
+    expect(await page.locator("textarea").last().inputValue()).toBe("Existing draft");
+    await page
+      .locator(".jobs-easy-apply-modal")
+      .last()
+      .evaluate((el) => el.setAttribute("aria-hidden", "true"));
+    expect(await fill("Describe an incident", text("Late answer"))).toBe(false);
+    await page.close();
+  });
   it("finds every question and none of the traps", async () => {
     const { scan, field } = await openForm("standard");
     expect(scan.fields.map(({ label, kind }) => `${kind}: ${label.slice(0, 40)}`)).toEqual([

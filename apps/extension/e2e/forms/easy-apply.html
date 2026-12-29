@@ -1,0 +1,34 @@
+<!doctype html>
+<title>Sample vacancy</title>
+<div id="job-details">We build tools.</div>
+<input type="radio" name="pace" aria-label="Outside">
+<div class="jobs-easy-apply-modal" aria-hidden="true"><input aria-label="Inactive"></div>
+<div class="jobs-easy-apply-modal">
+  <h2>Apply to Example</h2>
+  <fieldset>
+    <legend>How do you approach a difficulty?*</legend>
+    <label><input type="radio" name="a"><span aria-hidden="true">Think it through</span><span class="visually-hidden">Think it through</span></label>
+    <label><input type="radio" name="b">Take a break</label>
+    <label><input type="radio" name="c">Try different<br>solutions</label>
+  </fieldset>
+  <div role="group">
+    <div role="radiogroup" aria-labelledby="job">
+      <span id="job">What job do you prefer?</span>
+      <input type="radio" role="radio" name="pace" aria-labelledby="job flex"><span id="flex">Flexible</span>
+      <input type="radio" role="radio" name="pace" aria-labelledby="job stable"><span id="stable">Stable</span>
+    </div>
+    <div role="radiogroup" aria-label="Work style">
+      <button type="button" role="radio" aria-checked="false">Solo</button>
+      <button type="button" role="radio" aria-checked="false" onclick="this.setAttribute('aria-checked','true')">Together</button>
+      <button type="button" role="radio" aria-disabled="true">Unavailable</button>
+    </div>
+    <label>Phone country code<select><option value="0">Select an option</option><option disabled>Invalid</option><option>France (+33)</option><option>India (+91)</option></select></label>
+    <label>Email address<select><option>fiction@example.org</option></select></label>
+  </div>
+  <section><h3>Work experience</h3>Your title: Private example<button>Edit</button></section>
+  <label for="agent">Describe your agent.<br>How did you recover from errors?*</label>
+  <textarea id="agent"></textarea>
+  <label>Describe an incident<textarea></textarea></label>
+  <label>Design a registry<textarea>Existing draft</textarea></label>
+  <button>Next</button>
+</div>

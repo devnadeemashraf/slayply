@@ -75,7 +75,8 @@ Each application is saved with its answers and a status: saved, applied, intervi
 ## Sites
 
 - **Greenhouse, Ashby, Lever, Workable, Gem, Workday, SmartRecruiters:** the job description is also read from the site's public data when the form does not show it.
-- **LinkedIn Easy Apply:** a separate switch, off by default, with a warning that LinkedIn's terms forbid it.
+- **LinkedIn Easy Apply:** a separate switch, off by default, with a warning that LinkedIn's terms forbid it. Read only the active application modal for fields. Keep each question's choices together and preserve prefilled selections. Use a unique international phone prefix locally for the calling code. Leave read-only work history cards and page navigation to the applicant.
+- When facts cannot resolve a choice, show the available options for the applicant to pick. Never invent a preference.
 - **Everywhere else:** a general filler that works from labels and standard controls.
 
 What has been proven on live forms is in the [README](../README.md#what-has-been-tested). Keep that table true.

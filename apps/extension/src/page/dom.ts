@@ -51,6 +51,13 @@ export function readText(root: Element, skip?: (element: Element) => boolean): s
     if (SKIP_TEXT.has(node.tagName.toUpperCase()) || skip?.(node)) return;
     if (/^(listbox|option|alert|status|tooltip)$/.test(node.getAttribute("role") ?? "")) return;
     if (isHidden(node)) return;
+    // LinkedIn repeats visible labels for screen readers. Keep standalone accessible labels.
+    if (
+      node.classList.contains("visually-hidden") &&
+      node.previousElementSibling?.matches('[aria-hidden="true"]') &&
+      node.textContent?.trim() === node.previousElementSibling.textContent?.trim()
+    )
+      return;
     const block = BLOCK.test(node.tagName);
     if (block) text += "\n";
     for (const child of node.childNodes) visit(child);

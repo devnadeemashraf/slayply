@@ -15,10 +15,25 @@ const APPLICATION_URLS = [
 
 function easyApply(doc: Document): Element | null {
   for (const root of rootsOf(doc)) {
-    for (const dialog of root.querySelectorAll('[role="dialog"], dialog[open]')) {
-      if (isHidden(dialog)) continue;
-      const title = dialog.querySelector("h1, h2, h3")?.textContent ?? "";
-      if (dialog.matches('[class*="easy-apply"]') || /\bapply to\b/i.test(title)) return dialog;
+    for (const dialog of root.querySelectorAll(
+      '[role="dialog"], dialog[open], .jobs-easy-apply-modal, .artdeco-modal:has(.jobs-easy-apply-content)',
+    )) {
+      if (
+        isHidden(dialog) ||
+        !dialog.getClientRects().length ||
+        dialog.closest('[hidden], [inert], [aria-hidden="true"]')
+      )
+        continue;
+      const title = [
+        dialog.getAttribute("aria-label"),
+        dialog.querySelector("h1, h2, h3")?.textContent,
+      ].join(" ");
+      if (
+        dialog.matches('[class*="easy-apply"]') ||
+        dialog.querySelector(".jobs-easy-apply-content") ||
+        /\bapply to\b/i.test(title)
+      )
+        return dialog;
     }
   }
   return null;

@@ -269,6 +269,18 @@ describe("a field the person filled in while Slayply was writing", () => {
 });
 
 describe("answers that need the person", () => {
+  it("offers the actual choices when facts cannot decide a preference", async () => {
+    const choice = field("0:4", "What job do you prefer?", {
+      kind: "choice",
+      options: ["Stable", "Flexible"],
+    });
+    const run = setup({
+      scans: [scan({ fields: [NAME, EMAIL, choice] })],
+      drafts: [{ answer: "", missing: "Which job do you prefer?" }],
+    });
+    await run.session.start();
+    expect(run.row("0:4")).toMatchObject({ status: "ask", field: choice });
+  });
   it("asks for a missing fact, saves it, and writes the answer with it", async () => {
     const run = setup({
       drafts: [{ answer: "", missing: "Which billing systems have you built?" }],

@@ -3,11 +3,12 @@ import {
   type FieldKind,
   type FillValue,
   type FormField,
+  isPlaceholder,
   matchOption,
   type PageScan,
   plain,
 } from "@slayply/core";
-import { ancestors, key, press, typeInto, until, wait } from "./dom.js";
+import { ancestors, key, press, rootsOf, typeInto, until, wait } from "./dom.js";
 import { jobSourceFor, pageText, readRemoteJob, structuredData } from "./job-source.js";
 import { describe, kindOf, partsOf } from "./labels.js";
 import { chooseInMenu, chosenIn, clearMenu, menuCanSearch, readMenu } from "./menus.js";
@@ -65,6 +66,12 @@ function refFor(element: Element): string {
   return ref;
 }
 
+function selectable(option: HTMLOptionElement): boolean {
+  return (
+    option.value !== "" && !option.matches(":disabled, [hidden]") && !isPlaceholder(option.text)
+  );
+}
+
 function hasValue(widget: Widget): boolean {
   switch (widget.type) {
     case "text": {
@@ -75,7 +82,9 @@ function hasValue(widget: Widget): boolean {
     case "rich":
       return (widget.element.textContent ?? "").trim() !== "";
     case "select":
-      return widget.element.value !== "" && widget.element.selectedIndex > 0;
+      return [...widget.element.selectedOptions].some(
+        (option) => option.value !== "" && !isPlaceholder(option.text),
+      );
     case "menu":
       return chosenIn(widget.element) !== "";
     case "options":
@@ -152,9 +161,7 @@ async function scan(): Promise<FrameScan> {
     const filled = hasValue(widget);
     let options: string[] = [];
     if (widget.type === "select") {
-      options = [...widget.element.options]
-        .filter((option) => option.value !== "")
-        .map((option) => option.text.trim());
+      options = [...widget.element.options].filter(selectable).map((option) => option.text.trim());
     } else if (widget.type === "options") {
       options = widget.options.map(({ label }) => label);
     } else if (widget.type === "menu" && !filled) {
@@ -196,7 +203,13 @@ async function scan(): Promise<FrameScan> {
 function resolve(ref: string): Widget | null {
   const entry = known.get(ref);
   if (!entry) return null;
-  if (partsOf(entry.widget)[0]?.isConnected) return entry.widget;
+  if (partsOf(entry.widget)[0]?.isConnected) {
+    const area = formArea(document);
+    if (!area) return null;
+    if (area !== document && !rootsOf(area).some((root) => root.contains(entry.widget.element)))
+      return null;
+    return entry.widget;
+  }
   const again = look().filter(
     ({ widget, description }) => kindOf(widget) === entry.kind && description.label === entry.label,
   );
@@ -328,11 +341,17 @@ async function apply(widget: Widget, { value, file }: FillCommand): Promise<bool
   if (value.type !== "choose") return false;
 
   if (widget.type === "select") {
-    const texts = [...widget.element.options].map((option) => option.text.trim());
+    const texts = [...widget.element.options]
+      .filter(selectable)
+      .map((option) => option.text.trim());
     const wanted = value.options.map((option) => matchOption(option, texts));
-    if (wanted.includes(null)) return false;
+    if (
+      (!widget.element.multiple && wanted.length !== 1) ||
+      wanted.some((name) => texts.filter((t) => t === name).length !== 1)
+    )
+      return false;
     for (const option of widget.element.options) {
-      if (wanted.includes(option.text.trim())) option.selected = true;
+      if (selectable(option) && wanted.includes(option.text.trim())) option.selected = true;
       else if (widget.element.multiple) option.selected = false;
     }
     widget.element.dispatchEvent(new Event("input", { bubbles: true }));
@@ -342,7 +361,11 @@ async function apply(widget: Widget, { value, file }: FillCommand): Promise<bool
   if (widget.type === "options") {
     const labels = widget.options.map(({ label }) => label);
     const wanted = value.options.map((option) => matchOption(option, labels));
-    if (wanted.includes(null)) return false;
+    if (
+      (!widget.many && wanted.length !== 1) ||
+      wanted.some((name) => labels.filter((t) => t === name).length !== 1)
+    )
+      return false;
     for (const { element, label } of widget.options) {
       if (wanted.includes(label) && !(await setOn(element, true))) return false;
     }

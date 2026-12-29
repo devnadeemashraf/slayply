@@ -90,7 +90,7 @@ There is no Slayply server. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) has t
 | Workable | The same, except the resume box |
 | Workday | A copy of its form. The real one needs an account |
 | SmartRecruiters | Job descriptions read live. Its form is behind a bot check, so filling is untested |
-| LinkedIn Easy Apply | A copy of its form. Off until you switch it on, because LinkedIn's terms forbid it |
+| LinkedIn Easy Apply | Sample modals with contact fields, radio groups and long questions. Off by default because LinkedIn's terms forbid it |
 | Other career sites | A general filler. No field failed on live Breezy and Teamtailor forms; expect gaps elsewhere |
 
 **AI testing.** A signed-in Codex CLI read a fictional resume and filled a sample application in Chromium. It wrote two answers and left a question about missing experience for the applicant. The regular automated suite uses scripted replies. The graded run against real models has not been recorded for version 2. If you try it, please [say how it went](https://github.com/devnadeemashraf/slayply/issues/new/choose), and never paste your key into an issue.

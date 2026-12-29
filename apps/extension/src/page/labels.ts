@@ -31,6 +31,8 @@ function ownText(widget: Widget): (element: Element) => boolean {
     for (const label of byIds(element, element.getAttribute("aria-labelledby"))) labels.add(label);
     labels.add(element);
   }
+  for (const question of byIds(widget.element, widget.element.getAttribute("aria-labelledby")))
+    labels.delete(question);
   return (element) => labels.has(element) || isError(element);
 }
 
@@ -75,8 +77,13 @@ function nearbyText(widget: Widget, others: readonly Element[]): string {
 function containerOf(widget: Widget, others: readonly Element[]): Element {
   const parts = partsOf(widget);
   let best: Element = widget.element;
+  const modal = widget.element.closest(".jobs-easy-apply-modal, .jobs-easy-apply-content");
   for (const parent of ancestors(widget.element, 7)) {
-    if (others.some((element) => parent.contains(element) && !parts.includes(element))) break;
+    if (
+      parent === modal ||
+      others.some((element) => parent.contains(element) && !parts.includes(element))
+    )
+      break;
     best = parent;
   }
   return best;
@@ -126,8 +133,11 @@ export function describe(widget: Widget, others: readonly Element[]): Descriptio
     .filter((el) => !isError(el) && !/placeholder/.test(el.id))
     .map((el) => readText(el))
     .join("\n");
-  // The question is the first line; what follows it is guidance.
-  const [first = "", ...rest] = full.split("\n").filter(Boolean);
+  // Easy Apply wraps a single question over several lines in the same label.
+  const lines = full.split("\n").filter(Boolean);
+  const [first = "", ...rest] = element.closest(".jobs-easy-apply-modal, .jobs-easy-apply-content")
+    ? [lines.join(" ")]
+    : lines;
   const extra = [...rest, described, everything.replace(full, "")]
     .join("\n")
     .split("\n")

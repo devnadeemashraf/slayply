@@ -249,7 +249,11 @@ export function createSession(deps: SessionDeps) {
     const row = rowOf(result.ref);
     if (!row) return;
     if (result.status === "missing") {
-      setRow(result.ref, { status: "missing", note: result.ask, value: null });
+      setRow(result.ref, {
+        status: row.field.options.length ? "ask" : "missing",
+        note: result.ask,
+        value: null,
+      });
     } else if (result.status === "blank") {
       setRow(result.ref, { status: "blank", note: "Optional, and nothing true worth adding." });
     } else {

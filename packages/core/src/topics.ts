@@ -174,11 +174,20 @@ const HINT_RULES: Rule[] = [
   ["coverLetter", /\bcover ?letter\b/],
 ];
 
+export function isDialCode(field: Pick<FormField, "label" | "hint">): boolean {
+  return (
+    /^(?:(?:phone|mobile|telephone) )?(?:country (?:calling )?|dial(?:l?ing)? |calling )code$/.test(
+      plain(field.label),
+    ) || /\btel-country-code\b/.test(field.hint)
+  );
+}
+
 /** What a field is about. Legal and personal topics win every tie, so they never reach the AI. */
 export function topicOf(field: Pick<FormField, "kind" | "label" | "help" | "hint">): Topic {
   const label = plain(field.label).replace(/ (required|optional)$/, "");
   const hint = plain(field.hint.replace(/([a-z])([A-Z])/g, "$1 $2"));
 
+  if (isDialCode(field)) return "phone";
   if (field.kind === "file") {
     // An "autofill from resume" box lets the site guess, and it would overwrite what Slayply fills.
     if (/\b(auto ?fill|parse|import)\b/.test(label)) return "otherFile";

@@ -118,11 +118,13 @@ const MAX_REWRITES = 2;
 const MAX_POLISHES = 1;
 const BATCH = 10;
 const UNFINISHED = "The AI stopped before this was checked. Read it before you use it.";
-const MAX_LISTED_OPTIONS = 80;
+// Bound the total size of the option text without dropping a long list of short choices.
+const MAX_OPTION_CHARS = 12_000;
 
 const isChoice = (field: FormField): boolean => field.kind === "choice" || field.kind === "choices";
 const listed = (field: FormField): boolean =>
-  field.options.length > 0 && field.options.length <= MAX_LISTED_OPTIONS;
+  field.options.length > 0 &&
+  field.options.reduce((total, option) => total + option.length + 3, 0) <= MAX_OPTION_CHARS;
 
 function describeQuestion({ field, id, format }: Item): string {
   const words = wordLimit(`${field.label} ${field.help}`);

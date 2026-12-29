@@ -217,7 +217,8 @@ export function pageText(doc: Document): string {
     .map((root) => root.querySelector(JOB_BOX))
     .find((element) => element !== null);
   const own = box ? readText(box) : "";
-  if (own.length >= 100) return own.slice(0, MAX_TEXT);
+  if (own.length >= 100 || /(^|\.)linkedin\.com$/.test(doc.location.hostname))
+    return own.slice(0, MAX_TEXT);
   const skip = (element: Element): boolean =>
     /^(NAV|HEADER|FOOTER|ASIDE)$/.test(element.tagName) ||
     /^(navigation|banner|contentinfo|dialog)$/.test(element.getAttribute("role") ?? "");

@@ -35,7 +35,13 @@ function isShown(element: Element, viaParent: boolean): boolean {
 function usable(element: Element): boolean {
   const input = element as HTMLInputElement;
   const type = element.tagName === "INPUT" ? input.type : "";
-  if (IGNORED_INPUTS.test(type) || input.disabled) return false;
+  if (
+    IGNORED_INPUTS.test(type) ||
+    input.disabled ||
+    element.matches(":disabled") ||
+    element.closest('[inert], [aria-disabled="true"]')
+  )
+    return false;
   if (CAPTCHA.test(`${input.name} ${element.id} ${element.className}`)) return false;
   if (element.closest('[role="search"], [role="listbox"], [role="menu"]')) return false;
   const drawnByWrapper = /^(radio|checkbox|file)$/.test(type);
@@ -48,7 +54,11 @@ function usable(element: Element): boolean {
 
 /** What a radio button or tick box says next to it. */
 function optionLabel(input: HTMLInputElement): string {
-  const named = byIds(input, input.getAttribute("aria-labelledby")).map((el) => readText(el));
+  const group = input.closest('[role="radiogroup"],fieldset,[role="group"]');
+  const question = byIds(input, group?.getAttribute("aria-labelledby") ?? null);
+  const named = byIds(input, input.getAttribute("aria-labelledby"))
+    .filter((el) => !question.includes(el))
+    .map((el) => readText(el));
   const text =
     named.join(" ").trim() ||
     [...(input.labels ?? [])]
@@ -57,7 +67,7 @@ function optionLabel(input: HTMLInputElement): string {
       .trim() ||
     input.getAttribute("aria-label")?.trim() ||
     "";
-  if (text) return text;
+  if (text) return text.replace(/\s+/g, " ");
   const wrapper = parentOf(input);
   return (wrapper && readText(wrapper)) || input.value;
 }
@@ -74,10 +84,21 @@ function commonAncestor(elements: readonly Element[]): Element {
 }
 
 /** The boxes that answer the same question as `input`. */
-function groupOf(input: HTMLInputElement): HTMLInputElement[] {
+function groupOf(input: HTMLInputElement, area: Document | Element): HTMLInputElement[] {
   const root = input.getRootNode() as Document | ShadowRoot;
+  const boundary = area instanceof Element && area.contains(input) ? area : root;
+  const selector =
+    '[role="radiogroup"], fieldset, .fb-dash-form-element, .jobs-easy-apply-form-element';
+  const group = input.closest(selector);
+  if (input.type === "radio" && group && boundary.contains(group)) {
+    const boxes = boxesIn(group, "radio").filter((box) => box.closest(selector) === group);
+    const names = new Set(boxes.map((box) => box.name));
+    if (group.matches('[role="radiogroup"]') || names.size === 1 || names.size === boxes.length)
+      return boxes;
+    return boxes.filter((box) => box.name === input.name);
+  }
   if (input.name) {
-    const scope = input.form ?? root;
+    const scope = input.form && boundary.contains(input.form) ? input.form : boundary;
     const same = [
       ...scope.querySelectorAll<HTMLInputElement>(
         `input[type="${input.type}"][name="${CSS.escape(input.name)}"]`,
@@ -87,6 +108,7 @@ function groupOf(input: HTMLInputElement): HTMLInputElement[] {
   }
   // No shared name: the group is the closest container that holds more than one box and nothing else.
   for (const parent of ancestors(input, 5)) {
+    if (!boundary.contains(parent)) break;
     const others = [...parent.querySelectorAll(CONTROLS)].filter(
       (el) => (el as HTMLInputElement).type !== input.type && usable(el),
     );
@@ -148,18 +170,30 @@ export function findWidgets(area: Document | Element): Widget[] {
     for (const group of root.querySelectorAll('[role="group"], [role="radiogroup"]')) {
       const buttons = [
         ...group.querySelectorAll<HTMLElement>(
-          'button[aria-pressed], [role="radio"]:not(:has(input))',
+          'button[aria-pressed], [role="radio"]:not(input):not(:has(input))',
         ),
-      ];
+      ].filter(
+        (button) =>
+          button.closest('[role="group"],[role="radiogroup"]') === group &&
+          usable(button) &&
+          !button.matches('button:not([type="button"]), a[href]'),
+      );
       if (buttons.length < 2 || isHidden(group)) continue;
-      for (const element of group.querySelectorAll("input, button")) taken.add(element);
+      for (const button of buttons) taken.add(button);
+      for (const mirror of group.querySelectorAll('input[type="checkbox"]'))
+        if (isHidden(mirror)) taken.add(mirror);
       widgets.push({
         type: "options",
         element: group,
         many: false,
         options: buttons.map((element) => ({
           element,
-          label: element.innerText.trim() || element.getAttribute("aria-label") || "",
+          label:
+            element.getAttribute("aria-label") ||
+            byIds(element, element.getAttribute("aria-labelledby"))
+              .map((el) => readText(el))
+              .join(" ") ||
+            element.innerText.trim().replace(/\s+/g, " "),
         })),
       });
     }
@@ -174,7 +208,7 @@ export function findWidgets(area: Document | Element): Widget[] {
         element.tagName === "INPUT" &&
         (input.type === "radio" || input.type === "checkbox")
       ) {
-        const boxes = groupOf(input);
+        const boxes = groupOf(input, area);
         for (const box of boxes) taken.add(box);
         if (boxes.length === 1 && input.type === "checkbox") {
           widgets.push({ type: "check", element: input });
