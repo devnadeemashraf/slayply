@@ -31,7 +31,7 @@
     "fake-indexeddb": "6.2.9",
     "gifenc": "1.0.3",
     "playwright-core": "1.66.1",
-    "vite": "8.4.5",
+    "vite": "8.4.6",
     "zod": "4.6.7"
   }
 }
